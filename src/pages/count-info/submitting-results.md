@@ -64,6 +64,18 @@ Click a method below to view the instructions:
         cannot be accepted for the count.
       </li>
     </ul>
+    <figure class="app-screenshot">
+      <img
+        src="/images/ebird-app-share.png"
+        alt="eBird mobile app checklist submission screen showing Observers set to 2, the Share checklist button, Add comments, and Submit"
+        loading="lazy"
+      />
+      <figcaption>
+        In the eBird phone app, set <strong>Observers</strong> to at least <strong>2</strong> to unlock
+        <strong>Share checklist</strong>, add your Area # and name under <strong>Add comments</strong>, and share
+        <strong>before</strong> tapping <strong>Submit</strong>.
+      </figcaption>
+    </figure>
     <h3>Submit Your Count Day Effort Form</h3>
     <ul>
       <li>
