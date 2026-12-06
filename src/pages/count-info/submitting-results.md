@@ -33,14 +33,23 @@ Click a method below to view the instructions:
     <h3>Sharing Your Checklists (Dec 16-22, 2026)</h3>
     <ul>
       <li>
+        <strong>Sharing from the eBird phone app:</strong> Set <strong>Observers to at least 2</strong> (even if you
+        are counting solo), otherwise the <strong>Share checklist</strong> button will not appear. Tap
+        <strong>Share checklist</strong> and select the Bloomington CBC account <strong>before</strong> tapping
+        <strong>Submit</strong> (the mobile app does not let you share after submitting). If you forget and submit
+        first, you can still share the checklist afterward from the <strong>eBird website</strong>
+        (<code>ebird.org</code>). <em>(Solo counters: don't worry about setting Observers to 2 in eBird; you will
+        report your actual participant count on the Effort Report Form.)</em>
+      </li>
+      <li>
         <strong>Count Day vs. Count Week:</strong> Checklists from <strong>Saturday, December 19</strong> are part of
         the official Count Day tally. Checklists from the 3 days before and 3 days after (<strong>Dec 16-18</strong> and
         <strong>Dec 20-22</strong>) are considered <strong>Count Week</strong> birds and are completely optional.
       </li>
       <li>
         <strong>Share as many checklists as you like</strong> (for example, separate checklists by park, stop, or feeder
-        session). If your party uses a shared eBird checklist, please have <strong>just one person per party</strong>
-        share each checklist with the count account so birds are not counted twice.
+        session). You can also share your checklists with others in your party if you like; just have <strong>only one
+        person per party</strong> share each checklist with the Bloomington CBC account so birds are not counted twice.
       </li>
       <li>
         <strong>Label every checklist in the general checklist comments:</strong> Include your <strong>Area # and
@@ -55,15 +64,23 @@ Click a method below to view the instructions:
         cannot be accepted for the count.
       </li>
     </ul>
-    <h3>Submit Your Count Day Effort Form (eBird Submitters Only)</h3>
+    <figure class="app-screenshot">
+      <img
+        src="/images/ebird-app-share.png"
+        alt="eBird mobile app checklist submission screen showing Observers set to 2, the Share checklist button, Add comments, and Submit"
+        loading="lazy"
+      />
+      <figcaption>
+        In the eBird phone app, set <strong>Observers</strong> to at least <strong>2</strong> to unlock
+        <strong>Share checklist</strong>, add your Area # and name under <strong>Add comments</strong>, and share
+        <strong>before</strong> tapping <strong>Submit</strong>.
+      </figcaption>
+    </figure>
+    <h3>Submit Your Count Day Effort Form</h3>
     <ul>
       <li>
         After you finish counting on <strong>Saturday, December 19</strong>, complete the <strong>Count Day Effort
         Report Form</strong> (link sent to registered participants).
-      </li>
-      <li>
-        <strong>For eBird submitters only:</strong> If you are turning in a count sheet instead, skip this form and
-        enter your effort at the top of the count sheet.
       </li>
       <li>
         <strong>Count Day (Dec 19) effort only:</strong> Do not include hours, miles, or participants from Count Week
