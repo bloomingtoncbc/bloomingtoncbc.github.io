@@ -48,8 +48,8 @@ Click a method below to view the instructions:
       </li>
       <li>
         <strong>Share as many checklists as you like</strong> (for example, separate checklists by park, stop, or feeder
-        session). If your party uses a shared eBird checklist, please have <strong>just one person per party</strong>
-        share each checklist with the count account so birds are not counted twice.
+        session). You can also share your checklists with others in your party if you like; just have <strong>only one
+        person per party</strong> share each checklist with the Bloomington CBC account so birds are not counted twice.
       </li>
       <li>
         <strong>Label every checklist in the general checklist comments:</strong> Include your <strong>Area # and
