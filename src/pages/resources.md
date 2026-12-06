@@ -20,7 +20,7 @@ Here are some links to resources that might be helpful and/or interesting!
 - [Field Counter Cheat Sheet](https://view.publitas.com/birds-canada-gykxaz9yrrpp/field-counters-guide-to-cbc_cheat-sheet-with-datasheet/page/1)
 - [Feeder Counter Cheat Sheet](https://view.publitas.com/birds-canada-gykxaz9yrrpp/feeder-counters-guide-to-cbc_cheat-sheet-with-datasheet/page/1)
 - [eBirding during the CBC](https://ebird.org/news/ebirding-on-christmas-bird-counts)
-  - This is NOT a substitute for submitting a count sheet.
+  - New this year: you can submit your Bloomington CBC results via eBird! See [Submitting Results](/count-info/submitting-results/) for details.
 
 ## Other Resources
 

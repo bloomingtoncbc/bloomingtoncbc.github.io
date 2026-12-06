@@ -3,9 +3,9 @@ layout: ../../layouts/Page.astro
 title: Count Sheet
 ---
 
-This is the official count sheet for the Bloomington CBC Circle. It reflects species that we expect to see (based on analysis of past counts, see method below), which don't require additional documentation. Anything that is not listed on the sheet must be documented. Results will only be accepted using this form. Please ensure that you are entering the total number for each species in numeric form (not dots or multiple numbers.)
+This is the official count sheet for the Bloomington CBC Circle. It reflects species that we expect to see (based on analysis of past counts, see method below), which don't require additional documentation. Anything that is not listed on the sheet must be documented (whether you submit using this form or via eBird). If you submit using this count sheet, please ensure that you are entering the total number for each species in numeric form (not dots or multiple numbers.)
 
-You can [download the form](https://drive.google.com/file/d/10syowmyMib2zDo_UkaKqWB8-kV2h3D77/view?usp=drive_link) and print out to use during the count. Keep in mind that this is the required form to submit results.
+You can [download the form](https://drive.google.com/file/d/10syowmyMib2zDo_UkaKqWB8-kV2h3D77/view?usp=drive_link) and print out to use during the count. See [Submitting Results](/count-info/submitting-results/) for details on submitting via count sheet or our new eBird option.
 
 The method and criteria used to create this form:
 
