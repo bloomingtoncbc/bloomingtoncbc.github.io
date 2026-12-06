@@ -305,6 +305,81 @@ blockquote {
 	margin-top: -1rem;
 }
 
+/* Collapsible submission method sections */
+
+.submission-method {
+	margin: 1.25rem 0;
+	background: #fff;
+	border: 1px solid rgba(33, 33, 33, 0.12);
+	border-left: 4px solid var(--red);
+	border-radius: 4px;
+}
+
+.submission-method > summary {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+	padding: 1rem 1.25rem;
+	font-family: var(--font-heading);
+	font-size: 1.35rem;
+	line-height: 1.3;
+	cursor: pointer;
+	list-style: none;
+}
+
+.submission-method > summary::-webkit-details-marker {
+	display: none;
+}
+
+.submission-method > summary::before {
+	content: '';
+	flex: 0 0 auto;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-right: 2px solid var(--red);
+	border-bottom: 2px solid var(--red);
+	transform: rotate(-45deg);
+	transition: transform 0.15s ease;
+}
+
+.submission-method[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.submission-method[open] > summary {
+	border-bottom: 1px solid rgba(33, 33, 33, 0.1);
+}
+
+.submission-method .method-body {
+	padding: 0.75rem 1.5rem 1.25rem;
+}
+
+.submission-method .method-body > :first-child {
+	margin-top: 0.25rem;
+}
+
+.submission-method .method-body > :last-child {
+	margin-bottom: 0;
+}
+
+.submission-method h3 {
+	font-size: 1.2rem;
+	margin: 1.25rem 0 0.4rem;
+}
+
+.method-badge {
+	font-family: var(--font-body);
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	background: var(--gold);
+	color: var(--ink);
+}
+
 /* Footer */
 
 .site-footer {

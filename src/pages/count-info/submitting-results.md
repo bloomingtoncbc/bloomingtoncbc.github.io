@@ -3,13 +3,108 @@ layout: ../../layouts/Page.astro
 title: Submitting Results
 ---
 
-- Count results should be submitted to Liz via [email](mailto:bloomingtonmncbc@gmail.com) (take a photo or scan.)
-  - Due to the large number of counters, to facilitate data entry, results must be submitted using [the current year count sheet](/count-info/count-sheet/).
-    - Do not use a copy of the count sheet from prior years, as the species list may have changed.
-  - Make sure to write legibly and fill out all the information at the top of the form.
-  - Use dark ink, and good lighting if taking a photo of the page.
-  - Each species counted should have a **single number** next to it (no math or dots, etc.)
-  - Please submit results as soon as possible after the count.
-    - Per Audubon CBC protocol only count results from our designated day and within the count circle will be included in the tally.
-  - Also please be responsive to emails about your submitted results, if there are any questions, or we need to confirm your data.
-- Results submitted otherwise will be returned with a request to follow the above instructions. I appreciate your cooperation!
+We now offer **two ways** to submit your Bloomington CBC results: via **eBird (new this year!)** or using the **official Count Sheet**.
+
+**Please pick one method only** for your counts (do not submit both eBird checklists and a count sheet for the same observations, so we avoid double-counting).
+
+- Per Audubon CBC protocol, only observations from our designated Count Day (**Saturday, December 19, 2026**) and within the Bloomington count circle count toward official Count Day totals. *(Optional Count Week sightings from Dec 16-18 and Dec 20-22 may be shared via eBird.)*
+- Any species **not** listed on the [2026 Count Sheet](/count-info/count-sheet/) requires documentation (notes and/or photos describing the field marks observed), or it cannot be accepted.
+- Please submit your results as soon as possible after the count, and be responsive to follow-up emails in case we have questions or need to confirm your data.
+
+Click a method below to view the instructions:
+
+<details class="submission-method">
+  <summary>Option 1: Submitting via eBird <span class="method-badge">New this year</span></summary>
+  <div class="method-body">
+    <p>
+      To prevent spam and unsolicited checklists, the official Bloomington CBC <strong>eBird username</strong> and the
+      <strong>Count Day Effort Report Form link</strong> are sent directly to registered participants by email and via
+      our <a href="/count-info/mailing-list/">count mailing list</a>. If you are registered and have not received them
+      yet, please <a href="mailto:bloomingtonmncbc@gmail.com">email Liz</a>.
+    </p>
+    <h3>Before Count Week (Recommended)</h3>
+    <ul>
+      <li>Add the Bloomington CBC eBird account (sent to registered participants) to your contacts in eBird.</li>
+      <li>
+        Send a quick <strong>test checklist</strong> before December 16 so we can confirm sharing works smoothly. Liz
+        will decline accepting the test share, so it will not affect your eBird lists or our count totals.
+      </li>
+    </ul>
+    <h3>Sharing Your Checklists (Dec 16-22, 2026)</h3>
+    <ul>
+      <li>
+        <strong>Count Day vs. Count Week:</strong> Checklists from <strong>Saturday, December 19</strong> are part of
+        the official Count Day tally. Checklists from the 3 days before and 3 days after (<strong>Dec 16-18</strong> and
+        <strong>Dec 20-22</strong>) are considered <strong>Count Week</strong> birds and are completely optional.
+      </li>
+      <li>
+        <strong>Share as many checklists as you like</strong> (for example, separate checklists by park, stop, or feeder
+        session). If your party uses a shared eBird checklist, please have <strong>just one person per party</strong>
+        share each checklist with the count account so birds are not counted twice.
+      </li>
+      <li>
+        <strong>Label every checklist in the general checklist comments:</strong> Include your <strong>Area # and
+        name</strong> (for example: <code>Area 12 - Jane Doe</code>) so we can match each checklist to the right area
+        and follow up if we have questions.
+      </li>
+      <li>
+        <strong>Rare / write-in species:</strong> Check your observations against the
+        <a href="/count-info/count-sheet/">2026 Count Sheet</a>. If a species is <strong>not</strong> listed on the
+        count sheet, you <strong>must</strong> include a <strong>photo or written description in that specific species'
+        observation comment</strong> (not in the general checklist comments). Without species-level documentation, it
+        cannot be accepted for the count.
+      </li>
+    </ul>
+    <h3>Submit Your Count Day Effort Form (eBird Submitters Only)</h3>
+    <ul>
+      <li>
+        After you finish counting on <strong>Saturday, December 19</strong>, complete the <strong>Count Day Effort
+        Report Form</strong> (link sent to registered participants).
+      </li>
+      <li>
+        <strong>For eBird submitters only:</strong> If you are turning in a count sheet instead, skip this form and
+        enter your effort at the top of the count sheet.
+      </li>
+      <li>
+        <strong>Count Day (Dec 19) effort only:</strong> Do not include hours, miles, or participants from Count Week
+        days (Dec 16-18 or Dec 20-22).
+      </li>
+      <li><strong>No Google account or Gmail required:</strong> Anyone can submit the form using any email address.</li>
+      <li>
+        <strong>Field vs. Feeder counting:</strong> Field counters enter foot/vehicle hours and miles only; feeder
+        counters enter feeder watching hours only. If you (or your area) did both on Count Day, submit the form once for
+        field counting and once for feeder counting.
+      </li>
+    </ul>
+  </div>
+</details>
+
+<details class="submission-method">
+  <summary>Option 2: Submitting via Count Sheet (Email or In Person)</summary>
+  <div class="method-body">
+    <p>
+      Non-eBird users can continue to submit the <a href="/count-info/count-sheet/">current year count sheet</a> via
+      <a href="mailto:bloomingtonmncbc@gmail.com">email</a> (attach a photo or scan) or in person at the post-count
+      potluck, just as before. You do <strong>not</strong> need to fill out the Google Effort Report Form.
+    </p>
+    <ul>
+      <li>
+        Due to the large number of counters, paper/emailed results must use
+        <a href="/count-info/count-sheet/">the current year count sheet</a>. Do not use a copy from prior years, as the
+        species list may have changed.
+      </li>
+      <li>Make sure to write legibly and fill out all of the effort information at the top of the form.</li>
+      <li>Use dark ink and good lighting if taking a photo of the page.</li>
+      <li>Each species counted should have a <strong>single number</strong> next to it (no math, tally marks, or dots).</li>
+      <li>
+        Any species observed that is not listed on the count sheet requires documentation (notes, sketches, and/or
+        photos describing the field marks observed). Without documentation, it will only count as a "Miscellaneous
+        Bird."
+      </li>
+    </ul>
+    <p>
+      Results submitted in another format (outside of eBird or the current year count sheet) will be returned with a
+      request to follow the instructions above. I appreciate your cooperation!
+    </p>
+  </div>
+</details>
