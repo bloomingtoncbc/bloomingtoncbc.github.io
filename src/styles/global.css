@@ -380,6 +380,48 @@ blockquote {
 	color: var(--ink);
 }
 
+.screenshot-toggle {
+	margin-top: 0.45rem;
+}
+
+.screenshot-toggle > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--link);
+	cursor: pointer;
+	list-style: none;
+}
+
+.screenshot-toggle > summary::-webkit-details-marker {
+	display: none;
+}
+
+.screenshot-toggle > summary::before {
+	content: '';
+	flex: 0 0 auto;
+	width: 0.4rem;
+	height: 0.4rem;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(-45deg);
+	transition: transform 0.15s ease;
+}
+
+.screenshot-toggle[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.screenshot-toggle > summary:hover {
+	text-decoration: underline;
+}
+
+.screenshot-toggle .app-screenshot {
+	margin: 0.75rem 0 0.5rem;
+}
+
 .app-screenshot {
 	margin: 1.25rem 0 1.5rem;
 	max-width: 320px;
