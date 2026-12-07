@@ -92,8 +92,7 @@ Click a method below to view the instructions:
       <li><strong>No Google account or Gmail required:</strong> Anyone can submit the form using any email address.</li>
       <li>
         <strong>Field vs. Feeder counting:</strong> Field counters enter foot/vehicle hours and miles only; feeder
-        counters enter feeder watching hours only. If you (or your area) did both on Count Day, submit the form once for
-        field counting and once for feeder counting.
+        counters enter feeder watching hours only.
       </li>
     </ul>
   </div>
