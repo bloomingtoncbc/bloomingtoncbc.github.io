@@ -25,6 +25,21 @@ import { CBC_SCOUT_URL } from '../../consts';
 			<p class="embed-caption">
 				The gray, dashed area at the north edge of the circle is counted by the St. Paul CBC, not by us.
 			</p>
+			<div class="ebird-controls" id="ebird-controls" hidden>
+				<fieldset>
+					<legend>Show on the map</legend>
+					<label>
+						<input type="checkbox" data-ebird-layer="sightings" checked />
+						<span class="swatch" data-swatch="sightings"></span>Sightings
+						<span class="swatch" data-swatch="notable"></span>Notable sightings
+					</label>
+					<label>
+						<input type="checkbox" data-ebird-layer="hotspots" checked />
+						<span class="swatch" data-swatch="hotspots"></span>eBird hotspots
+					</label>
+				</fieldset>
+				<p class="embed-caption" id="ebird-credit"></p>
+			</div>
 		</div>
 
 		<section class="cbc-scout" id="cbc-scout">
@@ -93,6 +108,14 @@ import { CBC_SCOUT_URL } from '../../consts';
 
 <script>
 	import { ALL_AREAS, createAreaMap, isArea, showArea } from '../../scripts/areaMap';
+	import {
+		addEbirdLayers,
+		EBIRD_COLORS,
+		EBIRD_LAYERS,
+		fetchEbirdData,
+		isEbirdPointAt,
+		setEbirdLayerVisible,
+	} from '../../scripts/ebirdLayers';
 
 	const AREA_HASH = /^#area-(\d+)$/;
 
@@ -101,9 +124,12 @@ import { CBC_SCOUT_URL } from '../../consts';
 		return area && isArea(area) ? area : ALL_AREAS;
 	}
 
-	const container = document.getElementById('circle-map');
-	if (!container) throw new Error('maps: no #circle-map element');
+	const containerElement = document.getElementById('circle-map');
+	if (!containerElement) throw new Error('maps: no #circle-map element');
+	const container: HTMLElement = containerElement;
 	const map = createAreaMap({ container, initialArea: selectionFromHash(), isInteractive: true });
+	// Registered now, before the map can load, so it runs after createAreaMap's own load handler adds the areas.
+	const isMapLoaded = new Promise((resolve) => map.once('load', resolve));
 
 	function showPanel(selected: string) {
 		for (const panel of document.querySelectorAll<HTMLElement>('[data-area-detail]')) {
@@ -123,14 +149,17 @@ import { CBC_SCOUT_URL } from '../../consts';
 	}
 
 	map.on('click', 'area-fill', (event) => {
+		if (isEbirdPointAt(map, event.point)) return;
 		const area = event.features?.[0]?.properties.area;
 		if (typeof area === 'string') select(area);
 	});
-	map.on('mouseenter', 'area-fill', () => {
-		map.getCanvas().style.cursor = 'pointer';
-	});
-	map.on('mouseleave', 'area-fill', () => {
-		map.getCanvas().style.cursor = '';
+	// After load, since querying 'area-fill' before the areas are added logs an error on every move.
+	void isMapLoaded.then(() => {
+		map.on('mousemove', (event) => {
+			const isClickable =
+				isEbirdPointAt(map, event.point) || map.queryRenderedFeatures(event.point, { layers: ['area-fill'] }).length > 0;
+			map.getCanvas().style.cursor = isClickable ? 'pointer' : '';
+		});
 	});
 
 	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-select-area]')) {
@@ -142,6 +171,32 @@ import { CBC_SCOUT_URL } from '../../consts';
 		showArea(map, selected);
 	});
 	showPanel(selectionFromHash());
+
+	const fetchedAtFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+	async function showEbird() {
+		const [data] = await Promise.all([fetchEbirdData(), isMapLoaded]);
+		const controls = document.getElementById('ebird-controls');
+		const credit = document.getElementById('ebird-credit');
+		if (!data || !controls || !credit) return;
+		addEbirdLayers(map, data);
+		for (const [kind, color] of Object.entries(EBIRD_COLORS)) {
+			for (const swatch of controls.querySelectorAll<HTMLElement>(`[data-swatch="${kind}"]`)) {
+				swatch.style.background = color;
+			}
+		}
+		for (const layer of EBIRD_LAYERS) {
+			const toggle = controls.querySelector<HTMLInputElement>(`[data-ebird-layer="${layer}"]`);
+			if (!toggle) continue;
+			// A browser can restore a box's earlier state on reload, so the layer starts as the box shows.
+			setEbirdLayerVisible(map, layer, toggle.checked);
+			toggle.addEventListener('change', () => setEbirdLayerVisible(map, layer, toggle.checked));
+		}
+		credit.textContent = `Sightings from the last 7 days and hotspots from eBird, fetched ${fetchedAtFormat.format(data.fetchedAt)}.`;
+		controls.hidden = false;
+	}
+
+	void showEbird();
 </script>
 
 <style>
@@ -167,6 +222,55 @@ import { CBC_SCOUT_URL } from '../../consts';
 
 	.map-column .embed-caption {
 		margin-top: 0.5rem;
+	}
+
+	.ebird-controls fieldset {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.ebird-controls legend {
+		float: left;
+		margin-right: 0.5rem;
+		font-weight: 700;
+	}
+
+	.ebird-controls label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		cursor: pointer;
+	}
+
+	.swatch {
+		display: inline-block;
+		width: 0.75rem;
+		height: 0.75rem;
+		margin-left: 0.25rem;
+		border: 1px solid #fff;
+		border-radius: 50%;
+		box-shadow: 0 0 0 1px #94a3b8;
+	}
+
+	/* MapLibre builds the popups at run time, outside this page's scoped styles. */
+	:global(.ebird-popup) {
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+
+	:global(.ebird-popup p) {
+		margin: 0.25rem 0 0;
+	}
+
+	:global(.ebird-popup ul) {
+		max-height: 14rem;
+		margin: 0.5rem 0 0;
+		padding-left: 1rem;
+		overflow-y: auto;
 	}
 
 	.cbc-scout {

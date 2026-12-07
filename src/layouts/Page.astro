@@ -4,7 +4,7 @@ import { Font, Image } from 'astro:assets';
 import banner from '../assets/banner.jpg';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
+import { GA_MEASUREMENT_ID, SITE_TITLE } from '../consts';
 
 interface Props {
 	title?: string;
@@ -17,6 +17,8 @@ interface Props {
 const { title, description, wide } = Astro.props.frontmatter ?? Astro.props;
 const pageTitle = title ? `${SITE_TITLE} - ${title}` : SITE_TITLE;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Production only, so local development sends no hits.
+const isAnalyticsOn = import.meta.env.PROD && GA_MEASUREMENT_ID !== '';
 ---
 
 <!doctype html>
@@ -32,6 +34,21 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<Font cssVariable="--font-heading" preload />
 		<title>{pageTitle}</title>
 		<meta name="description" content={description ?? 'The Bloomington MN Christmas Bird Count, active since 1966.'} />
+		{
+			isAnalyticsOn && (
+				<>
+					<script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`} />
+					<script is:inline define:vars={{ GA_MEASUREMENT_ID }}>
+						window.dataLayer = window.dataLayer || [];
+						function gtag() {
+							dataLayer.push(arguments);
+						}
+						gtag('js', new Date());
+						gtag('config', GA_MEASUREMENT_ID);
+					</script>
+				</>
+			)
+		}
 	</head>
 	<body>
 		<Header />
