@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Count-day effort form | Bloomington CBC</title>
+		<script type="module">
+			import { buildEffortUrl } from '/effort-form.js';
+			location.replace(buildEffortUrl(location.hash));
+		</script>
+	</head>
+	<body>
+		<p>
+			Opening the count-day effort form. If it does not open,
+			<a href="https://docs.google.com/forms/d/e/1FAIpQLScD0l8GJokg8uqT4unuStCOFo-NRKeLrxrxJu_2yBT6qYJ6dQ/viewform">open the effort form</a>.
+		</p>
+		<noscript><p>JavaScript is off. The link above opens the form empty, so fill in your numbers by hand.</p></noscript>
+	</body>
+</html>
