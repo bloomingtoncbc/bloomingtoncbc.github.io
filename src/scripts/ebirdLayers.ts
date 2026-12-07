@@ -1,6 +1,6 @@
 import type { Feature, GeoJsonProperties } from 'geojson';
 import maplibregl, { type PointLike } from 'maplibre-gl';
-import { EBIRD_COPY_URL } from '../consts';
+import { EBIRD_DATA_URL } from '../consts';
 
 const FETCH_TIMEOUT_MS = 15_000;
 const EBIRD_ATTRIBUTION = '<a href="https://ebird.org/">eBird</a>';
@@ -38,7 +38,7 @@ interface Observation {
 	readonly subId: string;
 }
 
-interface EbirdCopy {
+interface EbirdData {
 	readonly fetchedAt: Date;
 	readonly hotspots: readonly Hotspot[];
 	readonly sightings: readonly Observation[];
@@ -88,8 +88,8 @@ function isArrayOf<T>(value: unknown, isItem: (item: unknown) => item is T): val
 	return Array.isArray(value) && value.every(isItem);
 }
 
-/** @returns the copy when the body has the Worker's shape, else undefined */
-function parseEbirdCopy(body: unknown): EbirdCopy | undefined {
+/** @returns the data when the body has the expected shape, else undefined */
+function parseEbirdData(body: unknown): EbirdData | undefined {
 	if (!isRecord(body) || typeof body.fetchedAt !== 'string') return undefined;
 	const fetchedAt = new Date(body.fetchedAt);
 	if (Number.isNaN(fetchedAt.getTime())) return undefined;
@@ -101,17 +101,17 @@ function parseEbirdCopy(body: unknown): EbirdCopy | undefined {
 
 /**
  * The eBird layers are extra: any failure means the map shows without them, so this never throws.
- * @returns the circle's eBird copy from the Worker, or undefined when it can't be fetched or has another shape
+ * @returns the circle's eBird data, or undefined when it can't be fetched or has another shape
  */
-export async function fetchEbirdCopy(): Promise<EbirdCopy | undefined> {
+export async function fetchEbirdData(): Promise<EbirdData | undefined> {
 	try {
-		const response = await fetch(EBIRD_COPY_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+		const response = await fetch(EBIRD_DATA_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 		if (!response.ok) return undefined;
-		const copy = parseEbirdCopy(await response.json());
-		if (!copy) console.warn('ebirdLayers: the eBird copy has an unexpected shape');
-		return copy;
+		const data = parseEbirdData(await response.json());
+		if (!data) console.warn('ebirdLayers: the eBird data has an unexpected shape');
+		return data;
 	} catch (error) {
-		console.warn('ebirdLayers: could not load the eBird copy', error);
+		console.warn('ebirdLayers: could not load the eBird data', error);
 		return undefined;
 	}
 }
@@ -120,11 +120,11 @@ function sightingKey(observation: Observation): string {
 	return `${observation.subId}|${observation.speciesCode}`;
 }
 
-function byLocation(copy: EbirdCopy): ReadonlyMap<string, SightingLocation> {
-	const notableKeys = new Set(copy.notableSightings.map(sightingKey));
+function byLocation(data: EbirdData): ReadonlyMap<string, SightingLocation> {
+	const notableKeys = new Set(data.notableSightings.map(sightingKey));
 	const seen = new Set<string>();
 	const grouped = new Map<string, LocationSighting[]>();
-	for (const observation of [...copy.notableSightings, ...copy.sightings]) {
+	for (const observation of [...data.notableSightings, ...data.sightings]) {
 		const key = sightingKey(observation);
 		if (seen.has(key)) continue;
 		seen.add(key);
@@ -215,9 +215,9 @@ export function setEbirdLayerVisible(map: maplibregl.Map, layer: EbirdLayer, isV
 }
 
 /** Draws the hotspots and the sightings grouped per location above the areas, with a popup on click. */
-export function addEbirdLayers(map: maplibregl.Map, copy: EbirdCopy) {
-	const hotspots = new Map(copy.hotspots.map((hotspot) => [hotspot.locId, hotspot]));
-	const locations = byLocation(copy);
+export function addEbirdLayers(map: maplibregl.Map, data: EbirdData) {
+	const hotspots = new Map(data.hotspots.map((hotspot) => [hotspot.locId, hotspot]));
+	const locations = byLocation(data);
 	map.addSource(LAYER_IDS.hotspots, {
 		type: 'geojson',
 		attribution: EBIRD_ATTRIBUTION,

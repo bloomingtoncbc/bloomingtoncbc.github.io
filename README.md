@@ -28,7 +28,7 @@ The Maps page draws the circle and its areas with MapLibre on an OpenFreeMap str
   2. For each area, open it, click **Share Area**, tick **Leave out phone numbers** if it shows, click **Copy Link**, and paste the link over that area's link in `src/data/areaScoutLinks.ts`.
   3. Make the area map PDFs again (next item), since they carry the QR codes.
 - **Area map PDFs** are in `public/area-maps/`, one per area plus `circle.pdf`, each made from a print page at `/print/area-7/` or `/print/circle/`. After changing outlines, details, or CBC Scout links, make them again: run `npm run build`, then `npm run preview`, then in another terminal `node scripts/area-pdfs.mjs http://localhost:4321`, then `npm run build` again and commit the PDFs. It needs Google Chrome; set `CHROME` to its path if `google-chrome` isn't on the PATH.
-- **eBird layers** on the Maps page show the circle's hotspots and the last 7 days of sightings, with notable sightings in red. They come from the circles Worker at `EBIRD_COPY_URL` in `src/consts.ts`, which needs no eBird key. If the Worker can't be reached, the map shows without them. The print pages don't show them. The code is in `src/scripts/ebirdLayers.ts`.
+- **eBird layers** on the Maps page show the circle's hotspots and the last 7 days of sightings, with notable sightings in red. They load from `EBIRD_DATA_URL` in `src/consts.ts`. If it can't be reached, the map shows without them. The print pages don't show them. The code is in `src/scripts/ebirdLayers.ts`.
 
 ## Each year
 

@@ -112,7 +112,7 @@ import { CBC_SCOUT_URL } from '../../consts';
 		addEbirdLayers,
 		EBIRD_COLORS,
 		EBIRD_LAYERS,
-		fetchEbirdCopy,
+		fetchEbirdData,
 		isEbirdPointAt,
 		setEbirdLayerVisible,
 	} from '../../scripts/ebirdLayers';
@@ -175,11 +175,11 @@ import { CBC_SCOUT_URL } from '../../consts';
 	const fetchedAtFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 	async function showEbird() {
-		const [copy] = await Promise.all([fetchEbirdCopy(), isMapLoaded]);
+		const [data] = await Promise.all([fetchEbirdData(), isMapLoaded]);
 		const controls = document.getElementById('ebird-controls');
 		const credit = document.getElementById('ebird-credit');
-		if (!copy || !controls || !credit) return;
-		addEbirdLayers(map, copy);
+		if (!data || !controls || !credit) return;
+		addEbirdLayers(map, data);
 		for (const [kind, color] of Object.entries(EBIRD_COLORS)) {
 			for (const swatch of controls.querySelectorAll<HTMLElement>(`[data-swatch="${kind}"]`)) {
 				swatch.style.background = color;
@@ -192,7 +192,7 @@ import { CBC_SCOUT_URL } from '../../consts';
 			setEbirdLayerVisible(map, layer, toggle.checked);
 			toggle.addEventListener('change', () => setEbirdLayerVisible(map, layer, toggle.checked));
 		}
-		credit.textContent = `Sightings from the last 7 days and hotspots from eBird, fetched ${fetchedAtFormat.format(copy.fetchedAt)}.`;
+		credit.textContent = `Sightings from the last 7 days and hotspots from eBird, fetched ${fetchedAtFormat.format(data.fetchedAt)}.`;
 		controls.hidden = false;
 	}
 
