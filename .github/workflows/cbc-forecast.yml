@@ -91,7 +91,10 @@ jobs:
         env:
           # Empty when the secret is not set, and the forecast then runs without eBird sightings.
           EBIRD_API_KEY: ${{ secrets.EBIRD_API_KEY }}
-        run: uv run cbc-forecast forecast --date "$COUNT_DATE"
+        # Registered counters and known companions for 2026: about 75 to 80. Partner groups and
+        # public programs could bring 95 to 130, more than any past count (most: 72), so the
+        # forecast uses the registered number.
+        run: uv run cbc-forecast forecast --date "$COUNT_DATE" --participants 78
 
       # Checked out after the forecast, so the tests and build below run on the main that gets pushed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
