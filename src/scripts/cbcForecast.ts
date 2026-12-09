@@ -137,8 +137,8 @@ export function forecastForCount(data: unknown, countDate: string): CbcForecast 
 	return data as unknown as CbcForecast;
 }
 
-// The forecast refuses a count that is today or past, and its longer-range weather reaches the end of count day
-// only 14 days out.
+// The forecast refuses a count that is past, and its longer-range weather reaches the end of count day only 14 days
+// out.
 const FORECAST_LEAD_DAYS = 14;
 const DAY_MS = 86_400_000;
 
@@ -152,10 +152,10 @@ export function forecastReadyDateIso(countDate: string): string {
 	return new Date(utcNoon(countDate) - FORECAST_LEAD_DAYS * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** Whether the forecast can be made on `todayIso`: from 14 days before the count through the day before. */
+/** Whether the forecast can be made on `todayIso`: from 14 days before the count through count day. */
 export function isForecastDay(countDate: string, todayIso: string): boolean {
 	const daysBefore = Math.round((utcNoon(countDate) - utcNoon(todayIso)) / DAY_MS);
-	return daysBefore >= 1 && daysBefore <= FORECAST_LEAD_DAYS;
+	return daysBefore >= 0 && daysBefore <= FORECAST_LEAD_DAYS;
 }
 
 /** Shown bands, each sorted by chance, highest first, then by name. */

@@ -1,5 +1,5 @@
 // Prints count_date=<COUNT_DATE> and run=<true|false> for the daily CBC Forecast workflow. run is true from 14 days
-// before the count through the day before, by today's date in Central time.
+// before the count through count day, by today's date in Central time.
 // Usage: node scripts/forecast-day.mjs >> "$GITHUB_OUTPUT"
 import { COUNT_DATE } from '../src/consts.ts';
 import { isForecastDay } from '../src/scripts/cbcForecast.ts';
