@@ -14,6 +14,24 @@ const countYear = COUNT_DATE.slice(0, 4);
 		</p>
 	</div>
 
+	<section class="whats-new" aria-labelledby="whats-new-heading">
+		<h2 id="whats-new-heading">New this year</h2>
+		<ul>
+			<li>
+				<a href="/cbc-scout/">CBC Scout</a>: a free phone app that shows your area and where you are, even with no
+				signal, and what's been seen nearby.
+			</li>
+			<li>
+				<a href="/cbc-forecast/">CBC Forecast</a>: the species we'll likely find this year, from every past count and the
+				count-day weather.
+			</li>
+			<li>
+				<a href="/count-info/submitting-results/">eBird submission</a>: share your eBird checklists and send a short effort
+				form instead of filling out a count sheet.
+			</li>
+		</ul>
+	</section>
+
 	<p>
 		The Bloomington CBC is held on the first Saturday of the count season (on or after Dec 14) each year. Most years this
 		falls on the second Saturday of December, but sometimes it's on the third Saturday. Per Audubon protocol, the count must
@@ -51,6 +69,23 @@ const countYear = COUNT_DATE.slice(0, 4);
 </Page>
 
 <style>
+	.whats-new {
+		margin: 1.5rem 0;
+		padding: 1rem 1.5rem;
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.12);
+		border-left: 4px solid var(--gold);
+		border-radius: 6px;
+	}
+
+	.whats-new h2 {
+		margin: 0 0 0.5rem;
+	}
+
+	.whats-new ul {
+		margin: 0;
+	}
+
 	.countdown {
 		margin-top: 2.5rem;
 		text-align: center;

@@ -1,0 +1,56 @@
+---
+import Page from '../layouts/Page.astro';
+import { CBC_SCOUT_URL, COORDINATOR_NAME, COORDINATOR_URL } from '../consts';
+---
+
+<Page
+	title="CBC Scout: your area on your phone"
+	description="CBC Scout, a free phone app for Bloomington CBC field counters: your area on a map, where you are, nearby sightings, and your party's hours and miles, even with no signal."
+>
+	<p>
+		<a href={CBC_SCOUT_URL}>CBC Scout</a> is a free phone app created by Bloomington CBC coordinator{' '}
+		<a href={COORDINATOR_URL}>{COORDINATOR_NAME}</a> for field counters. It shows your area on a map and where you are, so
+		you can tell whether you're inside your area, outside it, or outside the circle. It also shows what's been seen nearby
+		and suggests places to visit in your area. On count day it can record your party's hours and miles, by vehicle and by
+		foot. For eBird submitters, <strong>Share effort</strong> then opens our effort report form with your area and effort
+		filled in (if you are using a paper count sheet instead, you can copy those totals onto your count sheet). There's no
+		account to make, and nothing about you leaves your phone until you tap <strong>Share effort</strong>.
+	</p>
+
+	<h2>Get started</h2>
+	<ol>
+		<li>
+			<strong>Install it.</strong> Open <a href={CBC_SCOUT_URL}>{CBC_SCOUT_URL}</a> on your phone. On iPhone, tap{' '}
+			<strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>. On Android, tap <strong>Install</strong>{' '}
+			on the bar at the top in Chrome.
+		</li>
+		<li>
+			<strong>Load your area.</strong> On our <a href="/count-info/maps/">Maps</a> page, tap or click your area on the map
+			to see its QR code. Your area's printed map has the same code. In the app, open <strong>Your areas</strong> from the
+			menu, tap <strong>Scan QR code</strong>, and scan it. If you have the Maps page open on the phone with the app, touch
+			and hold your area's code there, copy the link, and tap <strong>Paste link</strong> in the app instead. A link opened
+			in the browser doesn't reach the installed app.
+		</li>
+		<li>
+			<strong>Add an eBird key for sightings.</strong> Your area, the map, and the count work without one. The nearby
+			sightings and hotspots need a free eBird API key: on the <strong>Sightings</strong> or <strong>Hotspots</strong> tab, tap{' '}
+			<strong>Add eBird key</strong>, which links to the page where you request one.
+		</li>
+	</ol>
+
+	<h2>Using it with no signal</h2>
+	<p>
+		CBC Scout works offline. Open it once with a signal before you head out, and it will open later with no signal and
+		show your area, where you are, and your count, which records hours and miles as usual. The street map needs one more
+		step: with a signal, open <strong>Your areas</strong> and tap <strong>Save street map</strong> on your area. Without a
+		saved street map, your area's outline still shows, but the streets under it stay blank until you have a signal.
+		Sightings and hotspots need a signal to update.
+	</p>
+
+	<h2>Reporting your birds</h2>
+	<p>
+		CBC Scout doesn't record birds. Use either our <a href="/count-info/count-sheet/">official count sheet</a> or our new{' '}
+		<a href="/count-info/submitting-results/">eBird submission option</a> for your birds. This tool is brand new, so please
+		try it out and let Liz know what you think!
+	</p>
+</Page>

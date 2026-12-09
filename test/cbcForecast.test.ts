@@ -240,12 +240,25 @@ test('lists the sources the forecast credits, in the order the page explains the
 	];
 	assert.deepEqual(sourceNames({ attribution }), [
 		"The MOU's published CBC results",
+		'Audubon Christmas Bird Count',
 		'Airport weather from the Iowa Environmental Mesonet',
 		'The National Weather Service forecast',
 		'The Open-Meteo forecast',
 		'USGS river gauges',
 		'eBird',
 	]);
+});
+
+test('credits Audubon with links to its CBC and Audubon sites wherever the MOU results are credited', () => {
+	const forecast = forecastForCount(
+		{ ...forecastFile, attribution: ["Bird data: the MOU's published CBC results (https://moumn.org/CBC/)"] },
+		COUNT_DATE,
+	);
+	assert.ok(forecast);
+	const audubon = forecastSources(forecast).find((s) => s.name === 'Audubon Christmas Bird Count');
+	assert.equal(audubon?.url, 'https://www.christmasbirdcount.org');
+	assert.equal(audubon?.publisher?.url, 'https://www.audubon.org');
+	assert.match(audubon?.contributes ?? '', /provided by the National Audubon Society/);
 });
 
 test('names lake and northern snow sources only when the forecast uses them', () => {

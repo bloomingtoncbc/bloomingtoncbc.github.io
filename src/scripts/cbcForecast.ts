@@ -232,6 +232,7 @@ export interface ForecastSource {
 	readonly contributes: string;
 	readonly role: SourceRole;
 	readonly license?: { readonly name: string; readonly url: string };
+	readonly publisher?: { readonly name: string; readonly url: string };
 }
 
 interface KnownSource extends ForecastSource {
@@ -254,6 +255,16 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		contributes:
 			'Every past Bloomington count: which species were found, how many of each, how many people counted, and which species it marks rare or a first record. The base of every chance and number.',
 		role: 'chances',
+		credits: ['moumn.org'],
+	},
+	// The MOU's results are the circle's Audubon CBC results, and Audubon's data terms ask for this credit and both links.
+	{
+		name: 'Audubon Christmas Bird Count',
+		url: 'https://www.christmasbirdcount.org',
+		contributes:
+			'The count behind the MOU results. CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.',
+		role: 'chances',
+		publisher: { name: 'National Audubon Society', url: 'https://www.audubon.org' },
 		credits: ['moumn.org'],
 	},
 	{
