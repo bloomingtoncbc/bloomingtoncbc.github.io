@@ -7,8 +7,10 @@ import {
 	ForecastFormatError,
 	forecastSources,
 	modelLabel,
+	mouMark,
 	speciesByBand,
 	thisYearLines,
+	typicalNumber,
 	type SpeciesChance,
 } from '../src/scripts/cbcForecast.ts';
 
@@ -48,6 +50,30 @@ test('rejects a forecast for this count that lacks what the page shows', () => {
 	assert.throws(
 		() => forecastForCount({ ...forecastFile, total: { ...forecastFile.total, expected: undefined } }, COUNT_DATE),
 		(err) => err instanceof ForecastFormatError && err.field === 'total',
+	);
+});
+
+test('rejects a species number the page would print as NaN, and accepts a species with none', () => {
+	const withNumber = (number: unknown) => ({ ...forecastFile, species: [{ ...forecastFile.species[0], number }] });
+	for (const number of [
+		{ typical: 540.9 },
+		{ typical: 540.9, range_80: [311] },
+		{ typical: '541', range_80: [311, 859] },
+		{ typical: 540.9, range_80: [311, '859'] },
+	]) {
+		assert.throws(
+			() => forecastForCount(withNumber(number), COUNT_DATE),
+			(err) => err instanceof ForecastFormatError && err.field === 'species',
+		);
+	}
+	assert.ok(forecastForCount(withNumber(null), COUNT_DATE));
+	assert.ok(forecastForCount(withNumber({ typical: 540.9, range_80: [311, 859.3] }), COUNT_DATE));
+});
+
+test('rejects an added input the page cannot read', () => {
+	assert.throws(
+		() => forecastForCount({ ...forecastFile, added_inputs: [{ name: 'lakes_frozen_share', value: 0 }] }, COUNT_DATE),
+		(err) => err instanceof ForecastFormatError && err.field === 'added_inputs',
 	);
 });
 
@@ -91,6 +117,23 @@ test('labels each model in plain words', () => {
 	assert.equal(modelLabel('weather'), 'weather');
 });
 
+test('shows a typical number with its range, whole birds from 10 up and one decimal below', () => {
+	assert.equal(typicalNumber({ typical: 1540.9, range_80: [311, 2859.3] }), '1,541 (311 to 2,859)');
+	assert.equal(typicalNumber({ typical: 1.2, range_80: [0.6, 3] }), '1.2 (0.6 to 3)');
+	assert.equal(typicalNumber({ typical: 0.04, range_80: [0, 0.4] }), '0 (0 to 0.4)');
+	assert.equal(typicalNumber({ typical: 9.96, range_80: [9.4, 10.4] }), '10 (9.4 to 10)');
+	assert.equal(typicalNumber(null), '');
+	assert.equal(typicalNumber(undefined), '');
+});
+
+test('marks only species the MOU marks rare or a first record', () => {
+	assert.equal(mouMark('rare'), 'rare');
+	assert.equal(mouMark('first'), 'first record');
+	assert.equal(mouMark('occasional'), null);
+	assert.equal(mouMark('plain'), null);
+	assert.equal(mouMark(null), null);
+});
+
 const discussion = {
 	conditions: [{ input: 'low_f', text: 'Low 26 °F: milder than 50 of 59 past counts.' }],
 	what_the_counts_show: null,
@@ -102,6 +145,7 @@ test('rejects a discussion, list, or attribution the page cannot render', () => 
 		['weather_discussion', { ...discussion, conditions: [{ input: 'low_f' }] }],
 		['weather_discussion', { ...discussion, what_the_counts_show: {} }],
 		['weather_discussion', { ...discussion, rivers: [{ gauge: '05330000' }] }],
+		['weather_discussion', { ...discussion, what_the_numbers_show: 'gulls' }],
 		['worth_noting', { items: [1] }],
 		['irruption_outlook', { source: 'Finch Research Network', summary: 'x', links: [{ title: 't' }] }],
 		['attribution', ['ok', null]],
@@ -115,10 +159,11 @@ test('rejects a discussion, list, or attribution the page cannot render', () => 
 	assert.ok(forecastForCount({ ...forecastFile, weather_discussion: discussion, irruption_outlook: null }, COUNT_DATE));
 });
 
-test("lists this year's lines with conditions first, then lists the forecast adds, never general context", () => {
+test("lists this year's lines with conditions first, then lists the forecast adds, never numbers or general context", () => {
 	const lines = thisYearLines({
 		rivers: [{ gauge: '05330000', text: 'Minnesota River higher than on 50 of 59 past count days.' }],
 		...discussion,
+		what_the_numbers_show: [{ text: 'In the 20 mildest past counts, a median of 406 gulls.' }],
 		general_context: [{ input: 'snow_depth_in', text: 'Ground feeders spread out.' }],
 	});
 	assert.deepEqual(
@@ -156,6 +201,13 @@ test('names lake and northern snow sources only when the forecast uses them', ()
 		weather_discussion: { ...discussion, conditions: [{ input: 'north_snow_depth_in', text: 'Deep snow up north.' }] },
 	});
 	assert.deepEqual(names, ['Minnesota DNR lake freeze-up records', 'Snow depth up north']);
+});
+
+test('names snow up north when the forecast adds it to some species, and not when it has no reading', () => {
+	const northSnow = { name: 'north_snow_depth_in', value: 0.5, species: 0, number_species: 22 };
+	assert.deepEqual(sourceNames({ added_inputs: [northSnow] }), ['Snow depth up north']);
+	assert.deepEqual(sourceNames({ added_inputs: [{ ...northSnow, value: null }] }), []);
+	assert.deepEqual(sourceNames({ added_inputs: [{ ...northSnow, number_species: 0 }] }), []);
 });
 
 test('leaves out credit lines it does not know, and a forecast with no attribution', () => {
