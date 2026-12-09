@@ -3,8 +3,6 @@ layout: ../layouts/Page.astro
 title: New Counters
 ---
 
-> **General field spots for the 2026 Bloomington CBC are now full!** If you are an experienced MN birder willing to lead a driving route, or if you live inside the circle and want to count your home feeders, please email [bloomingtonmncbc@gmail.com](mailto:bloomingtonmncbc@gmail.com).
->
 > *Already contacted the coordinator and asked to submit the questionnaire? Please complete the form below!*
 
 <p class="centered">We welcome new participants to our count circle. Please fill out this brief questionnaire to add yourself to our list. Thank you!</p>
