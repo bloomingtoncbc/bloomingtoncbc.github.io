@@ -1,0 +1,308 @@
+---
+import { COUNT_DATE, COUNT_NUMBER } from '../consts';
+import forecastFile from '../data/cbc-forecast.json';
+import Page from '../layouts/Page.astro';
+import {
+	chancePercent,
+	forecastForCount,
+	forecastReadyDateIso,
+	SHOWN_BANDS,
+	speciesByBand,
+	type ShownBand,
+} from '../scripts/cbcForecast';
+
+const BAND_HEADINGS: Record<ShownBand, string> = {
+	likely: 'Likely (70% or more)',
+	possible: 'Possible (30% to 70%)',
+	long_shot: 'Long shots (5% to 30%)',
+};
+const BAND_NOTES: Record<ShownBand, string> = {
+	likely: 'Found most years.',
+	possible: 'Found some years and missed others.',
+	long_shot: 'A good find if your party gets one.',
+};
+
+const forecast = forecastForCount(forecastFile, COUNT_DATE);
+const bands = forecast ? speciesByBand(forecast.species) : null;
+const hasEbird = forecast?.ebird != null;
+
+function dayLabel(dateIso: string): string {
+	return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
+		new Date(`${dateIso}T12:00:00Z`),
+	);
+}
+
+const countDayLabel = dayLabel(COUNT_DATE);
+const readyLabel = dayLabel(forecastReadyDateIso(COUNT_DATE));
+const madeLabel = forecast
+	? new Intl.DateTimeFormat('en-US', {
+			month: 'long',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone: 'America/Chicago',
+		}).format(new Date(forecast.generated_at))
+	: '';
+
+const inputRows = forecast
+	? [
+			{ name: 'Low', value: `${Math.round(forecast.inputs.low_f.value)}°F`, source: forecast.inputs.low_f.source },
+			{ name: 'High', value: `${Math.round(forecast.inputs.high_f.value)}°F`, source: forecast.inputs.high_f.source },
+			{
+				name: 'Average wind',
+				value: `${Math.round(forecast.inputs.mean_wind_mph.value)} mph`,
+				source: forecast.inputs.mean_wind_mph.source,
+			},
+			{
+				name: 'Precipitation',
+				value: `${forecast.inputs.precip_in.value.toFixed(2)} in`,
+				source: forecast.inputs.precip_in.source,
+			},
+			{
+				name: 'Snow on the ground',
+				value: `${forecast.inputs.snow_depth_in.value.toFixed(1)} in`,
+				source: `${forecast.inputs.snow_depth_in.observed_in.toFixed(1)} in observed ${dayLabel(forecast.inputs.snow_depth_in.observed_on)}, plus ${forecast.inputs.snow_depth_in.forecast_snowfall_in.toFixed(1)} in forecast snowfall`,
+			},
+			{
+				name: 'Cold over the 14 days before',
+				value: `${Math.round(forecast.inputs.freezing_degree_days.value)} freezing degree-days`,
+				source: `${forecast.inputs.freezing_degree_days.source} (${forecast.inputs.freezing_degree_days.forecast_days} of 14 days forecast)`,
+			},
+			{
+				name: 'Counters',
+				value: String(forecast.inputs.participants.value),
+				source: forecast.inputs.participants.source.startsWith('set by') ? "coordinator's estimate" : forecast.inputs.participants.source,
+			},
+		]
+	: [];
+---
+
+<Page
+	title="CBC Forecast"
+	description="What the Bloomington MN Christmas Bird Count will likely find this year: expected species total, likely species, and long shots, from past counts and the count-day weather forecast."
+>
+	<p class="intro">
+		What the {COUNT_NUMBER} Bloomington CBC on {countDayLabel} will likely find, based on every count since 1966 and the
+		weather forecast for count day. For the weather itself, see the <a href="/weather-forecast/">Weather Forecast</a>.
+	</p>
+
+	{
+		forecast && bands ? (
+			<>
+				<section class="forecast-card" aria-labelledby="total-heading">
+					<h2 id="total-heading">Expected species total: {Math.round(forecast.total.expected)}</h2>
+					<p class="total-range">
+						80% range: <strong>{forecast.total.range_80[0]} to {forecast.total.range_80[1]}</strong> species. The average
+						of the last 10 counts is {Math.round(forecast.total.history_average)}.
+					</p>
+					<p class="card-meta">
+						Tested on {forecast.total.held_out_years} past counts, the forecast was off by {forecast.total.mean_absolute_error.forecast.toFixed(1)} species on average, and the 10-count average by {forecast.total.mean_absolute_error.history.toFixed(1)}. Forecast made {madeLabel} CT.
+					</p>
+				</section>
+
+				<section aria-labelledby="inputs-heading">
+					<h2 id="inputs-heading">Count-day inputs</h2>
+					<p>What the forecast assumed about count day. "Forecast" values come from the National Weather Service.</p>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th scope="col">Input</th>
+									<th scope="col">Value</th>
+									<th scope="col">Source</th>
+								</tr>
+							</thead>
+							<tbody>
+								{inputRows.map((row) => (
+									<tr>
+										<th scope="row">{row.name}</th>
+										<td>{row.value}</td>
+										<td>{row.source}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+					<p class="card-meta">
+						Freezing degree-days add up how far below 32°F each day's average was. More means colder, and more frozen
+						water.
+					</p>
+				</section>
+
+				{SHOWN_BANDS.map((band) => (
+					<section aria-labelledby={`${band}-heading`}>
+						<h2 id={`${band}-heading`}>{BAND_HEADINGS[band]}</h2>
+						<p>{BAND_NOTES[band]}</p>
+						{bands[band].length === 0 ? (
+							<p>None this year.</p>
+						) : (
+							<div class="table-wrap">
+								<table class="species-table">
+									<thead>
+										<tr>
+											<th scope="col">Species</th>
+											<th scope="col" class="num">Chance</th>
+											{hasEbird && <th scope="col">Seen nearby this week</th>}
+										</tr>
+									</thead>
+									<tbody>
+										{bands[band].map((s) => (
+											<tr>
+												<th scope="row">{s.species}</th>
+												<td class="num">{chancePercent(s.chance)}</td>
+												{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						)}
+					</section>
+				))}
+
+				{hasEbird && (
+					<p class="card-meta">
+						"Seen nearby this week" means someone reported the species to eBird inside the count circle in the 7 days
+						before the forecast was made.
+					</p>
+				)}
+			</>
+		) : (
+			<section class="forecast-card pending" aria-labelledby="pending-heading">
+				<h2 id="pending-heading">Not posted yet</h2>
+				<p>
+					The forecast for {countDayLabel} will be posted here on or after {readyLabel}, once the National Weather Service
+					forecast covers all of count day.
+				</p>
+			</section>
+		)
+	}
+
+	<section aria-labelledby="how-heading">
+		<h2 id="how-heading">How it works</h2>
+		<p>
+			We looked at every Bloomington count since 1966, from the MOU's published CBC results. For each count, we lined up
+			the birds found with the weather that day and over the two weeks before, using airport weather records from the
+			Iowa Environmental Mesonet.
+		</p>
+		<p>
+			Weather matters most for water birds. A cold couple of weeks freezes lakes and ponds, and many ducks and gulls move
+			on. A mild December keeps open water, and they stay.
+		</p>
+		<p>
+			For most species, weather barely matters. The best guess for a chickadee or a Cooper's Hawk is how often recent
+			counts have found it.
+		</p>
+		<p>
+			For this year, the forecast uses the National Weather Service forecast for count day, the weather we have already
+			had, and about how many counters usually turn out.
+		</p>
+
+		<h3>How sure is it?</h3>
+		<p>
+			A chance is not a promise. A species at 30% is missed most years. The total is a range because some years are just
+			better than others, for reasons no forecast sees: a big flock in the right place, one open pond, a sharp-eyed party.
+			About 8 counts in 10 should land inside the 80% range.
+		</p>
+		<p>
+			The simple average of the last 10 counts predicts the total about as well as this forecast does. The forecast is
+			most useful for the species list: which birds this year's weather makes more or less likely.
+		</p>
+	</section>
+
+	<footer class="attribution">
+		<p>
+			Bird data: the MOU's <a href="https://moumn.org/CBC/">published CBC results</a>. Count-day forecast: the
+			<a href="https://www.weather.gov">National Weather Service</a>. Observed weather courtesy of the
+			<a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>, Iowa State University.
+			{
+				hasEbird && (
+					<>
+						Recent sightings from <a href="https://ebird.org">eBird</a>.
+					</>
+				)
+			}
+		</p>
+		<p>The forecast is made with <a href="https://github.com/lizmstanley/cbc-forecast">cbc-forecast</a>.</p>
+	</footer>
+</Page>
+
+<style>
+	.intro {
+		margin-top: 0;
+	}
+
+	.forecast-card {
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.12);
+		border-left: 4px solid var(--gold);
+		border-radius: 6px;
+		padding: 1.25rem 1.5rem;
+		margin: 1.5rem 0 2rem;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	}
+
+	.forecast-card h2 {
+		margin: 0 0 0.5rem;
+	}
+
+	.forecast-card p:last-child {
+		margin-bottom: 0;
+	}
+
+	.total-range {
+		font-size: 1.1rem;
+	}
+
+	.card-meta {
+		font-size: 0.88rem;
+		color: #555;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+	}
+
+	table {
+		border-collapse: collapse;
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.12);
+		border-radius: 6px;
+		font-size: 0.95rem;
+	}
+
+	th,
+	td {
+		padding: 0.4rem 0.9rem;
+		text-align: left;
+		border-bottom: 1px solid rgba(33, 33, 33, 0.08);
+	}
+
+	thead th {
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: #555;
+		background: var(--paper);
+	}
+
+	tbody th {
+		font-weight: 600;
+	}
+
+	.species-table {
+		min-width: 20rem;
+	}
+
+	.num {
+		text-align: right;
+	}
+
+	.attribution {
+		margin-top: 2.5rem;
+		padding-top: 1rem;
+		border-top: 1px solid rgba(33, 33, 33, 0.15);
+		font-size: 0.88rem;
+		color: #555;
+	}
+</style>
