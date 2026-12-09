@@ -1,5 +1,6 @@
 ---
 import { COUNT_DATE, COUNT_NUMBER } from '../consts';
+import { CIRCLE_STAFFING } from '../data/areaStaffing';
 import forecastFile from '../data/cbc-forecast.json';
 import Page from '../layouts/Page.astro';
 import {
@@ -7,13 +8,14 @@ import {
 	forecastForCount,
 	forecastReadyDateIso,
 	forecastSources,
-	modelLabel,
 	mouMark,
 	SHOWN_BANDS,
 	type SourceRole,
+	snowOnGround,
 	speciesByBand,
 	type ShownBand,
 	thisYearLines,
+	turnoutAgainstStaffing,
 	typicalNumber,
 } from '../scripts/cbcForecast';
 
@@ -51,8 +53,9 @@ function dayLabel(dateIso: string): string {
 
 const countDayLabel = dayLabel(COUNT_DATE);
 const readyLabel = dayLabel(forecastReadyDateIso(COUNT_DATE));
-const madeLabel = forecast
+const updatedLabel = forecast
 	? new Intl.DateTimeFormat('en-US', {
+			weekday: 'long',
 			month: 'long',
 			day: 'numeric',
 			hour: 'numeric',
@@ -61,7 +64,7 @@ const madeLabel = forecast
 		}).format(new Date(forecast.generated_at))
 	: '';
 
-const inputRows = forecast
+const weatherRows = forecast
 	? [
 			{ name: 'Low', value: `${Math.round(forecast.inputs.low_f.value)}°F`, source: forecast.inputs.low_f.source },
 			{ name: 'High', value: `${Math.round(forecast.inputs.high_f.value)}°F`, source: forecast.inputs.high_f.source },
@@ -77,18 +80,13 @@ const inputRows = forecast
 			},
 			{
 				name: 'Snow on the ground',
-				value: `${forecast.inputs.snow_depth_in.value.toFixed(1)} in`,
+				value: snowOnGround(forecast.inputs.snow_depth_in.value),
 				source: `${forecast.inputs.snow_depth_in.observed_in.toFixed(1)} in observed ${dayLabel(forecast.inputs.snow_depth_in.observed_on)}, plus ${forecast.inputs.snow_depth_in.forecast_snowfall_in.toFixed(1)} in forecast snowfall`,
 			},
 			{
-				name: 'Cold over the 14 days before',
-				value: `${Math.round(forecast.inputs.freezing_degree_days.value)} freezing degree-days`,
+				name: 'Freezing degree-days, 14 days before',
+				value: String(Math.round(forecast.inputs.freezing_degree_days.value)),
 				source: `${forecast.inputs.freezing_degree_days.source} (${forecast.inputs.freezing_degree_days.forecast_days} of 14 days forecast)`,
-			},
-			{
-				name: 'Counters',
-				value: String(forecast.inputs.participants.value),
-				source: forecast.inputs.participants.source.startsWith('set by') ? "coordinator's estimate" : forecast.inputs.participants.source,
 			},
 		]
 	: [];
@@ -106,31 +104,40 @@ const inputRows = forecast
 	{
 		forecast && bands ? (
 			<>
+				<p class="updated">
+					<strong>Updated {updatedLabel} CT.</strong> The forecast updates every morning through the day before the
+					count.
+				</p>
+				{forecast.long_range && <p class="long-range">{forecast.long_range.note}</p>}
+
 				<section class="forecast-card" aria-labelledby="total-heading">
 					<h2 id="total-heading">Expected species total: {Math.round(forecast.total.expected)}</h2>
 					<p class="total-range">
-						80% range: <strong>{forecast.total.range_80[0]} to {forecast.total.range_80[1]}</strong> species. The average
-						of the last 10 counts is {Math.round(forecast.total.history_average)}.
+						Likely <strong>{forecast.total.range_80[0]} to {forecast.total.range_80[1]}</strong> species. The last 10
+						counts averaged {Math.round(forecast.total.history_average)}.
 					</p>
 					<p class="card-meta">
-						Tested on {forecast.total.held_out_years} past counts, the forecast was off by {forecast.total.mean_absolute_error.forecast.toFixed(1)} species on average, and the 10-count average by {forecast.total.mean_absolute_error.history.toFixed(1)}. Forecast made {madeLabel} CT.
+						Tried on {forecast.total.held_out_years} past counts, this forecast missed the species total by {forecast.total.mean_absolute_error.forecast.toFixed(1)} on average, and the average of the 10 counts before each missed it by {forecast.total.mean_absolute_error.history.toFixed(1)}.
 					</p>
 				</section>
 
 				<section aria-labelledby="inputs-heading">
-					<h2 id="inputs-heading">Count-day inputs</h2>
-					<p>What the forecast assumed about count day. "Forecast" values come from the National Weather Service.</p>
+					<h2 id="inputs-heading">Count-day weather</h2>
+					<p>
+						What the forecast expects for count day. "Forecast" values come from the National Weather Service, or from
+						Open-Meteo where named.
+					</p>
 					<div class="table-wrap">
 						<table>
 							<thead>
 								<tr>
-									<th scope="col">Input</th>
+									<th scope="col">Weather</th>
 									<th scope="col">Value</th>
 									<th scope="col">Source</th>
 								</tr>
 							</thead>
 							<tbody>
-								{inputRows.map((row) => (
+								{weatherRows.map((row) => (
 									<tr>
 										<th scope="row">{row.name}</th>
 										<td>{row.value}</td>
@@ -203,6 +210,15 @@ const inputRows = forecast
 					</section>
 				)}
 
+				<section aria-labelledby="turnout-heading">
+					<h2 id="turnout-heading">Turnout</h2>
+					<p>{forecast.turnout.text}</p>
+					<p>
+						{turnoutAgainstStaffing(forecast.turnout.counters, CIRCLE_STAFFING)} See the{' '}
+						<a href="/count-info/maps/">staffing guide</a> for how many each area needs.
+					</p>
+				</section>
+
 				{worthNoting.length > 0 && (
 					<section aria-labelledby="noting-heading">
 						<h2 id="noting-heading">Worth noting</h2>
@@ -227,9 +243,8 @@ const inputRows = forecast
 										<tr>
 											<th scope="col">Species</th>
 											<th scope="col" class="num">Chance</th>
-											<th scope="col" class="num">Typical number (80% range)</th>
-											<th scope="col">Chance model</th>
-											{hasEbird && <th scope="col">Seen in the last 7 days</th>}
+											<th scope="col" class="num">Typical number (range)</th>
+											{hasEbird && <th scope="col">Seen this week</th>}
 										</tr>
 									</thead>
 									<tbody>
@@ -240,8 +255,7 @@ const inputRows = forecast
 													{mouMark(s.mou_status) && <span class="mou-mark">{mouMark(s.mou_status)}</span>}
 												</th>
 												<td class="num">{chancePercent(s.chance)}</td>
-												<td class="num">{typicalNumber(s.number)}</td>
-												<td>{modelLabel(s.model)}</td>
+												<td class={s.number ? 'num' : 'num no-number'}>{typicalNumber(s.number)}</td>
 												{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
 											</tr>
 										))}
@@ -255,13 +269,13 @@ const inputRows = forecast
 				<section class="key" aria-labelledby="key-heading">
 					<h2 id="key-heading">Reading the tables</h2>
 					<dl>
-						<dt>Typical number (80% range)</dt>
+						<dt>Chance</dt>
+						<dd>How likely the count is to find the species at all, from how often past counts like this one found it.</dd>
+						<dt>Typical number (range)</dt>
 						<dd>
-							About how many the whole count will tally, from past counts like this one. It is a typical number, not a
-							promise: one flock can double it, and a missed flock can leave it at zero. Tested on past counts, the actual
-							number landed inside the range about 3 counts in 4. Its inputs are picked by the same tests as the chances, so a
-							number can use the weather when its chance doesn't, as gull numbers do. Blank for species seen on too few past
-							counts.
+							About how many the whole count will tally, and the range most past counts landed in. It is a typical number,
+							not a promise: one flock can double it, and a missed flock can leave it at zero. A species found on too few
+							past counts gets no number.
 						</dd>
 						<dt>
 							<span class="mou-mark">rare</span> or <span class="mou-mark">first record</span>
@@ -270,24 +284,12 @@ const inputRows = forecast
 							The MOU's published CBC results mark the species rare for the Bloomington count, or a first county winter
 							record, on the last count that recorded it.
 						</dd>
-						<dt>Chance model: found rate</dt>
-						<dd>
-							The species is found almost every year, or almost never, so its chance is simply how often counts found
-							it.
-						</dd>
-						<dt>Chance model: weather</dt>
-						<dd>Tests on past counts showed this year's weather changes its chance, so the weather is used.</dd>
-						<dt>Chance model: without weather</dt>
-						<dd>
-							Weather didn't help in those tests, so the chance comes from how often recent counts found it, how many
-							people usually count, and the long-term trend.
-						</dd>
 						{hasEbird && (
 							<>
-								<dt>Seen in the last 7 days</dt>
+								<dt>Seen this week</dt>
 								<dd>
-									Someone reported the species to eBird inside the count circle in the 7 days before the forecast was
-									made. Shown for interest: these sightings don't change the chance or the number.
+									Someone reported the species to eBird inside the count circle in the 7 days before this update. Shown for
+									interest: these sightings don't change the chance or the number.
 								</dd>
 							</>
 						)}
@@ -298,8 +300,8 @@ const inputRows = forecast
 			<section class="forecast-card pending" aria-labelledby="pending-heading">
 				<h2 id="pending-heading">Not posted yet</h2>
 				<p>
-					The forecast for {countDayLabel} will be posted here on or after {readyLabel}, once the National Weather Service
-					forecast covers all of count day.
+					The forecast for {countDayLabel} will be posted here on or after {readyLabel}, two weeks before the count, and
+					updated every morning through the day before the count.
 				</p>
 			</section>
 		)
@@ -308,54 +310,50 @@ const inputRows = forecast
 	<section aria-labelledby="how-heading">
 		<h2 id="how-heading">How it works</h2>
 		<p>
-			We looked at every Bloomington count since 1966, from the MOU's published CBC results. For each count, we lined up
-			the birds found with the weather that day and over the two weeks before, using airport weather records from the
-			Iowa Environmental Mesonet.
+			We looked at every Bloomington count since 1966, from the MOU's published CBC results: which birds each count found,
+			how many of each, and how many people counted. We lined each count up with the weather that day and over the two
+			weeks before.
 		</p>
 		<p>
-			A species' chance comes mostly from how often recent counts found it and how many people usually turn out. Weather
-			barely changes the chances: tested on past counts, it didn't predict any group of species better than chance would.
+			A species' chance comes mostly from how often recent counts found it and how many people usually turn out. The
+			weather barely changes the chances: on past counts, knowing the weather didn't help guess which species would be
+			found.
 		</p>
 		<p>
-			The typical number for each species comes the same way, from how many recent counts tallied and how many people
-			count. Weather does move the numbers for gulls, and by a lot. In the mildest third of past counts, counters tallied
-			a median of about 400 gulls, against 6 in the coldest third. After a cold stretch, gulls leave rather than crowd onto the
-			last open water. Weather didn't help for ducks and geese, for their chances or their numbers.
+			The weather does matter for some numbers. Gulls are the clearest case: in the mildest third of past counts,
+			counters tallied about 400 gulls, against 6 in the coldest third. After a cold stretch, gulls leave rather than
+			crowd onto the last open water.
 		</p>
-		<p>
-			We also tested river flow, lake ice, and snow up north. Each is used only for the groups of species where tests on
-			past counts showed it beat chance. The sources below say which ones this forecast used.
-		</p>
-		<p>
-			For this year, the forecast uses the National Weather Service forecast for count day, the weather we have already
-			had, and about how many counters usually turn out.
-		</p>
-
-		<h3>How sure is it?</h3>
 		<p>
 			A chance is not a promise. A species at 30% is missed most years. The total is a range because some years are just
 			better than others, for reasons no forecast sees: a big flock in the right place, one open pond, a sharp-eyed party.
-			About 8 counts in 10 should land inside the 80% range.
+			The average of the last 10 counts guesses the total about as well as this forecast does. The forecast is most
+			useful for the species list and the numbers: which birds to expect, and about how many.
 		</p>
-		<p>
-			A typical number is not a promise either. Flocks come and go, so the 80% range is wide, and on past counts the
-			actual number landed inside it about 3 counts in 4.
-		</p>
-		<p>
-			The simple average of the last 10 counts predicts the total about as well as this forecast does. The forecast is
-			most useful for the species list and the numbers: which birds to expect, and about how many.
-		</p>
+		{
+			forecast && (
+				<p>
+					<a href={forecast.method_url}>How this forecast is made</a>, with the tests behind each choice.
+				</p>
+			)
+		}
 	</section>
 
 	{
 		sources.length > 0 && (
-			<section aria-labelledby="sources-heading">
-				<h2 id="sources-heading">Where the forecast comes from</h2>
+			<section class="sources-section" aria-labelledby="sources-heading">
+				<h2 id="sources-heading">Sources</h2>
 				<dl class="sources">
 					{sources.map((source) => (
 						<>
 							<dt>
 								<a href={source.url}>{source.name}</a>
+								{source.license && (
+									<>
+										{' '}
+										(<a href={source.license.url}>{source.license.name}</a>)
+									</>
+								)}
 							</dt>
 							<dd>
 								{source.contributes} <span class="role">{ROLE_LABELS[source.role]}.</span>
@@ -363,25 +361,12 @@ const inputRows = forecast
 						</>
 					))}
 				</dl>
+				<p class="card-meta">
+					The forecast is made with <a href="https://github.com/lizmstanley/cbc-forecast">cbc-forecast</a>.
+				</p>
 			</section>
 		)
 	}
-
-	<footer class="attribution">
-		<p>
-			Bird data: the MOU's <a href="https://moumn.org/CBC/">published CBC results</a>. Count-day forecast: the
-			<a href="https://www.weather.gov">National Weather Service</a>. Observed weather courtesy of the
-			<a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>, Iowa State University.
-			{
-				hasEbird && (
-					<>
-						Recent sightings from <a href="https://ebird.org">eBird</a>.
-					</>
-				)
-			}
-		</p>
-		<p>The forecast is made with <a href="https://github.com/lizmstanley/cbc-forecast">cbc-forecast</a>.</p>
-	</footer>
 </Page>
 
 <style>
@@ -455,6 +440,22 @@ const inputRows = forecast
 		text-align: right;
 	}
 
+	.no-number {
+		text-align: left;
+		font-size: 0.85rem;
+		color: #555;
+	}
+
+	.updated {
+		margin-bottom: 0.5rem;
+	}
+
+	.long-range {
+		font-size: 0.95rem;
+		border-left: 4px solid var(--gold);
+		padding-left: 0.75rem;
+	}
+
 	.mou-mark {
 		display: inline-block;
 		margin-left: 0.4rem;
@@ -503,11 +504,9 @@ const inputRows = forecast
 		color: #555;
 	}
 
-	.attribution {
+	.sources-section {
 		margin-top: 2.5rem;
 		padding-top: 1rem;
 		border-top: 1px solid rgba(33, 33, 33, 0.15);
-		font-size: 0.88rem;
-		color: #555;
 	}
 </style>
