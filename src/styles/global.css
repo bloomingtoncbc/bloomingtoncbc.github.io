@@ -89,10 +89,9 @@ blockquote {
 }
 
 .announcement .announcement-notice {
-	max-width: 52rem;
-	margin: 0.5rem auto 0;
-	font-size: 0.95rem;
-	line-height: 1.45;
+	margin: 0.35rem auto 0;
+	font-size: 0.85rem;
+	line-height: 1.4;
 }
 
 .announcement a {
