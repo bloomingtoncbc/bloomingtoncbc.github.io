@@ -236,31 +236,34 @@ const weatherRows = forecast
 						{bands[band].length === 0 ? (
 							<p>None this year.</p>
 						) : (
-							<div class="table-wrap">
-								<table class="species-table">
-									<thead>
-										<tr>
-											<th scope="col">Species</th>
-											<th scope="col" class="num">Chance</th>
-											<th scope="col" class="num">Typical number (range)</th>
-											{hasEbird && <th scope="col">Seen this week</th>}
-										</tr>
-									</thead>
-									<tbody>
-										{bands[band].map((s) => (
+							<details class="table-toggle">
+								<summary>Show {bands[band].length} species</summary>
+								<div class="table-wrap">
+									<table class="species-table">
+										<thead>
 											<tr>
-												<th scope="row">
-													{s.species}
-													{mouMark(s.mou_status) && <span class="mou-mark">{mouMark(s.mou_status)}</span>}
-												</th>
-												<td class="num">{chancePercent(s.chance)}</td>
-												<td class={s.number ? 'num' : 'num no-number'}>{typicalNumber(s.number)}</td>
-												{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
+												<th scope="col">Species</th>
+												<th scope="col" class="num">Chance</th>
+												<th scope="col" class="num">Typical number (range)</th>
+												{hasEbird && <th scope="col">Seen this week</th>}
 											</tr>
-										))}
-									</tbody>
-								</table>
-							</div>
+										</thead>
+										<tbody>
+											{bands[band].map((s) => (
+												<tr>
+													<th scope="row">
+														{s.species}
+														{mouMark(s.mou_status) && <span class="mou-mark">{mouMark(s.mou_status)}</span>}
+													</th>
+													<td class="num">{chancePercent(s.chance)}</td>
+													<td class={s.number ? 'num' : 'num no-number'}>{typicalNumber(s.number)}</td>
+													{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							</details>
 						)}
 					</section>
 				))}
