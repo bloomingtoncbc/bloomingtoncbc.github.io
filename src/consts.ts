@@ -36,6 +36,7 @@ export const NAV: readonly NavItem[] = [
 	{ label: 'New Counters', href: '/new-counters/' },
 	{ label: 'Resources', href: '/resources/' },
 	{ label: 'Weather Forecast', href: '/weather-forecast/' },
+	{ label: 'CBC Forecast', href: '/cbc-forecast/' },
 	{
 		label: 'Results',
 		children: [

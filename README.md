@@ -37,6 +37,7 @@ The Maps page draws the circle and its areas with MapLibre on an OpenFreeMap str
 2. Add a results page: copy `src/pages/results/2025.md` to the new year, update the text and the Sheets embed link.
 3. Add the new year to the `Results` menu in `src/consts.ts`.
 4. Update the count sheet link and embed in `src/pages/count-info/count-sheet.md`.
+5. Update the CBC Forecast page once the National Weather Service forecast reaches count day, 6 days before the count. Run `cbc-forecast forecast --date <count date>` from [cbc-forecast](https://github.com/lizmstanley/cbc-forecast) and copy its `forecasts/<count date>.json` over `src/data/cbc-forecast.json`. Until the file's `date` matches `COUNT_DATE`, the page says when the forecast will appear.
 
 ## Analytics
 
