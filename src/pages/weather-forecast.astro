@@ -1,0 +1,724 @@
+---
+import { COUNT_DATE, COUNT_NUMBER } from '../consts';
+import Page from '../layouts/Page.astro';
+import {
+	formatCentralTime,
+	formatDuration,
+	forecastWindowDateIso,
+	getSunTimes,
+	NOAA_HOURLY_URL,
+	NOAA_POINT_URL,
+} from '../scripts/weather';
+
+const sun = getSunTimes(COUNT_DATE);
+const countDayLabel = new Intl.DateTimeFormat('en-US', {
+	weekday: 'long',
+	month: 'long',
+	day: 'numeric',
+	year: 'numeric',
+	timeZone: 'UTC',
+}).format(new Date(`${COUNT_DATE}T12:00:00Z`));
+const windowOpenLabel = new Intl.DateTimeFormat('en-US', {
+	weekday: 'long',
+	month: 'short',
+	day: 'numeric',
+	timeZone: 'UTC',
+}).format(new Date(`${forecastWindowDateIso(COUNT_DATE)}T12:00:00Z`));
+---
+
+<Page
+	title="Weather Forecast"
+	description="Live National Weather Service conditions, 7-day forecast, and Count Day daylight times for the Bloomington MN Christmas Bird Count circle."
+>
+	<p class="intro">
+		Live National Weather Service conditions and 7-day forecast for the center of the Bloomington CBC circle (Hwy 77 and
+		Hwy 13), plus daylight times for Count Day.
+	</p>
+
+	<div id="weather-alerts" class="alerts-stack" hidden aria-live="polite"></div>
+
+	<div class="weather-hero">
+		<section class="weather-card current-card" aria-labelledby="current-heading">
+			<div class="card-header">
+				<h2 id="current-heading">Current Conditions</h2>
+				<span class="station-tag">MSP Airport (Area 19)</span>
+			</div>
+			<div id="current-body" class="current-body">
+				<p class="loading-note">Loading current conditions from NOAA...</p>
+			</div>
+			<p id="current-meta" class="card-meta"></p>
+		</section>
+
+		<section class="weather-card countday-card" aria-labelledby="countday-heading">
+			<div class="card-header">
+				<h2 id="countday-heading">Count Day Outlook</h2>
+				<span class="countday-badge">{COUNT_NUMBER} Annual CBC</span>
+			</div>
+			<p class="countday-date">{countDayLabel}</p>
+			<div id="countday-forecast" class="countday-forecast" data-count-date={COUNT_DATE} data-window-label={windowOpenLabel}>
+				<p class="loading-note">Checking 7-day forecast for Count Day...</p>
+			</div>
+			<dl class="sun-grid" aria-label="Count Day daylight times">
+				<div>
+					<dt>First light</dt>
+					<dd>{formatCentralTime(sun.civilDawn)}</dd>
+				</div>
+				<div>
+					<dt>Sunrise</dt>
+					<dd>{formatCentralTime(sun.sunrise)}</dd>
+				</div>
+				<div>
+					<dt>Sunset</dt>
+					<dd>{formatCentralTime(sun.sunset)}</dd>
+				</div>
+				<div>
+					<dt>Last light</dt>
+					<dd>{formatCentralTime(sun.civilDusk)}</dd>
+				</div>
+			</dl>
+			<p class="card-meta">
+				Total daylight: {formatDuration(sun.daylightMinutes)} (Central Time). Post-count gathering runs 4:00 to 6:00 PM at
+				the MN Valley NWR Visitor Center.
+			</p>
+		</section>
+	</div>
+
+	<section class="forecast-section" aria-labelledby="forecast-heading">
+		<div class="section-head">
+			<h2 id="forecast-heading">7-Day Forecast</h2>
+			<p id="forecast-updated" class="updated-meta"></p>
+		</div>
+		<div id="forecast-grid" class="forecast-grid">
+			<p class="loading-note">Loading 7-day forecast from NOAA...</p>
+		</div>
+		<noscript>
+			<p class="fallback-box">
+				JavaScript is turned off, so the live forecast cannot load here. View the current forecast directly on
+				<a href={NOAA_POINT_URL}>NOAA Weather.gov</a>.
+			</p>
+		</noscript>
+	</section>
+
+	<section class="weather-footer-grid">
+		<div class="weather-card tips-card">
+			<h3>Count Day Weather Reminders</h3>
+			<ul>
+				<li>
+					<strong>Dress for winter birding:</strong> Layer up for wind along the Minnesota River valley, and consider ice
+					grippers if trails are slick.
+				</li>
+				<li>
+					<strong>Note weather for paper count sheets:</strong> If you submit a paper count sheet, jot down the day's
+					approximate high and low temperatures, wind, cloud cover, and any precipitation.
+				</li>
+			</ul>
+		</div>
+
+		<div class="weather-card links-card">
+			<h3>Official NOAA Links</h3>
+			<ul>
+				<li><a href={NOAA_POINT_URL}>Full NOAA Point Forecast (Bloomington, MN)</a></li>
+				<li><a href={NOAA_HOURLY_URL}>NOAA Hourly Weather Graph</a></li>
+				<li><a href="https://www.weather.gov/mpx/">NWS Twin Cities Office (MPX)</a></li>
+			</ul>
+		</div>
+	</section>
+</Page>
+
+<script>
+	import {
+		fetchWeatherBundle,
+		formatCentralTime,
+		groupForecastDays,
+		NOAA_POINT_URL,
+		weatherIconSvg,
+		type CurrentConditions,
+		type ForecastDay,
+		type WeatherAlert,
+	} from '../scripts/weather';
+
+	function escapeHtml(text: string): string {
+		return text.replace(/[&<>"']/g, (ch) => {
+			switch (ch) {
+				case '&':
+					return '&amp;';
+				case '<':
+					return '&lt;';
+				case '>':
+					return '&gt;';
+				case '"':
+					return '&quot;';
+				default:
+					return '&#39;';
+			}
+		});
+	}
+
+	function renderAlerts(alerts: readonly WeatherAlert[]) {
+		const container = document.getElementById('weather-alerts');
+		if (!container) return;
+		if (alerts.length === 0) {
+			container.hidden = true;
+			return;
+		}
+		container.innerHTML = alerts
+			.map((alert) => {
+				const endsText = alert.ends
+					? ` Until ${new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }).format(alert.ends)}.`
+					: '';
+				return `
+					<details class="alert-banner">
+						<summary>
+							<span class="alert-pill">${escapeHtml(alert.event)}</span>
+							<span class="alert-headline">${escapeHtml(alert.headline)}${escapeHtml(endsText)}</span>
+						</summary>
+						<p class="alert-desc">${escapeHtml(alert.description)}</p>
+					</details>
+				`;
+			})
+			.join('');
+		container.hidden = false;
+	}
+
+	function renderCurrent(current: CurrentConditions | null) {
+		const body = document.getElementById('current-body');
+		const meta = document.getElementById('current-meta');
+		if (!body || !meta) return;
+		if (!current) {
+			body.innerHTML = `<p class="fallback-note">Live station observations are temporarily unavailable. Check <a href="${NOAA_POINT_URL}">NOAA Weather.gov</a> for current conditions.</p>`;
+			meta.textContent = '';
+			return;
+		}
+
+		const tempText = current.tempF !== null ? `${current.tempF}&deg;F` : 'N/A';
+		const feelsText = current.feelsLikeF !== null ? `${current.feelsLikeF}&deg;F` : 'N/A';
+		const windText =
+			current.windMph === null
+				? 'N/A'
+				: current.windMph === 0
+					? 'Calm'
+					: `${current.windDir ? `${current.windDir} ` : ''}${current.windMph} mph${current.windGustMph ? ` (gusts ${current.windGustMph})` : ''}`;
+		const humidityText = current.humidityPct !== null ? `${current.humidityPct}%` : 'N/A';
+		const visText = current.visibilityMiles !== null ? `${current.visibilityMiles} mi` : 'N/A';
+
+		body.innerHTML = `
+			<div class="current-main">
+				<div class="weather-icon weather-icon-lg">${weatherIconSvg(current.icon)}</div>
+				<div>
+					<div class="current-temp">${tempText}</div>
+					<div class="current-desc">${escapeHtml(current.description)}</div>
+				</div>
+			</div>
+			<dl class="stats-grid">
+				<div><dt>Feels like</dt><dd>${feelsText}</dd></div>
+				<div><dt>Wind</dt><dd>${escapeHtml(windText)}</dd></div>
+				<div><dt>Humidity</dt><dd>${humidityText}</dd></div>
+				<div><dt>Visibility</dt><dd>${visText}</dd></div>
+			</dl>
+		`;
+		meta.textContent = `Observed at ${current.stationName} at ${formatCentralTime(current.observedAt)} CT.`;
+	}
+
+	function renderCountDay(days: readonly ForecastDay[], hasForecast: boolean) {
+		const box = document.getElementById('countday-forecast');
+		if (!box) return;
+		const countDay = days.find((d) => d.isCountDay);
+		const windowLabel = box.dataset.windowLabel ?? 'one week before the count';
+
+		if (countDay) {
+			const highStr = countDay.high !== null ? `High ${countDay.high}&deg;F` : '';
+			const lowStr = countDay.low !== null ? `Low ${countDay.low}&deg;F` : '';
+			const temps = [highStr, lowStr].filter(Boolean).join(' / ');
+			const precip = countDay.precipChance !== null && countDay.precipChance > 0 ? ` | Precip ${countDay.precipChance}%` : '';
+			const detail = countDay.day?.detailedForecast ?? countDay.night?.detailedForecast ?? '';
+			box.innerHTML = `
+				<div class="countday-live">
+					<div class="weather-icon weather-icon-md">${weatherIconSvg(countDay.icon)}</div>
+					<div>
+						<div class="countday-temps">${temps}</div>
+						<div class="countday-summary">${escapeHtml(countDay.shortForecast)} | Wind ${escapeHtml(countDay.windSummary)}${precip}</div>
+					</div>
+				</div>
+				${detail ? `<p class="countday-detail">${escapeHtml(detail)}</p>` : ''}
+			`;
+			return;
+		}
+
+		if (hasForecast) {
+			box.innerHTML = `<p class="countday-pending">Count Day enters the 7-day NWS forecast window around <strong>${escapeHtml(windowLabel)}</strong>. Check back then for the Count Day forecast!</p>`;
+		} else {
+			box.innerHTML = `<p class="countday-pending">Check <a href="${NOAA_POINT_URL}">NOAA Weather.gov</a> for the latest outlook.</p>`;
+		}
+	}
+
+	function renderForecast(days: readonly ForecastDay[], updatedAt: Date | null) {
+		const grid = document.getElementById('forecast-grid');
+		const updated = document.getElementById('forecast-updated');
+		if (!grid || !updated) return;
+
+		if (days.length === 0) {
+			grid.innerHTML = `<p class="fallback-box">Could not load the live 7-day forecast from NOAA right now. View it directly at <a href="${NOAA_POINT_URL}">forecast.weather.gov</a>.</p>`;
+			updated.textContent = '';
+			return;
+		}
+
+		if (updatedAt) {
+			const fmt = new Intl.DateTimeFormat('en-US', {
+				month: 'short',
+				day: 'numeric',
+				hour: 'numeric',
+				minute: '2-digit',
+				timeZone: 'America/Chicago',
+			});
+			updated.textContent = `Updated ${fmt.format(updatedAt)} CT (NWS Twin Cities)`;
+		}
+
+		grid.innerHTML = days
+			.map((day) => {
+				const highHtml = day.high !== null ? `<span class="temp-high">${day.high}&deg;</span>` : '';
+				const lowHtml = day.low !== null ? `<span class="temp-low">${day.low}&deg;</span>` : '';
+				const sep = day.high !== null && day.low !== null ? '<span class="temp-sep">/</span>' : '';
+				const precipHtml =
+					day.precipChance !== null && day.precipChance > 0
+						? `<span class="precip-chip">Precip ${day.precipChance}%</span>`
+						: '';
+				const detailsParts: string[] = [];
+				if (day.day) {
+					detailsParts.push(`<p><strong>${escapeHtml(day.day.name)}:</strong> ${escapeHtml(day.day.detailedForecast)}</p>`);
+				}
+				if (day.night) {
+					detailsParts.push(`<p><strong>${escapeHtml(day.night.name)}:</strong> ${escapeHtml(day.night.detailedForecast)}</p>`);
+				}
+
+				return `
+					<article class="day-card${day.isCountDay ? ' is-count-day' : ''}">
+						<div class="day-head">
+							<h3 class="day-label">${escapeHtml(day.label)}</h3>
+							${day.isCountDay ? '<span class="day-pill">Count Day</span>' : ''}
+						</div>
+						<div class="day-main">
+							<div class="weather-icon weather-icon-md">${weatherIconSvg(day.icon)}</div>
+							<div class="day-temps">${highHtml}${sep}${lowHtml}</div>
+						</div>
+						<p class="day-short">${escapeHtml(day.shortForecast)}</p>
+						<div class="day-meta">
+							<span>Wind: ${escapeHtml(day.windSummary)}</span>
+							${precipHtml}
+						</div>
+						<details class="day-details">
+							<summary>Detailed forecast</summary>
+							<div class="day-details-body">${detailsParts.join('')}</div>
+						</details>
+					</article>
+				`;
+			})
+			.join('');
+	}
+
+	async function loadWeather() {
+		const countBox = document.getElementById('countday-forecast');
+		const countDate = countBox?.dataset.countDate ?? '';
+		const bundle = await fetchWeatherBundle();
+		const days = groupForecastDays(bundle.periods, countDate);
+		renderAlerts(bundle.alerts);
+		renderCurrent(bundle.current);
+		renderCountDay(days, days.length > 0);
+		renderForecast(days, bundle.updatedAt);
+	}
+
+	void loadWeather();
+</script>
+
+<style>
+	.intro {
+		margin-top: 0;
+	}
+
+	.alerts-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin: 1.25rem 0;
+	}
+
+	.weather-hero {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		margin: 1.5rem 0 2rem;
+	}
+
+	.weather-card {
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.12);
+		border-left: 4px solid var(--red);
+		border-radius: 6px;
+		padding: 1.25rem 1.5rem;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	}
+
+	.countday-card {
+		border-left-color: var(--gold);
+	}
+
+	.card-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.card-header h2 {
+		margin: 0;
+		font-size: 1.55rem;
+	}
+
+	.station-tag {
+		font-size: 0.85rem;
+		color: #555;
+	}
+
+	.countday-badge {
+		font-size: 0.76rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		padding: 0.15rem 0.6rem;
+		border-radius: 999px;
+		background: var(--gold);
+		color: var(--ink);
+	}
+
+	.countday-date {
+		margin: 0 0 0.75rem;
+		font-weight: 700;
+		color: var(--red);
+	}
+
+	.sun-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.5rem;
+		margin: 1rem 0 0.75rem;
+		padding: 0.75rem;
+		background: var(--paper);
+		border-radius: 6px;
+	}
+
+	.sun-grid dt {
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: #555;
+	}
+
+	.sun-grid dd {
+		margin: 0.15rem 0 0;
+		font-weight: 700;
+		font-size: 0.98rem;
+	}
+
+	.card-meta {
+		margin: 0.75rem 0 0;
+		font-size: 0.85rem;
+		color: #555;
+	}
+
+	.loading-note {
+		margin: 0.5rem 0;
+		color: #555;
+		font-style: italic;
+	}
+
+	.section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.section-head h2 {
+		margin: 0;
+	}
+
+	.updated-meta {
+		margin: 0;
+		font-size: 0.88rem;
+		color: #555;
+	}
+
+	.forecast-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+		gap: 1rem;
+	}
+
+	.weather-footer-grid {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr;
+		gap: 1.5rem;
+		margin-top: 2rem;
+	}
+
+	.tips-card h3,
+	.links-card h3 {
+		margin-top: 0;
+		font-size: 1.3rem;
+	}
+
+	.tips-card ul,
+	.links-card ul {
+		margin-bottom: 0;
+	}
+
+	.fallback-box {
+		padding: 1rem 1.25rem;
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.15);
+		border-radius: 6px;
+	}
+
+	/* Dynamically rendered elements inside JS templates */
+	:global(.alert-banner) {
+		background: #fff8e1;
+		border: 1px solid #f59e0b;
+		border-left: 5px solid var(--red);
+		border-radius: 6px;
+		padding: 0.75rem 1rem;
+	}
+
+	:global(.alert-banner summary) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		cursor: pointer;
+		font-weight: 700;
+	}
+
+	:global(.alert-pill) {
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		padding: 0.15rem 0.55rem;
+		border-radius: 999px;
+		background: var(--red);
+		color: #fff;
+	}
+
+	:global(.alert-desc) {
+		margin: 0.75rem 0 0;
+		font-size: 0.92rem;
+		white-space: pre-line;
+	}
+
+	:global(.current-main) {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	:global(.current-temp) {
+		font-family: var(--font-heading);
+		font-size: 2.8rem;
+		line-height: 1;
+	}
+
+	:global(.current-desc) {
+		font-size: 1.05rem;
+		color: #444;
+		margin-top: 0.25rem;
+	}
+
+	:global(.stats-grid) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.65rem 1rem;
+		margin: 0;
+		padding: 0.75rem;
+		background: var(--paper);
+		border-radius: 6px;
+	}
+
+	:global(.stats-grid dt) {
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: #555;
+	}
+
+	:global(.stats-grid dd) {
+		margin: 0.1rem 0 0;
+		font-weight: 700;
+	}
+
+	:global(.countday-live) {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		margin-bottom: 0.5rem;
+	}
+
+	:global(.countday-temps) {
+		font-family: var(--font-heading);
+		font-size: 1.45rem;
+		line-height: 1.2;
+	}
+
+	:global(.countday-summary) {
+		font-size: 0.92rem;
+		color: #444;
+	}
+
+	:global(.countday-detail),
+	:global(.countday-pending) {
+		margin: 0.4rem 0 0;
+		font-size: 0.95rem;
+	}
+
+	:global(.weather-icon svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	:global(.weather-icon-lg) {
+		width: 68px;
+		height: 68px;
+		flex: 0 0 auto;
+	}
+
+	:global(.weather-icon-md) {
+		width: 48px;
+		height: 48px;
+		flex: 0 0 auto;
+	}
+
+	:global(.day-card) {
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.12);
+		border-top: 4px solid var(--red);
+		border-radius: 6px;
+		padding: 1rem 1.15rem;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+	}
+
+	:global(.day-card.is-count-day) {
+		border-top-color: var(--gold);
+		background: #fffdf5;
+		box-shadow: 0 2px 10px rgba(152, 0, 0, 0.12);
+	}
+
+	:global(.day-head) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+
+	:global(.day-label) {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+
+	:global(.day-pill) {
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		padding: 0.12rem 0.5rem;
+		border-radius: 999px;
+		background: var(--gold);
+		color: var(--ink);
+	}
+
+	:global(.day-main) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin: 0.25rem 0 0.5rem;
+	}
+
+	:global(.day-temps) {
+		font-family: var(--font-heading);
+		font-size: 1.7rem;
+		line-height: 1.1;
+	}
+
+	:global(.temp-high) {
+		color: var(--red);
+	}
+
+	:global(.temp-sep) {
+		margin: 0 0.2rem;
+		color: #888;
+		font-size: 1.25rem;
+	}
+
+	:global(.temp-low) {
+		color: #0a7bbd;
+	}
+
+	:global(.day-short) {
+		margin: 0 0 0.5rem;
+		font-weight: 600;
+		font-size: 0.96rem;
+		line-height: 1.35;
+	}
+
+	:global(.day-meta) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.75rem;
+		font-size: 0.86rem;
+		color: #555;
+		margin-bottom: 0.65rem;
+	}
+
+	:global(.precip-chip) {
+		font-weight: 700;
+		color: var(--link);
+	}
+
+	:global(.day-details) {
+		margin-top: auto;
+		padding-top: 0.5rem;
+		border-top: 1px solid rgba(33, 33, 33, 0.08);
+		font-size: 0.88rem;
+	}
+
+	:global(.day-details summary) {
+		cursor: pointer;
+		color: var(--link);
+		font-weight: 600;
+	}
+
+	:global(.day-details-body p) {
+		margin: 0.5rem 0 0;
+		line-height: 1.45;
+		color: #333;
+	}
+
+	@media (max-width: 820px) {
+		.weather-hero,
+		.weather-footer-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.sun-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>
