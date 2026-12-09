@@ -12,7 +12,14 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
-<div class="announcement">The {COUNT_NUMBER} annual Bloomington CBC will be held on {countDateLabel}</div>
+<div class="announcement">
+	<p>The {COUNT_NUMBER} annual Bloomington CBC will be held on {countDateLabel}</p>
+	<p class="announcement-notice">
+		<strong>General field spots for the 2026 Bloomington CBC are now full!</strong> If you are an experienced MN birder
+		willing to lead a driving route, or if you live inside the circle and want to count your home feeders, please email
+		<a href="mailto:bloomingtonmncbc@gmail.com">bloomingtonmncbc@gmail.com</a>.
+	</p>
+</div>
 <header class="site-header">
 	<a class="site-name" href="/">{SITE_TITLE}</a>
 	<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">

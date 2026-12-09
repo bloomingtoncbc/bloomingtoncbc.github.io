@@ -84,6 +84,22 @@ blockquote {
 	font-size: 1.05rem;
 }
 
+.announcement p {
+	margin: 0;
+}
+
+.announcement .announcement-notice {
+	max-width: 52rem;
+	margin: 0.5rem auto 0;
+	font-size: 0.95rem;
+	line-height: 1.45;
+}
+
+.announcement a {
+	color: #fff;
+	text-decoration: underline;
+}
+
 .site-header {
 	position: sticky;
 	top: 0;
@@ -237,7 +253,7 @@ blockquote {
 	position: relative;
 	display: grid;
 	place-items: center;
-	min-height: 364px;
+	height: 364px;
 	overflow: hidden;
 	border-bottom: 10px solid var(--gold);
 }
@@ -251,36 +267,13 @@ blockquote {
 	object-position: center 55%;
 }
 
-.banner-text {
-	position: relative;
-	display: grid;
-	justify-items: center;
-	gap: 1rem;
-	padding: 1.5rem;
-}
-
 .banner h1 {
-	margin: 0;
+	position: relative;
+	margin: 0 1.5rem;
 	font-size: clamp(2.2rem, 5vw, 3.4rem);
 	color: #fff;
 	text-align: center;
 	text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-}
-
-.banner-notice {
-	max-width: 46rem;
-	margin: 0;
-	padding: 0.75rem 1.1rem;
-	border-left: 4px solid var(--gold);
-	border-radius: 4px;
-	background: rgba(0, 0, 0, 0.6);
-	color: #fff;
-	line-height: 1.45;
-}
-
-.banner-notice a {
-	color: #fff;
-	text-decoration: underline;
 }
 
 /* Main content */
