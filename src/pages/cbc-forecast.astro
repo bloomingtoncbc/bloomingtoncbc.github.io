@@ -105,8 +105,7 @@ const weatherRows = forecast
 		forecast && bands ? (
 			<>
 				<p class="updated">
-					<strong>Updated {updatedLabel} CT.</strong> The forecast updates every morning through the day before the
-					count.
+					<strong>Updated {updatedLabel} CT.</strong> The forecast updates every morning through count day.
 				</p>
 				{forecast.long_range && <p class="long-range">{forecast.long_range.note}</p>}
 
@@ -301,7 +300,7 @@ const weatherRows = forecast
 				<h2 id="pending-heading">Not posted yet</h2>
 				<p>
 					The forecast for {countDayLabel} will be posted here on or after {readyLabel}, two weeks before the count, and
-					updated every morning through the day before the count.
+					updated every morning through count day.
 				</p>
 			</section>
 		)

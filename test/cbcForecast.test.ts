@@ -88,11 +88,11 @@ test('the forecast appears two weeks before the count, across a month and year e
 	assert.equal(forecastReadyDateIso('2027-01-03'), '2026-12-20');
 });
 
-test('runs the forecast from two weeks before the count through the day before', () => {
+test('runs the forecast from two weeks before the count through count day', () => {
 	assert.equal(isForecastDay('2026-12-19', '2026-12-04'), false);
 	assert.equal(isForecastDay('2026-12-19', '2026-12-05'), true);
 	assert.equal(isForecastDay('2026-12-19', '2026-12-18'), true);
-	assert.equal(isForecastDay('2026-12-19', '2026-12-19'), false);
+	assert.equal(isForecastDay('2026-12-19', '2026-12-19'), true);
 	assert.equal(isForecastDay('2026-12-19', '2026-12-20'), false);
 	assert.equal(isForecastDay('2027-01-03', '2026-12-25'), true);
 	assert.equal(isForecastDay('2026-12-19', '2025-12-10'), false);
