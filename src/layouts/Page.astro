@@ -54,14 +54,7 @@ const isAnalyticsOn = import.meta.env.PROD && GA_MEASUREMENT_ID !== '';
 		<Header />
 		<div class="banner">
 			<Image src={banner} alt="" class="banner-image" widths={[800, 1400, 2016]} sizes="100vw" loading="eager" />
-			<div class="banner-text">
-				<h1>{title ?? 'Bloomington MN Christmas Bird Count'}</h1>
-				<p class="banner-notice">
-					<strong>General field spots for the 2026 Bloomington CBC are now full!</strong> If you are an experienced MN birder
-					willing to lead a driving route, or if you live inside the circle and want to count your home feeders, please email
-					<a href="mailto:bloomingtonmncbc@gmail.com">bloomingtonmncbc@gmail.com</a>.
-				</p>
-			</div>
+			<h1>{title ?? 'Bloomington MN Christmas Bird Count'}</h1>
 		</div>
 		<main class:list={['content', { wide }]}>
 			<slot />
