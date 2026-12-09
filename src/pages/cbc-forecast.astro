@@ -6,9 +6,13 @@ import {
 	chancePercent,
 	forecastForCount,
 	forecastReadyDateIso,
+	forecastSources,
+	modelLabel,
 	SHOWN_BANDS,
+	type SourceRole,
 	speciesByBand,
 	type ShownBand,
+	thisYearLines,
 } from '../scripts/cbcForecast';
 
 const BAND_HEADINGS: Record<ShownBand, string> = {
@@ -25,6 +29,16 @@ const BAND_NOTES: Record<ShownBand, string> = {
 const forecast = forecastForCount(forecastFile, COUNT_DATE);
 const bands = forecast ? speciesByBand(forecast.species) : null;
 const hasEbird = forecast?.ebird != null;
+const discussion = forecast?.weather_discussion;
+const outlook = forecast?.irruption_outlook ?? null;
+const worthNoting = forecast?.worth_noting?.items ?? [];
+const sources = forecast ? forecastSources(forecast) : [];
+
+const ROLE_LABELS: Record<SourceRole, string> = {
+	chances: 'Changes the chances',
+	tested: 'Context, and used in the chances only where tests on past counts showed it helps',
+	context: "Context only: doesn't change the chances",
+};
 
 function dayLabel(dateIso: string): string {
 	return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
@@ -129,6 +143,62 @@ const inputRows = forecast
 					</p>
 				</section>
 
+				{discussion && (
+					<section aria-labelledby="weather-heading">
+						<h2 id="weather-heading">This year's weather</h2>
+						<p>How count day and the two weeks before compare with past Bloomington counts.</p>
+						<ul>
+							{thisYearLines(discussion).map((line) => (
+								<li>{line.text}</li>
+							))}
+						</ul>
+						{discussion.what_the_counts_show && (
+							<p>
+								<strong>What Bloomington's counts show.</strong> {discussion.what_the_counts_show.text}
+							</p>
+						)}
+						{(discussion.general_context.length > 0 || outlook) && (
+							<aside class="general-context" aria-labelledby="general-heading">
+								<h3 id="general-heading">General birding knowledge</h3>
+								<p class="card-meta">Not drawn from Bloomington's counts.</p>
+								{discussion.general_context.length > 0 && (
+									<ul>
+										{discussion.general_context.map((line) => (
+											<li>{line.text}</li>
+										))}
+									</ul>
+								)}
+								{outlook && (
+									<>
+										<p>{outlook.summary}</p>
+										<p class="card-meta">
+											Our summary of the {outlook.source}'s{' '}
+											{outlook.links.map((link, i) => (
+												<>
+													{i > 0 && ' and '}
+													<a href={link.url}>{link.title}</a>
+												</>
+											))}
+											.
+										</p>
+									</>
+								)}
+							</aside>
+						)}
+					</section>
+				)}
+
+				{worthNoting.length > 0 && (
+					<section aria-labelledby="noting-heading">
+						<h2 id="noting-heading">Worth noting</h2>
+						<ul>
+							{worthNoting.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+					</section>
+				)}
+
 				{SHOWN_BANDS.map((band) => (
 					<section aria-labelledby={`${band}-heading`}>
 						<h2 id={`${band}-heading`}>{BAND_HEADINGS[band]}</h2>
@@ -142,7 +212,8 @@ const inputRows = forecast
 										<tr>
 											<th scope="col">Species</th>
 											<th scope="col" class="num">Chance</th>
-											{hasEbird && <th scope="col">Seen nearby this week</th>}
+											<th scope="col">Model</th>
+											{hasEbird && <th scope="col">Seen in the last 7 days</th>}
 										</tr>
 									</thead>
 									<tbody>
@@ -150,6 +221,7 @@ const inputRows = forecast
 											<tr>
 												<th scope="row">{s.species}</th>
 												<td class="num">{chancePercent(s.chance)}</td>
+												<td>{modelLabel(s.model)}</td>
 												{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
 											</tr>
 										))}
@@ -160,12 +232,32 @@ const inputRows = forecast
 					</section>
 				))}
 
-				{hasEbird && (
-					<p class="card-meta">
-						"Seen nearby this week" means someone reported the species to eBird inside the count circle in the 7 days
-						before the forecast was made.
-					</p>
-				)}
+				<section class="key" aria-labelledby="key-heading">
+					<h2 id="key-heading">Reading the tables</h2>
+					<dl>
+						<dt>Model: found rate</dt>
+						<dd>
+							The species is found almost every year, or almost never, so its chance is simply how often counts found
+							it.
+						</dd>
+						<dt>Model: weather</dt>
+						<dd>Tests on past counts showed this year's weather changes its chance, so the weather is used.</dd>
+						<dt>Model: without weather</dt>
+						<dd>
+							Weather didn't help in those tests, so the chance comes from how often recent counts found it, how many
+							people usually count, and the long-term trend.
+						</dd>
+						{hasEbird && (
+							<>
+								<dt>Seen in the last 7 days</dt>
+								<dd>
+									Someone reported the species to eBird inside the count circle in the 7 days before the forecast was
+									made. Shown for interest: these sightings don't change the chance.
+								</dd>
+							</>
+						)}
+					</dl>
+				</section>
 			</>
 		) : (
 			<section class="forecast-card pending" aria-labelledby="pending-heading">
@@ -209,6 +301,26 @@ const inputRows = forecast
 			most useful for the species list: which birds this year's weather makes more or less likely.
 		</p>
 	</section>
+
+	{
+		sources.length > 0 && (
+			<section aria-labelledby="sources-heading">
+				<h2 id="sources-heading">Where the forecast comes from</h2>
+				<dl class="sources">
+					{sources.map((source) => (
+						<>
+							<dt>
+								<a href={source.url}>{source.name}</a>
+							</dt>
+							<dd>
+								{source.contributes} <span class="role">{ROLE_LABELS[source.role]}.</span>
+							</dd>
+						</>
+					))}
+				</dl>
+			</section>
+		)
+	}
 
 	<footer class="attribution">
 		<p>
@@ -296,6 +408,38 @@ const inputRows = forecast
 
 	.num {
 		text-align: right;
+	}
+
+	.general-context {
+		background: var(--paper);
+		border-left: 4px solid rgba(33, 33, 33, 0.25);
+		border-radius: 6px;
+		padding: 0.75rem 1.25rem;
+		margin: 1.25rem 0;
+	}
+
+	.general-context h3 {
+		margin: 0;
+	}
+
+	.general-context .card-meta {
+		margin-top: 0.25rem;
+	}
+
+	.key dt,
+	.sources dt {
+		font-weight: 600;
+	}
+
+	.key dd,
+	.sources dd {
+		margin: 0 0 0.75rem;
+	}
+
+	.role {
+		display: block;
+		font-size: 0.88rem;
+		color: #555;
 	}
 
 	.attribution {

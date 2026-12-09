@@ -5,7 +5,10 @@ import {
 	forecastForCount,
 	forecastReadyDateIso,
 	ForecastFormatError,
+	forecastSources,
+	modelLabel,
 	speciesByBand,
+	thisYearLines,
 	type SpeciesChance,
 } from '../src/scripts/cbcForecast.ts';
 
@@ -80,4 +83,82 @@ test('groups species into shown bands by chance, dropping unlikely ones', () => 
 test('shows chances as whole percents', () => {
 	assert.equal(chancePercent(0.983), '98%');
 	assert.equal(chancePercent(0.05), '5%');
+});
+
+test('labels each model in plain words', () => {
+	assert.equal(modelLabel('found_rate'), 'found rate');
+	assert.equal(modelLabel('without_weather'), 'without weather');
+	assert.equal(modelLabel('weather'), 'weather');
+});
+
+const discussion = {
+	conditions: [{ input: 'low_f', text: 'Low 26 °F: milder than 50 of 59 past counts.' }],
+	what_the_counts_show: null,
+	general_context: [],
+};
+
+test('rejects a discussion, list, or attribution the page cannot render', () => {
+	const malformed = [
+		['weather_discussion', { ...discussion, conditions: [{ input: 'low_f' }] }],
+		['weather_discussion', { ...discussion, what_the_counts_show: {} }],
+		['weather_discussion', { ...discussion, rivers: [{ gauge: '05330000' }] }],
+		['worth_noting', { items: [1] }],
+		['irruption_outlook', { source: 'Finch Research Network', summary: 'x', links: [{ title: 't' }] }],
+		['attribution', ['ok', null]],
+	] as const;
+	for (const [field, value] of malformed) {
+		assert.throws(
+			() => forecastForCount({ ...forecastFile, [field]: value }, COUNT_DATE),
+			(err) => err instanceof ForecastFormatError && err.field === field,
+		);
+	}
+	assert.ok(forecastForCount({ ...forecastFile, weather_discussion: discussion, irruption_outlook: null }, COUNT_DATE));
+});
+
+test("lists this year's lines with conditions first, then lists the forecast adds, never general context", () => {
+	const lines = thisYearLines({
+		rivers: [{ gauge: '05330000', text: 'Minnesota River higher than on 50 of 59 past count days.' }],
+		...discussion,
+		general_context: [{ input: 'snow_depth_in', text: 'Ground feeders spread out.' }],
+	});
+	assert.deepEqual(
+		lines.map((line) => line.text),
+		['Low 26 °F: milder than 50 of 59 past counts.', 'Minnesota River higher than on 50 of 59 past count days.'],
+	);
+});
+
+function sourceNames(fields: object): string[] {
+	const forecast = forecastForCount({ ...forecastFile, ...fields }, COUNT_DATE);
+	assert.ok(forecast);
+	return forecastSources(forecast).map((s) => s.name);
+}
+
+test('lists the sources the forecast credits, in the order the page explains them', () => {
+	const attribution = [
+		"Bird data: the MOU's published CBC results (https://moumn.org/CBC/)",
+		'Forecast: National Weather Service (https://www.weather.gov)',
+		'Observed weather courtesy of the Iowa Environmental Mesonet, Iowa State University (https://mesonet.agron.iastate.edu)',
+		'Recent sightings from eBird (https://ebird.org)',
+		'River data: U.S. Geological Survey, USGS Water Data (https://waterdata.usgs.gov/), public domain.',
+	];
+	assert.deepEqual(sourceNames({ attribution }), [
+		"The MOU's published CBC results",
+		'Airport weather from the Iowa Environmental Mesonet',
+		'The National Weather Service forecast',
+		'USGS river gauges',
+		'eBird',
+	]);
+});
+
+test('names lake and northern snow sources only when the forecast uses them', () => {
+	const names = sourceNames({
+		attribution: ['Lake ice data: Minnesota Department of Natural Resources, State Climatology Office.'],
+		weather_discussion: { ...discussion, conditions: [{ input: 'north_snow_depth_in', text: 'Deep snow up north.' }] },
+	});
+	assert.deepEqual(names, ['Minnesota DNR lake freeze-up records', 'Snow depth up north']);
+});
+
+test('leaves out credit lines it does not know, and a forecast with no attribution', () => {
+	assert.deepEqual(sourceNames({ attribution: ['Bird data: Audubon Christmas Bird Count results'] }), []);
+	assert.deepEqual(sourceNames({}), []);
 });
