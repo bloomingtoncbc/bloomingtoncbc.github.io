@@ -4,7 +4,6 @@ import CircleStaffing from '../../components/CircleStaffing.astro';
 import { areaMapName, areaMapPdfPath, CIRCLE_MAP_NAME } from '../../data/areaMapFiles';
 import { AREA_STAFFING } from '../../data/areaStaffing';
 import Page from '../../layouts/Page.astro';
-import { CBC_SCOUT_URL, COORDINATOR_NAME, COORDINATOR_URL } from '../../consts';
 ---
 
 <Page title="Count Circle Maps" wide>
@@ -15,7 +14,7 @@ import { CBC_SCOUT_URL, COORDINATOR_NAME, COORDINATOR_URL } from '../../consts';
 	</p>
 	<p>
 		Click an area on the map to see how it's best covered and to download a printable map of it. To keep track of where
-		you are while counting, use the <a href="#cbc-scout">CBC Scout</a> app on your phone.
+		you are while counting, use the <a href="/cbc-scout/">CBC Scout</a> app on your phone.
 	</p>
 
 	<div class="circle-maps">
@@ -45,36 +44,8 @@ import { CBC_SCOUT_URL, COORDINATOR_NAME, COORDINATOR_URL } from '../../consts';
 		<section class="cbc-scout" id="cbc-scout">
 			<h2>CBC Scout: your area on your phone</h2>
 			<p>
-				<a href={CBC_SCOUT_URL}>CBC Scout</a> is a free phone app created by Bloomington CBC coordinator{' '}
-				<a href={COORDINATOR_URL}>{COORDINATOR_NAME}</a> for field counters. It shows your area on a map and
-				where you are, so you can tell whether you're inside your area, outside it, or outside the circle. It also shows
-				what's been seen nearby and suggests places to visit in your area. On count day it can record your party's hours and
-				miles, by vehicle and by foot. For eBird submitters, <strong>Share effort</strong> then opens our effort report form
-				with your area and effort filled in (if you are using a paper count sheet instead, you can copy those totals onto
-				your count sheet). There's no account to make, and
-				nothing about you leaves your phone until you tap <strong>Share effort</strong>.
-			</p>
-			<ol>
-				<li>
-					<strong>Install it.</strong> Open <a href={CBC_SCOUT_URL}>{CBC_SCOUT_URL}</a> on your phone. On iPhone, tap{' '}
-					<strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>. On Android, tap <strong>Install</strong>{' '}
-					on the bar at the top in Chrome.
-				</li>
-				<li>
-					<strong>Add an eBird key.</strong> The first screen asks for a free eBird API key and links to the page where you
-					request one. It's used for the nearby sightings and hotspots.
-				</li>
-				<li>
-					<strong>Load your area.</strong> Tap or click your area on the map to see its QR code. Your area's printed map has the
-					same code. In the app, open <strong>Your areas</strong> from the menu, tap <strong>Scan QR code</strong>, and scan
-					it. If you're reading this on the phone with the app, touch and hold the code, copy the link, and tap{' '}
-					<strong>Paste link</strong> in the app instead. A link opened in the browser doesn't reach the installed app.
-				</li>
-			</ol>
-			<p>
-				CBC Scout needs a cell signal to show the map. Use either our <a href="/count-info/count-sheet/">official count
-				sheet</a> or our new <a href="/count-info/submitting-results/">eBird submission option</a> for your birds. This tool
-				is brand new, so please try it out and let Liz know what you think!
+				CBC Scout is a free phone app that shows your area and where you are, even with no signal. To load your area, scan
+				its QR code from the area's panel here. See <a href="/cbc-scout/">CBC Scout</a> to install it and get started.
 			</p>
 		</section>
 

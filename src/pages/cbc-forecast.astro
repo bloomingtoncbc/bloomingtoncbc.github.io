@@ -347,6 +347,12 @@ const weatherRows = forecast
 						<>
 							<dt>
 								<a href={source.url}>{source.name}</a>
+								{source.publisher && (
+									<>
+										{' '}
+										(<a href={source.publisher.url}>{source.publisher.name}</a>)
+									</>
+								)}
 								{source.license && (
 									<>
 										{' '}
