@@ -87,7 +87,9 @@ Click a method below to view the instructions:
     <ul>
       <li>
         After you finish counting on <strong>Saturday, December 19</strong>, complete the <strong>Count Day Effort
-        Report Form</strong> (link sent to registered participants).
+        Report Form</strong> (link sent to registered participants). If you track your hours and miles in
+        <a href="/count-info/maps/#cbc-scout">CBC Scout</a> on count day, tapping <strong>Share effort</strong> will
+        open the form with your area and effort numbers pre-filled.
       </li>
       <li>
         <strong>Count Day (Dec 19) effort only:</strong> Do not include hours, miles, or participants from Count Week

@@ -7,9 +7,8 @@ title: Area Coverage
 
 There are **24 areas** in the count circle. Most areas have a designated leader who aggregates data and submits the count sheet for that area. Some areas are not as well established, or are done solo.
 
-- The [Maps](/count-info/maps/) page shows the outline of each area, and how many counters and parties each area needs.
+- The [Maps](/count-info/maps/) page shows the outline of each area, how many counters and parties each area needs, and printable PDF maps for the full circle and each area.
   - On your phone, use [CBC Scout](/count-info/maps/#cbc-scout) to see your area and where you are in it.
-  - I've added [PDF versions of the maps](https://drive.google.com/drive/folders/1MiNkOi9EYoEUPBSr-2HbV_SZ5tvjQHt1?usp=sharing) in case anyone wants to print out a map.
 - Area leaders, let me know if:
   - You are open to new counters in your area, and/or need additional counters for coverage. If so, I'll make sure to coordinate that as new people join (and I'll let you know their experience level, etc.)
   - You need any additional info from me to conduct your area count.
@@ -20,7 +19,7 @@ There are **24 areas** in the count circle. Most areas have a designated leader 
 
 ## Tips and Tricks for Covering your Area
 
-- Make sure to use our [official count sheet](/count-info/count-sheet/).
+- You can submit your sightings using either our [official count sheet](/count-info/count-sheet/) or our new [eBird submission option](/count-info/submitting-results/).
 - Don't forget to keep track of mileage (by foot and/or by vehicle), as well as time spent counting.
 - Note weather conditions: high and low temp, estimated wind, cloud cover, any precip.
 - For documenting any unusual species (anything not listed on the count sheet), keep it simple.
@@ -32,6 +31,5 @@ There are **24 areas** in the count circle. Most areas have a designated leader 
 - If there are new counters interested in helping, they could fill in areas that won't be covered by more experienced counters.
 - Divide and conquer: have some trusted/experienced counters from prior years cover parts of your area solo and send you their findings, if joining a group isn't feasible.
 - Identify reliable bird feeders in your area and ask homeowners to count and send you what they see.
-- Check the [map of eBird hotspots](https://www.google.com/maps/d/edit?mid=1JdGJisEsZnyZi0ab1HNooa9XcEPUeNg&usp=sharing) within our count circle, for suggestions of good places to go in your area.
-- Have a look at the [map of recent sightings](https://www.google.com/maps/d/edit?mid=1BETeBm8HxbohTZXctIFv6zJU3n2UoBs&usp=sharing) within our circle.
-- If you would like to add your sightings to eBird, here are some [guidelines](https://ebird.org/news/ebirding-on-christmas-bird-counts). Note that this is not a substitute for filling out a count sheet, and I can't accept eBird checklists in lieu of that.
+- Check our [Maps](/count-info/maps/) page (and [CBC Scout](/count-info/maps/#cbc-scout)) to see eBird hotspots and recent sightings from the last 7 days within your area.
+- If you would like to add your sightings to eBird, here are Cornell's [guidelines for eBirding on Christmas Bird Counts](https://ebird.org/news/ebirding-on-christmas-bird-counts). New this year: you can submit your Bloomington CBC results via eBird! See [Submitting Results](/count-info/submitting-results/) for details.
