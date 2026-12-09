@@ -9,6 +9,23 @@ export interface SpeciesChance {
 	readonly seen_recently?: boolean;
 }
 
+export interface DiscussionLine {
+	readonly input?: string;
+	readonly text: string;
+}
+
+export interface WeatherDiscussion {
+	readonly conditions: readonly DiscussionLine[];
+	readonly what_the_counts_show: { readonly text: string } | null;
+	readonly general_context: readonly DiscussionLine[];
+}
+
+export interface IrruptionOutlook {
+	readonly source: string;
+	readonly links: readonly { readonly title: string; readonly url: string }[];
+	readonly summary: string;
+}
+
 export interface ForecastInput {
 	readonly value: number;
 	readonly source: string;
@@ -41,6 +58,10 @@ export interface CbcForecast {
 		readonly mean_absolute_error: { readonly forecast: number; readonly history: number };
 	};
 	readonly ebird: { readonly unmatched_names: readonly string[] } | null;
+	readonly weather_discussion?: WeatherDiscussion;
+	readonly irruption_outlook?: IrruptionOutlook | null;
+	readonly worth_noting?: { readonly items: readonly string[] };
+	readonly attribution?: readonly string[];
 }
 
 export class ForecastFormatError extends Error {
@@ -64,6 +85,14 @@ export function forecastForCount(data: unknown, countDate: string): CbcForecast 
 	if (!Array.isArray(data.species)) throw new ForecastFormatError('species');
 	if (!isRecord(data.inputs)) throw new ForecastFormatError('inputs');
 	if (!isTotal(data.total)) throw new ForecastFormatError('total');
+	if (data.weather_discussion !== undefined && !isDiscussion(data.weather_discussion)) {
+		throw new ForecastFormatError('weather_discussion');
+	}
+	if (data.worth_noting !== undefined && !(isRecord(data.worth_noting) && isStringArray(data.worth_noting.items))) {
+		throw new ForecastFormatError('worth_noting');
+	}
+	if (data.irruption_outlook != null && !isOutlook(data.irruption_outlook)) throw new ForecastFormatError('irruption_outlook');
+	if (data.attribution !== undefined && !isStringArray(data.attribution)) throw new ForecastFormatError('attribution');
 	return data as unknown as CbcForecast;
 }
 
@@ -87,6 +116,119 @@ export function chancePercent(chance: number): string {
 	return `${Math.round(chance * 100)}%`;
 }
 
+const MODEL_LABELS: Readonly<Record<string, string>> = {
+	found_rate: 'found rate',
+	weather: 'weather',
+	without_weather: 'without weather',
+};
+
+export function modelLabel(model: string): string {
+	return MODEL_LABELS[model] ?? model.replaceAll('_', ' ');
+}
+
+export type SourceRole = 'chances' | 'tested' | 'context';
+
+export interface ForecastSource {
+	readonly name: string;
+	readonly url: string;
+	readonly contributes: string;
+	readonly role: SourceRole;
+}
+
+interface KnownSource extends ForecastSource {
+	readonly isUsedBy: (attribution: readonly string[], inputNames: readonly string[]) => boolean;
+}
+
+const creditMentions =
+	(...needles: readonly string[]) =>
+	(attribution: readonly string[]): boolean =>
+		attribution.some((line) => needles.some((needle) => line.toLowerCase().includes(needle)));
+
+// Only these sources are named on the page, so a credit line the catalog doesn't know never reaches public text.
+const KNOWN_SOURCES: readonly KnownSource[] = [
+	{
+		name: "The MOU's published CBC results",
+		url: 'https://moumn.org/CBC/',
+		contributes:
+			'Every past Bloomington count: which species were found and how many people counted. The base of every chance.',
+		role: 'chances',
+		isUsedBy: creditMentions('moumn.org'),
+	},
+	{
+		name: 'Airport weather from the Iowa Environmental Mesonet',
+		url: 'https://mesonet.agron.iastate.edu',
+		contributes:
+			'Weather on each past count day and the two weeks before, used to learn how weather changed what past counts found.',
+		role: 'chances',
+		isUsedBy: creditMentions('mesonet.agron.iastate.edu'),
+	},
+	{
+		name: 'The National Weather Service forecast',
+		url: 'https://www.weather.gov',
+		contributes: "This year's count-day weather.",
+		role: 'chances',
+		isUsedBy: creditMentions('weather.gov'),
+	},
+	{
+		name: 'USGS river gauges',
+		url: 'https://waterdata.usgs.gov',
+		contributes: 'How much water the Minnesota and Mississippi Rivers carry, and how this year compares with past counts.',
+		role: 'tested',
+		isUsedBy: creditMentions('usgs'),
+	},
+	{
+		name: 'Minnesota DNR lake freeze-up records',
+		url: 'https://www.dnr.state.mn.us/ice_in/index.html',
+		contributes: 'How many of the tracked metro lakes had frozen by count day, compared with past counts.',
+		role: 'tested',
+		isUsedBy: creditMentions('department of natural resources', 'dnr.state.mn.us'),
+	},
+	{
+		name: 'Snow depth up north',
+		url: 'https://mesonet.agron.iastate.edu',
+		contributes:
+			'Snow on the ground in northern Minnesota, which can push seed eaters and raptors south toward the count.',
+		role: 'tested',
+		isUsedBy: (_attribution, inputNames) => inputNames.some((name) => name.includes('north_snow')),
+	},
+	{
+		name: 'eBird',
+		url: 'https://ebird.org',
+		contributes: 'Who has seen what inside the count circle in the last 7 days.',
+		role: 'context',
+		isUsedBy: creditMentions('ebird.org'),
+	},
+	{
+		name: "The Finch Research Network's Winter Finch Forecast",
+		url: 'https://finchnetwork.org',
+		contributes: "This winter's outlook for finches and other birds that move south in some years and not others.",
+		role: 'context',
+		isUsedBy: creditMentions('finchnetwork.org'),
+	},
+];
+
+/** The sources this forecast credits, in the order the page explains them; empty for a forecast with no attribution. */
+export function forecastSources(forecast: CbcForecast): readonly ForecastSource[] {
+	const attribution = forecast.attribution ?? [];
+	const discussion = forecast.weather_discussion;
+	const lines = discussion ? [...thisYearLines(discussion), ...discussion.general_context] : [];
+	const inputNames = [...Object.keys(forecast.inputs), ...lines.flatMap((line) => line.input ?? [])];
+	return KNOWN_SOURCES.filter((source) => source.isUsedBy(attribution, inputNames)).map(
+		({ isUsedBy: _, ...source }) => source,
+	);
+}
+
+/**
+ * How this year compares with past counts: `conditions` first, then every other list of lines the discussion
+ * carries, such as river gauges, so a list the forecast adds later shows without a page change.
+ */
+export function thisYearLines(discussion: WeatherDiscussion): readonly DiscussionLine[] {
+	const added = Object.entries(discussion)
+		.filter(([key, value]) => key !== 'conditions' && key !== 'general_context' && Array.isArray(value))
+		.flatMap(([, value]) => value as readonly DiscussionLine[]);
+	return [...discussion.conditions, ...added];
+}
+
 // The numbers the page prints directly; a missing one would render as NaN or blank, not fail.
 function isTotal(total: unknown): boolean {
 	return (
@@ -94,6 +236,38 @@ function isTotal(total: unknown): boolean {
 		Array.isArray(total.range_80) &&
 		[total.expected, total.history_average, total.held_out_years].every((n) => typeof n === 'number')
 	);
+}
+
+function isDiscussion(discussion: unknown): boolean {
+	return (
+		isRecord(discussion) &&
+		Array.isArray(discussion.conditions) &&
+		Array.isArray(discussion.general_context) &&
+		Object.values(discussion).every((value) => !Array.isArray(value) || isLines(value)) &&
+		(discussion.what_the_counts_show === null ||
+			(isRecord(discussion.what_the_counts_show) && typeof discussion.what_the_counts_show.text === 'string'))
+	);
+}
+
+function isOutlook(outlook: unknown): boolean {
+	return (
+		isRecord(outlook) &&
+		typeof outlook.summary === 'string' &&
+		typeof outlook.source === 'string' &&
+		Array.isArray(outlook.links) &&
+		outlook.links.every((link) => isRecord(link) && typeof link.title === 'string' && typeof link.url === 'string')
+	);
+}
+
+function isLines(lines: readonly unknown[]): boolean {
+	return lines.every(
+		(line) =>
+			isRecord(line) && typeof line.text === 'string' && (line.input === undefined || typeof line.input === 'string'),
+	);
+}
+
+function isStringArray(value: unknown): value is readonly string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
