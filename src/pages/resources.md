@@ -20,7 +20,6 @@ Here is a quick summary of CBC counting protocol for field counters and feeder w
 - **Use the high-count rule:** To avoid counting the same birds repeatedly, record the **highest number of each species you see at one time** during Count Day. For example, if you see 3 Black-capped Chickadees at 8:00 AM, 5 together at 10:00 AM, and 2 at 1:00 PM, your total for the day is **5** (not 10).
 - **Clearly distinct individuals:** You may add individuals that are unmistakably different (for example, 1 male and 1 female Northern Cardinal seen at different times counts as 2).
 - **Track feeder effort:** Record how many total hours you spent actively watching your feeders (not all-day passive glances) and how many people watched. No miles are recorded for feeder watching.
-- **Doing both field and feeder counting?** Keep your field observations/effort separate from your feeder observations/effort when you submit your results (see [Submitting Results](/count-info/submitting-results/)).
 
 ## CBC Resources
 
