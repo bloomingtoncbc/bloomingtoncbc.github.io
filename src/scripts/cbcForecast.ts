@@ -1,3 +1,5 @@
+import type { Staffing } from '../data/areaStaffing';
+
 export type Band = 'likely' | 'possible' | 'long_shot' | 'unlikely';
 export type ShownBand = Exclude<Band, 'unlikely'>;
 
@@ -12,7 +14,6 @@ export interface SpeciesChance {
 	readonly species: string;
 	readonly chance: number;
 	readonly band: Band;
-	readonly model: string;
 	readonly seen_recently?: boolean;
 	readonly number?: SpeciesNumber | null;
 	readonly mou_status?: MouStatus | null;
@@ -48,6 +49,11 @@ export interface ForecastInput {
 	readonly source: string;
 }
 
+export interface Turnout {
+	readonly counters: number;
+	readonly text: string;
+}
+
 export interface CbcForecast {
 	readonly circle: string;
 	readonly date: string;
@@ -63,9 +69,11 @@ export interface CbcForecast {
 			readonly forecast_snowfall_in: number;
 		};
 		readonly freezing_degree_days: ForecastInput & { readonly forecast_days: number };
-		readonly participants: ForecastInput;
 		readonly count_year: number;
 	};
+	readonly long_range: { readonly note: string } | null;
+	readonly turnout: Turnout;
+	readonly method_url: string;
 	readonly added_inputs?: readonly AddedInput[];
 	readonly species: readonly SpeciesChance[];
 	readonly total: {
@@ -111,16 +119,43 @@ export function forecastForCount(data: unknown, countDate: string): CbcForecast 
 	}
 	if (data.irruption_outlook != null && !isOutlook(data.irruption_outlook)) throw new ForecastFormatError('irruption_outlook');
 	if (data.attribution !== undefined && !isStringArray(data.attribution)) throw new ForecastFormatError('attribution');
+	if (data.attribution?.some((line) => !KNOWN_SOURCES.some((source) => mentionsAny(line, source.credits)))) {
+		throw new ForecastFormatError('attribution');
+	}
 	if (data.added_inputs !== undefined && !(Array.isArray(data.added_inputs) && data.added_inputs.every(isAddedInput))) {
 		throw new ForecastFormatError('added_inputs');
+	}
+	if (!(data.long_range === null || (isRecord(data.long_range) && typeof data.long_range.note === 'string'))) {
+		throw new ForecastFormatError('long_range');
+	}
+	if (!(isRecord(data.turnout) && typeof data.turnout.counters === 'number' && typeof data.turnout.text === 'string')) {
+		throw new ForecastFormatError('turnout');
+	}
+	if (!(typeof data.method_url === 'string' && data.method_url.startsWith('https://'))) {
+		throw new ForecastFormatError('method_url');
 	}
 	return data as unknown as CbcForecast;
 }
 
-/** The first day the NWS 7-day forecast covers all of count day. */
+// The forecast refuses a count that is today or past, and its longer-range weather reaches the end of count day
+// only 14 days out.
+const FORECAST_LEAD_DAYS = 14;
+const DAY_MS = 86_400_000;
+
+function utcNoon(dateIso: string): number {
+	const [year, month, day] = dateIso.split('-').map(Number);
+	return Date.UTC(year, month - 1, day, 12);
+}
+
+/** The first day the forecast can be made: 14 days before the count. */
 export function forecastReadyDateIso(countDate: string): string {
-	const [year, month, day] = countDate.split('-').map(Number);
-	return new Date(Date.UTC(year, month - 1, day - 6, 12)).toISOString().slice(0, 10);
+	return new Date(utcNoon(countDate) - FORECAST_LEAD_DAYS * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Whether the forecast can be made on `todayIso`: from 14 days before the count through the day before. */
+export function isForecastDay(countDate: string, todayIso: string): boolean {
+	const daysBefore = Math.round((utcNoon(countDate) - utcNoon(todayIso)) / DAY_MS);
+	return daysBefore >= 1 && daysBefore <= FORECAST_LEAD_DAYS;
 }
 
 /** Shown bands, each sorted by chance, highest first, then by name. */
@@ -137,14 +172,34 @@ export function chancePercent(chance: number): string {
 	return `${Math.round(chance * 100)}%`;
 }
 
-const MODEL_LABELS: Readonly<Record<string, string>> = {
-	found_rate: 'found rate',
-	weather: 'weather',
-	without_weather: 'without weather',
-};
+// The forecast's own cutoffs, so the page and its sentences agree on what reads as no snow.
+const NO_SNOW_IN = 0.5;
+const TRACE_IN = 0.05;
 
-export function modelLabel(model: string): string {
-	return MODEL_LABELS[model] ?? model.replaceAll('_', ' ');
+/** Snow on the ground as counters would say it: "No snow on the ground" at 0.5 in or less, with a trace or the depth. */
+export function snowOnGround(depthIn: number): string {
+	if (Math.round(depthIn * 10) / 10 > NO_SNOW_IN) return `${depthIn.toFixed(1)} in`;
+	if (depthIn <= 0) return 'No snow on the ground';
+	return `No snow on the ground (${depthIn < TRACE_IN ? 'a trace' : `${depthIn.toFixed(1)} in`})`;
+}
+
+/** @returns the low and high of a staffing range like '39–43', or a single number as both. */
+function peopleRange(people: string): readonly [number, number] {
+	const [low, high = low] = people.split('–').map(Number);
+	return [low, high];
+}
+
+/** How the expected counters compare with the circle's minimum and ideal staffing. */
+export function turnoutAgainstStaffing(counters: number, staffing: { readonly minimum: Staffing; readonly ideal: Staffing }): string {
+	const [minimumLow, minimumHigh] = peopleRange(staffing.minimum.people);
+	const [idealLow, idealHigh] = peopleRange(staffing.ideal.people);
+	const minimum = `the minimum of ${staffing.minimum.people} field counters`;
+	const ideal = `the ideal of ${staffing.ideal.people}`;
+	if (counters < minimumLow) return `That's fewer than ${minimum} the staffing guide calls for, and well short of ${ideal}.`;
+	if (counters <= minimumHigh) return `That's about ${minimum} the staffing guide calls for, short of ${ideal}.`;
+	if (counters < idealLow) return `That's more than ${minimum} the staffing guide calls for, but short of ${ideal}.`;
+	if (counters <= idealHigh) return `That's within ${ideal} field counters the staffing guide calls for.`;
+	return `That's more than ${ideal} field counters the staffing guide calls for.`;
 }
 
 /** A bird count as counters would say it: whole birds from 10 up, one decimal below, so a typical 0.4 doesn't read as 0. */
@@ -152,9 +207,9 @@ function birdCount(count: number): string {
 	return new Intl.NumberFormat('en-US', { maximumFractionDigits: count < 10 ? 1 : 0 }).format(count);
 }
 
-/** The typical number and its 80% range, or empty for a species seen on too few past counts to have one. */
+/** The typical number and its likely range, or why a species seen on too few past counts has none. */
 export function typicalNumber(number: SpeciesNumber | null | undefined): string {
-	if (!number) return '';
+	if (!number) return 'too few past counts for a number';
 	const [low, high] = number.range_80;
 	return `${birdCount(number.typical)} (${birdCount(low)} to ${birdCount(high)})`;
 }
@@ -176,18 +231,22 @@ export interface ForecastSource {
 	readonly url: string;
 	readonly contributes: string;
 	readonly role: SourceRole;
+	readonly license?: { readonly name: string; readonly url: string };
 }
 
 interface KnownSource extends ForecastSource {
-	readonly isUsedBy: (attribution: readonly string[], inputNames: readonly string[]) => boolean;
+	/** Text in the attribution line that credits this source. */
+	readonly credits: readonly string[];
+	/** Text in the name of an input this source supplies, for a source with no credit line of its own. */
+	readonly inputs?: readonly string[];
 }
 
-const creditMentions =
-	(...needles: readonly string[]) =>
-	(attribution: readonly string[]): boolean =>
-		attribution.some((line) => needles.some((needle) => line.toLowerCase().includes(needle)));
+function mentionsAny(text: string, needles: readonly string[]): boolean {
+	return needles.some((needle) => text.toLowerCase().includes(needle));
+}
 
-// Only these sources are named on the page, so a credit line the catalog doesn't know never reaches public text.
+// Only these sources are named on the page, so the page words each one itself, and a credit line the catalog doesn't
+// know fails the build instead of going uncredited.
 const KNOWN_SOURCES: readonly KnownSource[] = [
 	{
 		name: "The MOU's published CBC results",
@@ -195,7 +254,7 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		contributes:
 			'Every past Bloomington count: which species were found, how many of each, how many people counted, and which species it marks rare or a first record. The base of every chance and number.',
 		role: 'chances',
-		isUsedBy: creditMentions('moumn.org'),
+		credits: ['moumn.org'],
 	},
 	{
 		name: 'Airport weather from the Iowa Environmental Mesonet',
@@ -203,49 +262,58 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		contributes:
 			'Weather on each past count day and the two weeks before, used to learn how weather changed what past counts found.',
 		role: 'tested',
-		isUsedBy: creditMentions('mesonet.agron.iastate.edu'),
+		credits: ['mesonet.agron.iastate.edu'],
 	},
 	{
 		name: 'The National Weather Service forecast',
 		url: 'https://www.weather.gov',
 		contributes: "This year's count-day weather.",
 		role: 'tested',
-		isUsedBy: creditMentions('weather.gov'),
+		credits: ['weather.gov'],
+	},
+	{
+		name: 'The Open-Meteo forecast',
+		url: 'https://open-meteo.com',
+		contributes: 'Count-day weather past the end of the National Weather Service forecast, for a count more than about a week out.',
+		role: 'tested',
+		license: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+		credits: ['open-meteo.com'],
 	},
 	{
 		name: 'USGS river gauges',
 		url: 'https://waterdata.usgs.gov',
 		contributes: 'How much water the Minnesota and Mississippi Rivers carry, and how this year compares with past counts.',
 		role: 'tested',
-		isUsedBy: creditMentions('usgs'),
+		credits: ['usgs'],
 	},
 	{
 		name: 'Minnesota DNR lake freeze-up records',
 		url: 'https://www.dnr.state.mn.us/ice_in/index.html',
 		contributes: 'How many of the tracked metro lakes had frozen by count day, compared with past counts.',
 		role: 'tested',
-		isUsedBy: creditMentions('department of natural resources', 'dnr.state.mn.us'),
+		credits: ['department of natural resources', 'dnr.state.mn.us'],
 	},
 	{
 		name: 'Snow depth up north',
 		url: 'https://mesonet.agron.iastate.edu',
 		contributes: 'Snow on the ground in northern Minnesota, compared with past counts.',
 		role: 'tested',
-		isUsedBy: (_attribution, inputNames) => inputNames.some((name) => name.includes('north_snow')),
+		credits: [],
+		inputs: ['north_snow'],
 	},
 	{
 		name: 'eBird',
 		url: 'https://ebird.org',
 		contributes: 'Who has seen what inside the count circle in the last 7 days.',
 		role: 'context',
-		isUsedBy: creditMentions('ebird.org'),
+		credits: ['ebird.org'],
 	},
 	{
 		name: "The Finch Research Network's Winter Finch Forecast",
 		url: 'https://finchnetwork.org',
 		contributes: "This winter's outlook for finches and other birds that move south in some years and not others.",
 		role: 'context',
-		isUsedBy: creditMentions('finchnetwork.org'),
+		credits: ['finchnetwork.org'],
 	},
 ];
 
@@ -262,9 +330,11 @@ export function forecastSources(forecast: CbcForecast): readonly ForecastSource[
 		...usedAddedInputs.map((added) => added.name),
 		...lines.flatMap((line) => line.input ?? []),
 	];
-	return KNOWN_SOURCES.filter((source) => source.isUsedBy(attribution, inputNames)).map(
-		({ isUsedBy: _, ...source }) => source,
-	);
+	return KNOWN_SOURCES.filter(
+		(source) =>
+			attribution.some((line) => mentionsAny(line, source.credits)) ||
+			inputNames.some((name) => mentionsAny(name, source.inputs ?? [])),
+	).map(({ credits: _, inputs: __, ...source }) => source);
 }
 
 const NOT_THIS_YEAR_LISTS: ReadonlySet<string> = new Set(['conditions', 'what_the_numbers_show', 'general_context']);

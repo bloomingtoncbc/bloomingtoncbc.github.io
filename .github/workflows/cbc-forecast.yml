@@ -1,0 +1,125 @@
+name: CBC Forecast
+
+on:
+  schedule:
+    # 5:30 AM Central standard time.
+    - cron: '30 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cbc-forecast
+  cancel-in-progress: false
+
+jobs:
+  day:
+    # The forecast job pushes to main, so the workflow runs only from main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.day.outputs.run }}
+      count_date: ${{ steps.day.outputs.count_date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - id: day
+        run: node scripts/forecast-day.mjs >> "$GITHUB_OUTPUT"
+
+  forecast:
+    needs: day
+    if: needs.day.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      # A push made with GITHUB_TOKEN starts no workflow, so this job starts the deploy itself.
+      actions: write
+    services:
+      db:
+        image: postgis/postgis@sha256:d15ce49573815bae77db4299ef43571efe5cb334eb9002a761492b6ce3f21269 # 18-3.7
+        env:
+          POSTGRES_DB: cbc_forecast
+          POSTGRES_USER: cbc_forecast
+          # Throwaway database for this job; holds public data.
+          POSTGRES_PASSWORD: cbc_forecast
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U cbc_forecast -d cbc_forecast"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      COUNT_DATE: ${{ needs.day.outputs.count_date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lizmstanley/cbc-forecast
+          path: cbc-forecast
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Lake ice is left out: each run downloads it fresh, and DNR's data stays out of shared storage.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            cbc-forecast/.cache/moumn
+            cbc-forecast/.cache/iem
+            cbc-forecast/.cache/mrlc
+            cbc-forecast/.cache/usgs
+          key: cbc-forecast-downloads-${{ needs.day.outputs.count_date }}-${{ github.run_id }}
+          restore-keys: cbc-forecast-downloads-${{ needs.day.outputs.count_date }}-
+      - working-directory: cbc-forecast
+        run: |
+          uv sync --locked
+          uv run cbc-forecast load-cbc
+          uv run cbc-forecast load-weather
+          uv run cbc-forecast load-airport-weather
+          uv run cbc-forecast load-north-snow
+          uv run cbc-forecast load-lake-ice
+          uv run cbc-forecast load-rivers
+          uv run cbc-forecast load-land-cover
+      - working-directory: cbc-forecast
+        env:
+          # Empty when the secret is not set, and the forecast then runs without eBird sightings.
+          EBIRD_API_KEY: ${{ secrets.EBIRD_API_KEY }}
+        run: uv run cbc-forecast forecast --date "$COUNT_DATE"
+
+      # Checked out after the forecast, so the tests and build below run on the main that gets pushed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/package.json
+      # The page fails to build on a forecast it can't read, so a bad file never reaches main.
+      - working-directory: site
+        run: |
+          cp "../cbc-forecast/forecasts/$COUNT_DATE.json" src/data/cbc-forecast.json
+          npm ci
+          npm test
+          npm run build
+      - working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if git diff --quiet -- src/data/cbc-forecast.json; then
+            echo "Forecast unchanged."
+            exit 0
+          fi
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/cbc-forecast.json
+          git commit -m "chore: update the CBC forecast for $COUNT_DATE"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

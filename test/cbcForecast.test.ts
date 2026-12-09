@@ -6,18 +6,21 @@ import {
 	forecastReadyDateIso,
 	ForecastFormatError,
 	forecastSources,
-	modelLabel,
+	isForecastDay,
 	mouMark,
 	speciesByBand,
+	snowOnGround,
 	thisYearLines,
+	turnoutAgainstStaffing,
 	typicalNumber,
 	type SpeciesChance,
 } from '../src/scripts/cbcForecast.ts';
+import { CIRCLE_STAFFING } from '../src/data/areaStaffing.ts';
 
 const COUNT_DATE = '2026-12-19';
 
 function species(name: string, chance: number, band: SpeciesChance['band']): SpeciesChance {
-	return { species: name, chance, band, model: 'found_rate' };
+	return { species: name, chance, band };
 }
 
 const forecastFile = {
@@ -26,6 +29,9 @@ const forecastFile = {
 	species: [species('Mallard', 1, 'likely')],
 	total: { expected: 58.5, range_80: [50, 69], history_average: 53.5, held_out_years: 58 },
 	ebird: null,
+	long_range: null,
+	turnout: { counters: 64, text: 'Expect about 64 counters.' },
+	method_url: 'https://github.com/lizmstanley/cbc-forecast/blob/main/docs/method.md',
 };
 
 test('uses the forecast only when it is for this count', () => {
@@ -77,9 +83,60 @@ test('rejects an added input the page cannot read', () => {
 	);
 });
 
-test('the forecast appears six days before the count, across a month end', () => {
-	assert.equal(forecastReadyDateIso('2026-12-19'), '2026-12-13');
-	assert.equal(forecastReadyDateIso('2027-01-03'), '2026-12-28');
+test('the forecast appears two weeks before the count, across a month and year end', () => {
+	assert.equal(forecastReadyDateIso('2026-12-19'), '2026-12-05');
+	assert.equal(forecastReadyDateIso('2027-01-03'), '2026-12-20');
+});
+
+test('runs the forecast from two weeks before the count through the day before', () => {
+	assert.equal(isForecastDay('2026-12-19', '2026-12-04'), false);
+	assert.equal(isForecastDay('2026-12-19', '2026-12-05'), true);
+	assert.equal(isForecastDay('2026-12-19', '2026-12-18'), true);
+	assert.equal(isForecastDay('2026-12-19', '2026-12-19'), false);
+	assert.equal(isForecastDay('2026-12-19', '2026-12-20'), false);
+	assert.equal(isForecastDay('2027-01-03', '2026-12-25'), true);
+	assert.equal(isForecastDay('2026-12-19', '2025-12-10'), false);
+});
+
+test('rejects a turnout, long-range note, or method link the page cannot show', () => {
+	const malformed = [
+		['turnout', undefined],
+		['turnout', { counters: '64', text: 'Expect about 64 counters.' }],
+		['turnout', { counters: 64 }],
+		['long_range', undefined],
+		['long_range', { lead_days: 10 }],
+		['method_url', undefined],
+		['method_url', 'javascript:alert(1)'],
+	] as const;
+	for (const [field, value] of malformed) {
+		assert.throws(
+			() => forecastForCount({ ...forecastFile, [field]: value }, COUNT_DATE),
+			(err) => err instanceof ForecastFormatError && err.field === field,
+		);
+	}
+	assert.ok(forecastForCount({ ...forecastFile, long_range: { lead_days: 10, note: 'Rough.' } }, COUNT_DATE));
+});
+
+test('says plainly when there is no snow on the ground', () => {
+	assert.equal(snowOnGround(0), 'No snow on the ground');
+	assert.equal(snowOnGround(0.04), 'No snow on the ground (a trace)');
+	assert.equal(snowOnGround(0.5), 'No snow on the ground (0.5 in)');
+	assert.equal(snowOnGround(0.54), 'No snow on the ground (0.5 in)');
+	assert.equal(snowOnGround(0.55), '0.6 in');
+	assert.equal(snowOnGround(3), '3.0 in');
+});
+
+test("compares expected counters with the site's staffing guide", () => {
+	assert.match(turnoutAgainstStaffing(38, CIRCLE_STAFFING), /^That's fewer than the minimum of 39–43 field counters/);
+	assert.match(turnoutAgainstStaffing(39, CIRCLE_STAFFING), /^That's about the minimum of 39–43 field counters/);
+	assert.match(turnoutAgainstStaffing(43, CIRCLE_STAFFING), /^That's about the minimum/);
+	assert.match(turnoutAgainstStaffing(44, CIRCLE_STAFFING), /^That's more than the minimum .* but short of the ideal of 76–96\.$/);
+	assert.match(turnoutAgainstStaffing(76, CIRCLE_STAFFING), /^That's within the ideal of 76–96 field counters/);
+	assert.match(turnoutAgainstStaffing(96, CIRCLE_STAFFING), /^That's within the ideal/);
+	assert.match(turnoutAgainstStaffing(97, CIRCLE_STAFFING), /^That's more than the ideal of 76–96 field counters/);
+	const single = { minimum: { people: '3', parties: '2' }, ideal: { people: '5–6', parties: '3' } };
+	assert.match(turnoutAgainstStaffing(3, single), /^That's about the minimum of 3 field counters/);
+	assert.match(turnoutAgainstStaffing(4, single), /^That's more than the minimum/);
 });
 
 test('groups species into shown bands by chance, dropping unlikely ones', () => {
@@ -111,19 +168,13 @@ test('shows chances as whole percents', () => {
 	assert.equal(chancePercent(0.05), '5%');
 });
 
-test('labels each model in plain words', () => {
-	assert.equal(modelLabel('found_rate'), 'found rate');
-	assert.equal(modelLabel('without_weather'), 'without weather');
-	assert.equal(modelLabel('weather'), 'weather');
-});
-
 test('shows a typical number with its range, whole birds from 10 up and one decimal below', () => {
 	assert.equal(typicalNumber({ typical: 1540.9, range_80: [311, 2859.3] }), '1,541 (311 to 2,859)');
 	assert.equal(typicalNumber({ typical: 1.2, range_80: [0.6, 3] }), '1.2 (0.6 to 3)');
 	assert.equal(typicalNumber({ typical: 0.04, range_80: [0, 0.4] }), '0 (0 to 0.4)');
 	assert.equal(typicalNumber({ typical: 9.96, range_80: [9.4, 10.4] }), '10 (9.4 to 10)');
-	assert.equal(typicalNumber(null), '');
-	assert.equal(typicalNumber(undefined), '');
+	assert.equal(typicalNumber(null), 'too few past counts for a number');
+	assert.equal(typicalNumber(undefined), 'too few past counts for a number');
 });
 
 test('marks only species the MOU marks rare or a first record', () => {
@@ -148,7 +199,7 @@ test('rejects a discussion, list, or attribution the page cannot render', () => 
 		['weather_discussion', { ...discussion, what_the_numbers_show: 'gulls' }],
 		['worth_noting', { items: [1] }],
 		['irruption_outlook', { source: 'Finch Research Network', summary: 'x', links: [{ title: 't' }] }],
-		['attribution', ['ok', null]],
+		['attribution', ['Recent sightings from eBird (https://ebird.org)', null]],
 	] as const;
 	for (const [field, value] of malformed) {
 		assert.throws(
@@ -182,6 +233,7 @@ test('lists the sources the forecast credits, in the order the page explains the
 	const attribution = [
 		"Bird data: the MOU's published CBC results (https://moumn.org/CBC/)",
 		'Forecast: National Weather Service (https://www.weather.gov)',
+		'Longer-range forecast: weather data by Open-Meteo.com (https://open-meteo.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)',
 		'Observed weather courtesy of the Iowa Environmental Mesonet, Iowa State University (https://mesonet.agron.iastate.edu)',
 		'Recent sightings from eBird (https://ebird.org)',
 		'River data: U.S. Geological Survey, USGS Water Data (https://waterdata.usgs.gov/), public domain.',
@@ -190,6 +242,7 @@ test('lists the sources the forecast credits, in the order the page explains the
 		"The MOU's published CBC results",
 		'Airport weather from the Iowa Environmental Mesonet',
 		'The National Weather Service forecast',
+		'The Open-Meteo forecast',
 		'USGS river gauges',
 		'eBird',
 	]);
@@ -210,7 +263,20 @@ test('names snow up north when the forecast adds it to some species, and not whe
 	assert.deepEqual(sourceNames({ added_inputs: [{ ...northSnow, number_species: 0 }] }), []);
 });
 
-test('leaves out credit lines it does not know, and a forecast with no attribution', () => {
-	assert.deepEqual(sourceNames({ attribution: ['Bird data: Audubon Christmas Bird Count results'] }), []);
+test('rejects a credit line it does not know, so no source goes uncredited', () => {
+	assert.throws(
+		() =>
+			forecastForCount(
+				{
+					...forecastFile,
+					attribution: [
+						"Bird data: the MOU's published CBC results (https://moumn.org/CBC/)",
+						'Bird data: Audubon Christmas Bird Count results (https://www.christmasbirdcount.org)',
+					],
+				},
+				COUNT_DATE,
+			),
+		(err) => err instanceof ForecastFormatError && err.field === 'attribution',
+	);
 	assert.deepEqual(sourceNames({}), []);
 });
