@@ -8,11 +8,13 @@ import {
 	forecastReadyDateIso,
 	forecastSources,
 	modelLabel,
+	mouMark,
 	SHOWN_BANDS,
 	type SourceRole,
 	speciesByBand,
 	type ShownBand,
 	thisYearLines,
+	typicalNumber,
 } from '../scripts/cbcForecast';
 
 const BAND_HEADINGS: Record<ShownBand, string> = {
@@ -30,14 +32,15 @@ const forecast = forecastForCount(forecastFile, COUNT_DATE);
 const bands = forecast ? speciesByBand(forecast.species) : null;
 const hasEbird = forecast?.ebird != null;
 const discussion = forecast?.weather_discussion;
+const numbersShow = discussion?.what_the_numbers_show ?? [];
 const outlook = forecast?.irruption_outlook ?? null;
 const worthNoting = forecast?.worth_noting?.items ?? [];
 const sources = forecast ? forecastSources(forecast) : [];
 
 const ROLE_LABELS: Record<SourceRole, string> = {
-	chances: 'Changes the chances',
-	tested: 'Context, and used in the chances only where tests on past counts showed it helps',
-	context: "Context only: doesn't change the chances",
+	chances: 'Changes the chances and numbers',
+	tested: 'Context, and used in the chances or numbers only where tests on past counts showed it helps',
+	context: "Context only: doesn't change the chances or numbers",
 };
 
 function dayLabel(dateIso: string): string {
@@ -93,7 +96,7 @@ const inputRows = forecast
 
 <Page
 	title="CBC Forecast"
-	description="What the Bloomington MN Christmas Bird Count will likely find this year: expected species total, likely species, and long shots, from past counts and the count-day weather forecast."
+	description="What the Bloomington MN Christmas Bird Count will likely find this year: expected species total, likely species, long shots, and about how many of each, from past counts and the count-day weather forecast."
 >
 	<p class="intro">
 		What the {COUNT_NUMBER} Bloomington CBC on {countDayLabel} will likely find, based on every count since 1966 and the
@@ -157,6 +160,18 @@ const inputRows = forecast
 								<strong>What Bloomington's counts show.</strong> {discussion.what_the_counts_show.text}
 							</p>
 						)}
+						{numbersShow.length > 0 && (
+							<>
+								<p>
+									<strong>What the numbers show.</strong>
+								</p>
+								<ul>
+									{numbersShow.map((line) => (
+										<li>{line.text}</li>
+									))}
+								</ul>
+							</>
+						)}
 						{(discussion.general_context.length > 0 || outlook) && (
 							<aside class="general-context" aria-labelledby="general-heading">
 								<h3 id="general-heading">General birding knowledge</h3>
@@ -212,15 +227,20 @@ const inputRows = forecast
 										<tr>
 											<th scope="col">Species</th>
 											<th scope="col" class="num">Chance</th>
-											<th scope="col">Model</th>
+											<th scope="col" class="num">Typical number (80% range)</th>
+											<th scope="col">Chance model</th>
 											{hasEbird && <th scope="col">Seen in the last 7 days</th>}
 										</tr>
 									</thead>
 									<tbody>
 										{bands[band].map((s) => (
 											<tr>
-												<th scope="row">{s.species}</th>
+												<th scope="row">
+													{s.species}
+													{mouMark(s.mou_status) && <span class="mou-mark">{mouMark(s.mou_status)}</span>}
+												</th>
 												<td class="num">{chancePercent(s.chance)}</td>
+												<td class="num">{typicalNumber(s.number)}</td>
 												<td>{modelLabel(s.model)}</td>
 												{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
 											</tr>
@@ -235,14 +255,29 @@ const inputRows = forecast
 				<section class="key" aria-labelledby="key-heading">
 					<h2 id="key-heading">Reading the tables</h2>
 					<dl>
-						<dt>Model: found rate</dt>
+						<dt>Typical number (80% range)</dt>
+						<dd>
+							About how many the whole count will tally, from past counts like this one. It is a typical number, not a
+							promise: one flock can double it, and a missed flock can leave it at zero. Tested on past counts, the actual
+							number landed inside the range about 3 counts in 4. Its inputs are picked by the same tests as the chances, so a
+							number can use the weather when its chance doesn't, as gull numbers do. Blank for species seen on too few past
+							counts.
+						</dd>
+						<dt>
+							<span class="mou-mark">rare</span> or <span class="mou-mark">first record</span>
+						</dt>
+						<dd>
+							The MOU's published CBC results mark the species rare for the Bloomington count, or a first county winter
+							record, on the last count that recorded it.
+						</dd>
+						<dt>Chance model: found rate</dt>
 						<dd>
 							The species is found almost every year, or almost never, so its chance is simply how often counts found
 							it.
 						</dd>
-						<dt>Model: weather</dt>
+						<dt>Chance model: weather</dt>
 						<dd>Tests on past counts showed this year's weather changes its chance, so the weather is used.</dd>
-						<dt>Model: without weather</dt>
+						<dt>Chance model: without weather</dt>
 						<dd>
 							Weather didn't help in those tests, so the chance comes from how often recent counts found it, how many
 							people usually count, and the long-term trend.
@@ -252,7 +287,7 @@ const inputRows = forecast
 								<dt>Seen in the last 7 days</dt>
 								<dd>
 									Someone reported the species to eBird inside the count circle in the 7 days before the forecast was
-									made. Shown for interest: these sightings don't change the chance.
+									made. Shown for interest: these sightings don't change the chance or the number.
 								</dd>
 							</>
 						)}
@@ -278,12 +313,18 @@ const inputRows = forecast
 			Iowa Environmental Mesonet.
 		</p>
 		<p>
-			Weather matters most for water birds. A cold couple of weeks freezes lakes and ponds, and many ducks and gulls move
-			on. A mild December keeps open water, and they stay.
+			A species' chance comes mostly from how often recent counts found it and how many people usually turn out. Weather
+			barely changes the chances: tested on past counts, it didn't predict any group of species better than chance would.
 		</p>
 		<p>
-			For most species, weather barely matters. The best guess for a chickadee or a Cooper's Hawk is how often recent
-			counts have found it.
+			The typical number for each species comes the same way, from how many recent counts tallied and how many people
+			count. Weather does move the numbers for gulls, and by a lot. In the mildest third of past counts, counters tallied
+			a median of about 400 gulls, against 6 in the coldest third. After a cold stretch, gulls leave rather than crowd onto the
+			last open water. Weather didn't help for ducks and geese, for their chances or their numbers.
+		</p>
+		<p>
+			We also tested river flow, lake ice, and snow up north. Each is used only for the groups of species where tests on
+			past counts showed it beat chance. The sources below say which ones this forecast used.
 		</p>
 		<p>
 			For this year, the forecast uses the National Weather Service forecast for count day, the weather we have already
@@ -297,8 +338,12 @@ const inputRows = forecast
 			About 8 counts in 10 should land inside the 80% range.
 		</p>
 		<p>
+			A typical number is not a promise either. Flocks come and go, so the 80% range is wide, and on past counts the
+			actual number landed inside it about 3 counts in 4.
+		</p>
+		<p>
 			The simple average of the last 10 counts predicts the total about as well as this forecast does. The forecast is
-			most useful for the species list: which birds this year's weather makes more or less likely.
+			most useful for the species list and the numbers: which birds to expect, and about how many.
 		</p>
 	</section>
 
@@ -408,6 +453,22 @@ const inputRows = forecast
 
 	.num {
 		text-align: right;
+	}
+
+	.mou-mark {
+		display: inline-block;
+		margin-left: 0.4rem;
+		padding: 0 0.35rem;
+		border: 1px solid rgba(33, 33, 33, 0.3);
+		border-radius: 3px;
+		font-size: 0.72rem;
+		font-weight: 400;
+		color: #555;
+		vertical-align: middle;
+	}
+
+	.key dt .mou-mark {
+		margin-left: 0;
 	}
 
 	.general-context {

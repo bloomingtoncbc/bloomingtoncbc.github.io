@@ -1,12 +1,21 @@
 export type Band = 'likely' | 'possible' | 'long_shot' | 'unlikely';
 export type ShownBand = Exclude<Band, 'unlikely'>;
 
+export type MouStatus = 'plain' | 'occasional' | 'rare' | 'first';
+
+export interface SpeciesNumber {
+	readonly typical: number;
+	readonly range_80: readonly [number, number];
+}
+
 export interface SpeciesChance {
 	readonly species: string;
 	readonly chance: number;
 	readonly band: Band;
 	readonly model: string;
 	readonly seen_recently?: boolean;
+	readonly number?: SpeciesNumber | null;
+	readonly mou_status?: MouStatus | null;
 }
 
 export interface DiscussionLine {
@@ -17,7 +26,15 @@ export interface DiscussionLine {
 export interface WeatherDiscussion {
 	readonly conditions: readonly DiscussionLine[];
 	readonly what_the_counts_show: { readonly text: string } | null;
+	readonly what_the_numbers_show?: readonly DiscussionLine[];
 	readonly general_context: readonly DiscussionLine[];
+}
+
+export interface AddedInput {
+	readonly name: string;
+	readonly value: number | null;
+	readonly species: number;
+	readonly number_species: number;
 }
 
 export interface IrruptionOutlook {
@@ -49,6 +66,7 @@ export interface CbcForecast {
 		readonly participants: ForecastInput;
 		readonly count_year: number;
 	};
+	readonly added_inputs?: readonly AddedInput[];
 	readonly species: readonly SpeciesChance[];
 	readonly total: {
 		readonly expected: number;
@@ -82,7 +100,7 @@ export const SHOWN_BANDS: readonly ShownBand[] = ['likely', 'possible', 'long_sh
  */
 export function forecastForCount(data: unknown, countDate: string): CbcForecast | null {
 	if (!isRecord(data) || data.date !== countDate) return null;
-	if (!Array.isArray(data.species)) throw new ForecastFormatError('species');
+	if (!Array.isArray(data.species) || !data.species.every(isSpecies)) throw new ForecastFormatError('species');
 	if (!isRecord(data.inputs)) throw new ForecastFormatError('inputs');
 	if (!isTotal(data.total)) throw new ForecastFormatError('total');
 	if (data.weather_discussion !== undefined && !isDiscussion(data.weather_discussion)) {
@@ -93,6 +111,9 @@ export function forecastForCount(data: unknown, countDate: string): CbcForecast 
 	}
 	if (data.irruption_outlook != null && !isOutlook(data.irruption_outlook)) throw new ForecastFormatError('irruption_outlook');
 	if (data.attribution !== undefined && !isStringArray(data.attribution)) throw new ForecastFormatError('attribution');
+	if (data.added_inputs !== undefined && !(Array.isArray(data.added_inputs) && data.added_inputs.every(isAddedInput))) {
+		throw new ForecastFormatError('added_inputs');
+	}
 	return data as unknown as CbcForecast;
 }
 
@@ -126,6 +147,28 @@ export function modelLabel(model: string): string {
 	return MODEL_LABELS[model] ?? model.replaceAll('_', ' ');
 }
 
+/** A bird count as counters would say it: whole birds from 10 up, one decimal below, so a typical 0.4 doesn't read as 0. */
+function birdCount(count: number): string {
+	return new Intl.NumberFormat('en-US', { maximumFractionDigits: count < 10 ? 1 : 0 }).format(count);
+}
+
+/** The typical number and its 80% range, or empty for a species seen on too few past counts to have one. */
+export function typicalNumber(number: SpeciesNumber | null | undefined): string {
+	if (!number) return '';
+	const [low, high] = number.range_80;
+	return `${birdCount(number.typical)} (${birdCount(low)} to ${birdCount(high)})`;
+}
+
+const MOU_MARKS: Readonly<Partial<Record<MouStatus, string>>> = {
+	rare: 'rare',
+	first: 'first record',
+};
+
+/** The mark shown next to a species the MOU marks rare or a first record for the circle; null for any other. */
+export function mouMark(status: MouStatus | null | undefined): string | null {
+	return (status && MOU_MARKS[status]) ?? null;
+}
+
 export type SourceRole = 'chances' | 'tested' | 'context';
 
 export interface ForecastSource {
@@ -150,7 +193,7 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		name: "The MOU's published CBC results",
 		url: 'https://moumn.org/CBC/',
 		contributes:
-			'Every past Bloomington count: which species were found and how many people counted. The base of every chance.',
+			'Every past Bloomington count: which species were found, how many of each, how many people counted, and which species it marks rare or a first record. The base of every chance and number.',
 		role: 'chances',
 		isUsedBy: creditMentions('moumn.org'),
 	},
@@ -159,14 +202,14 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		url: 'https://mesonet.agron.iastate.edu',
 		contributes:
 			'Weather on each past count day and the two weeks before, used to learn how weather changed what past counts found.',
-		role: 'chances',
+		role: 'tested',
 		isUsedBy: creditMentions('mesonet.agron.iastate.edu'),
 	},
 	{
 		name: 'The National Weather Service forecast',
 		url: 'https://www.weather.gov',
 		contributes: "This year's count-day weather.",
-		role: 'chances',
+		role: 'tested',
 		isUsedBy: creditMentions('weather.gov'),
 	},
 	{
@@ -186,8 +229,7 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 	{
 		name: 'Snow depth up north',
 		url: 'https://mesonet.agron.iastate.edu',
-		contributes:
-			'Snow on the ground in northern Minnesota, which can push seed eaters and raptors south toward the count.',
+		contributes: 'Snow on the ground in northern Minnesota, compared with past counts.',
 		role: 'tested',
 		isUsedBy: (_attribution, inputNames) => inputNames.some((name) => name.includes('north_snow')),
 	},
@@ -212,11 +254,20 @@ export function forecastSources(forecast: CbcForecast): readonly ForecastSource[
 	const attribution = forecast.attribution ?? [];
 	const discussion = forecast.weather_discussion;
 	const lines = discussion ? [...thisYearLines(discussion), ...discussion.general_context] : [];
-	const inputNames = [...Object.keys(forecast.inputs), ...lines.flatMap((line) => line.input ?? [])];
+	const usedAddedInputs = (forecast.added_inputs ?? []).filter(
+		(added) => added.value !== null && added.species + added.number_species > 0,
+	);
+	const inputNames = [
+		...Object.keys(forecast.inputs),
+		...usedAddedInputs.map((added) => added.name),
+		...lines.flatMap((line) => line.input ?? []),
+	];
 	return KNOWN_SOURCES.filter((source) => source.isUsedBy(attribution, inputNames)).map(
 		({ isUsedBy: _, ...source }) => source,
 	);
 }
+
+const NOT_THIS_YEAR_LISTS: ReadonlySet<string> = new Set(['conditions', 'what_the_numbers_show', 'general_context']);
 
 /**
  * How this year compares with past counts: `conditions` first, then every other list of lines the discussion
@@ -224,7 +275,7 @@ export function forecastSources(forecast: CbcForecast): readonly ForecastSource[
  */
 export function thisYearLines(discussion: WeatherDiscussion): readonly DiscussionLine[] {
 	const added = Object.entries(discussion)
-		.filter(([key, value]) => key !== 'conditions' && key !== 'general_context' && Array.isArray(value))
+		.filter(([key, value]) => !NOT_THIS_YEAR_LISTS.has(key) && Array.isArray(value))
 		.flatMap(([, value]) => value as readonly DiscussionLine[]);
 	return [...discussion.conditions, ...added];
 }
@@ -238,11 +289,36 @@ function isTotal(total: unknown): boolean {
 	);
 }
 
+// The page prints the number, so a malformed one must fail the build, not render as NaN.
+function isSpecies(species: unknown): boolean {
+	if (!isRecord(species)) return false;
+	const { number } = species;
+	return (
+		number == null ||
+		(isRecord(number) &&
+			typeof number.typical === 'number' &&
+			Array.isArray(number.range_80) &&
+			number.range_80.length === 2 &&
+			number.range_80.every((n) => typeof n === 'number'))
+	);
+}
+
+function isAddedInput(added: unknown): boolean {
+	return (
+		isRecord(added) &&
+		typeof added.name === 'string' &&
+		(added.value === null || typeof added.value === 'number') &&
+		typeof added.species === 'number' &&
+		typeof added.number_species === 'number'
+	);
+}
+
 function isDiscussion(discussion: unknown): boolean {
 	return (
 		isRecord(discussion) &&
 		Array.isArray(discussion.conditions) &&
 		Array.isArray(discussion.general_context) &&
+		(discussion.what_the_numbers_show === undefined || Array.isArray(discussion.what_the_numbers_show)) &&
 		Object.values(discussion).every((value) => !Array.isArray(value) || isLines(value)) &&
 		(discussion.what_the_counts_show === null ||
 			(isRecord(discussion.what_the_counts_show) && typeof discussion.what_the_counts_show.text === 'string'))
