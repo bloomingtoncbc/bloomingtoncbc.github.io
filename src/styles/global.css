@@ -396,11 +396,13 @@ blockquote {
 	color: var(--ink);
 }
 
-.screenshot-toggle {
+.screenshot-toggle,
+.table-toggle {
 	margin-top: 0.45rem;
 }
 
-.screenshot-toggle > summary {
+.screenshot-toggle > summary,
+.table-toggle > summary {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45rem;
@@ -411,11 +413,13 @@ blockquote {
 	list-style: none;
 }
 
-.screenshot-toggle > summary::-webkit-details-marker {
+.screenshot-toggle > summary::-webkit-details-marker,
+.table-toggle > summary::-webkit-details-marker {
 	display: none;
 }
 
-.screenshot-toggle > summary::before {
+.screenshot-toggle > summary::before,
+.table-toggle > summary::before {
 	content: '';
 	flex: 0 0 auto;
 	width: 0.4rem;
@@ -426,11 +430,13 @@ blockquote {
 	transition: transform 0.15s ease;
 }
 
-.screenshot-toggle[open] > summary::before {
+.screenshot-toggle[open] > summary::before,
+.table-toggle[open] > summary::before {
 	transform: rotate(45deg);
 }
 
-.screenshot-toggle > summary:hover {
+.screenshot-toggle > summary:hover,
+.table-toggle > summary:hover {
 	text-decoration: underline;
 }
 
@@ -476,4 +482,8 @@ blockquote {
 
 .site-footer a {
 	color: inherit;
+}
+
+.table-toggle > .table-wrap {
+	margin-top: 0.75rem;
 }
