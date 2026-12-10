@@ -38,7 +38,28 @@ The Maps page draws the circle and its areas with MapLibre on an OpenFreeMap str
 2. Add a results page: copy `src/pages/results/2025.md` to the new year, update the text and the Sheets embed link.
 3. Add the new year to the `Results` menu in `src/consts.ts`.
 4. Update the count sheet link and embed in `src/pages/count-info/count-sheet.md`.
-5. The CBC Forecast page updates itself. The **CBC Forecast** workflow (`.github/workflows/cbc-forecast.yml`) runs every morning at 5:30 AM Central. From 14 days before `COUNT_DATE` through count day, it runs [cbc-forecast](https://github.com/lizmstanley/cbc-forecast) for `COUNT_DATE`, checks the site still tests and builds with the new `src/data/cbc-forecast.json`, commits the file to `main` when it changed, and starts the deploy. On other days it does nothing. A run takes about 30 minutes; start one by hand from the Actions tab with **Run workflow**. Set the `EBIRD_API_KEY` repository secret to add the "Seen this week" column; without it the forecast runs without eBird sightings. Until the file's `date` matches `COUNT_DATE`, the page says when the forecast will appear.
+5. The CBC Forecast page updates itself. The **CBC Forecast** workflow (`.github/workflows/cbc-forecast.yml`) runs every morning at 5:30 AM Central. From 14 days before `COUNT_DATE` through count day, it runs [cbc-forecast](https://github.com/lizmstanley/cbc-forecast) for `COUNT_DATE` from Bloomington's model file, checks the site still tests and builds with the new `src/data/cbc-forecast.json`, commits the file to `main` when it changed, and starts the deploy. On other days it does nothing. A run takes a few minutes; start one by hand from the Actions tab with **Run workflow**. Set the `EBIRD_API_KEY` repository secret to add the "Seen this week" column; without it the forecast runs without eBird sightings. Until the file's `date` matches `COUNT_DATE`, the page says when the forecast will appear.
+6. Refit the model file once the newest count is in the MOU's published CBC results, or after a new Audubon download (see next section).
+
+## CBC Forecast model file
+
+`data/cbc-forecast/bloomington-model.json` is Bloomington's model file. The daily forecast reads it with public weather, so it needs no bird counts. It holds only derived values: fitted values, summaries of past counts, and the date of the Audubon data for the citation. It never holds a count's species list, numbers, or counters. The Audubon download it was fitted from stays on your computer and never goes in this repo.
+
+To refit it, on your own computer with Docker and [uv](https://docs.astral.sh/uv/), outside this repo:
+
+1. Check out cbc-forecast at the commit the workflow pins (`ref:` in `.github/workflows/cbc-forecast.yml`), or at a newer one and update `ref:` to match.
+2. Put the Audubon CBC raw data download in its `audubon/` folder, with the file name `circles/bloomington.toml` gives, or change `path` there. The MOU's published CBC results add the counts newer than the download.
+3. Start the database, load, and fit:
+
+   ```sh
+   uv run cbc-forecast db up
+   for command in load-cbc load-airport-weather load-north-snow load-lake-ice load-rivers load-land-cover; do
+     uv run cbc-forecast $command --circle bloomington
+   done
+   uv run cbc-forecast fit-model --circle bloomington --out output/bloomington
+   ```
+
+4. Copy `models/bloomington.json` over `data/cbc-forecast/bloomington-model.json` here, and commit only that file.
 
 ## Analytics
 

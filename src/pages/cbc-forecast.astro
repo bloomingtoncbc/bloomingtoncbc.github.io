@@ -312,9 +312,10 @@ const weatherRows = forecast
 	<section aria-labelledby="how-heading">
 		<h2 id="how-heading">How it works</h2>
 		<p>
-			We looked at every Bloomington count since 1966, from the MOU's published CBC results: which birds each count found,
-			how many of each, and how many people counted. We lined each count up with the weather that day and over the two
-			weeks before.
+			We looked at every Bloomington count since 1966, from the National Audubon Society's Christmas Bird Count data,
+			with the MOU's published CBC results for counts newer than Audubon's: which birds each count found, how many of each
+			it found, and how many people counted. We lined each count up with the weather that day and over the two weeks
+			before.
 		</p>
 		<p>
 			A species' chance comes mostly from how often recent counts found it and how many people usually turn out. The
@@ -364,7 +365,9 @@ const weatherRows = forecast
 								)}
 							</dt>
 							<dd>
-								{source.contributes} <span class="role">{ROLE_LABELS[source.role]}.</span>
+								{source.contributes}
+								{source.citation && <span class="citation">{source.citation}</span>}
+								<span class="role">{ROLE_LABELS[source.role]}.</span>
 							</dd>
 						</>
 					))}
@@ -506,6 +509,7 @@ const weatherRows = forecast
 		margin: 0 0 0.75rem;
 	}
 
+	.citation,
 	.role {
 		display: block;
 		font-size: 0.88rem;

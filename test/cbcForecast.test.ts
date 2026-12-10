@@ -229,9 +229,21 @@ function sourceNames(fields: object): string[] {
 	return forecastSources(forecast).map((s) => s.name);
 }
 
+const AUDUBON_SOURCE =
+	"Bird data: the National Audubon Society's Christmas Bird Count (https://www.audubon.org, https://www.christmasbirdcount.org)";
+const AUDUBON_CREDIT =
+	'CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.';
+const AUDUBON_CITATION =
+	'National Audubon Society (2025). The Christmas Bird Count Historical Results [Online]. Available https://www.christmasbirdcount.org [February 5, 2025]';
+const MOU_SUPPLEMENT =
+	"Supplement, for counts newer than the Audubon download: the MOU's published CBC results (https://moumn.org/CBC/)";
+
 test('lists the sources the forecast credits, in the order the page explains them', () => {
 	const attribution = [
-		"Bird data: the MOU's published CBC results (https://moumn.org/CBC/)",
+		AUDUBON_SOURCE,
+		AUDUBON_CREDIT,
+		AUDUBON_CITATION,
+		MOU_SUPPLEMENT,
 		'Forecast: National Weather Service (https://www.weather.gov)',
 		'Longer-range forecast: weather data by Open-Meteo.com (https://open-meteo.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)',
 		'Observed weather courtesy of the Iowa Environmental Mesonet, Iowa State University (https://mesonet.agron.iastate.edu)',
@@ -239,8 +251,8 @@ test('lists the sources the forecast credits, in the order the page explains the
 		'River data: U.S. Geological Survey, USGS Water Data (https://waterdata.usgs.gov/), public domain.',
 	];
 	assert.deepEqual(sourceNames({ attribution }), [
-		"The MOU's published CBC results",
 		'Audubon Christmas Bird Count',
+		"The MOU's published CBC results",
 		'Airport weather from the Iowa Environmental Mesonet',
 		'The National Weather Service forecast',
 		'The Open-Meteo forecast',
@@ -249,16 +261,29 @@ test('lists the sources the forecast credits, in the order the page explains the
 	]);
 });
 
-test('credits Audubon with links to its CBC and Audubon sites wherever the MOU results are credited', () => {
-	const forecast = forecastForCount(
-		{ ...forecastFile, attribution: ["Bird data: the MOU's published CBC results (https://moumn.org/CBC/)"] },
-		COUNT_DATE,
-	);
+function sources(attribution: readonly string[]) {
+	const forecast = forecastForCount({ ...forecastFile, attribution }, COUNT_DATE);
 	assert.ok(forecast);
-	const audubon = forecastSources(forecast).find((s) => s.name === 'Audubon Christmas Bird Count');
-	assert.equal(audubon?.url, 'https://www.christmasbirdcount.org');
-	assert.equal(audubon?.publisher?.url, 'https://www.audubon.org');
-	assert.match(audubon?.contributes ?? '', /provided by the National Audubon Society/);
+	return forecastSources(forecast);
+}
+
+test("credits Audubon with its credit line, its citation from the forecast, and links to both of its sites", () => {
+	const [audubon] = sources([AUDUBON_SOURCE, AUDUBON_CREDIT, AUDUBON_CITATION]);
+	assert.equal(audubon.name, 'Audubon Christmas Bird Count');
+	assert.equal(audubon.url, 'https://www.christmasbirdcount.org');
+	assert.equal(audubon.publisher?.url, 'https://www.audubon.org');
+	assert.ok(audubon.contributes.includes(AUDUBON_CREDIT));
+	assert.equal(audubon.citation, AUDUBON_CITATION);
+});
+
+test('names the MOU results only when the forecast took counts from them, and cites only sources that ask', () => {
+	assert.deepEqual(
+		sources([AUDUBON_SOURCE, AUDUBON_CREDIT, AUDUBON_CITATION]).map((s) => s.name),
+		['Audubon Christmas Bird Count'],
+	);
+	const mou = sources([AUDUBON_SOURCE, MOU_SUPPLEMENT]).find((s) => s.name === "The MOU's published CBC results");
+	assert.match(mou?.contributes ?? '', /^Bloomington counts newer than Audubon's data/);
+	assert.equal(mou?.citation, undefined);
 });
 
 test('names lake and northern snow sources only when the forecast uses them', () => {
@@ -282,10 +307,7 @@ test('rejects a credit line it does not know, so no source goes uncredited', () 
 			forecastForCount(
 				{
 					...forecastFile,
-					attribution: [
-						"Bird data: the MOU's published CBC results (https://moumn.org/CBC/)",
-						'Bird data: Audubon Christmas Bird Count results (https://www.christmasbirdcount.org)',
-					],
+					attribution: [AUDUBON_SOURCE, 'Bird data: a count compiler (https://example.org)'],
 				},
 				COUNT_DATE,
 			),
