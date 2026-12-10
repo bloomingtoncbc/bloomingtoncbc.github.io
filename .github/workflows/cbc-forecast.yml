@@ -36,7 +36,7 @@ jobs:
     needs: day
     if: needs.day.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 20
     permissions:
       contents: write
       # A push made with GITHUB_TOKEN starts no workflow, so this job starts the deploy itself.
@@ -47,7 +47,7 @@ jobs:
         env:
           POSTGRES_DB: cbc_forecast
           POSTGRES_USER: cbc_forecast
-          # Throwaway database for this job; holds public data.
+          # Throwaway database for this job; holds the public readings the forecast fetches.
           POSTGRES_PASSWORD: cbc_forecast
         ports:
           - 5433:5432
@@ -62,31 +62,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lizmstanley/cbc-forecast
-          # Pinned while cbc-forecast moves to Audubon data; this commit reads the MOU's public pages.
-          ref: a54686d52d961d6c44cb7634322ec008812352ce
+          ref: 959c44480990d2c2b5e991e213ea95d99b42fae7
           path: cbc-forecast
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      # Lake ice is left out: each run downloads it fresh, and DNR's data stays out of shared storage.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: |
-            cbc-forecast/.cache/moumn
-            cbc-forecast/.cache/iem
-            cbc-forecast/.cache/mrlc
-            cbc-forecast/.cache/usgs
-          key: cbc-forecast-downloads-${{ needs.day.outputs.count_date }}-${{ github.run_id }}
-          restore-keys: cbc-forecast-downloads-${{ needs.day.outputs.count_date }}-
-      - working-directory: cbc-forecast
-        run: |
-          uv sync --locked
-          uv run cbc-forecast load-cbc
-          uv run cbc-forecast load-weather
-          uv run cbc-forecast load-airport-weather
-          uv run cbc-forecast load-north-snow
-          uv run cbc-forecast load-lake-ice
-          uv run cbc-forecast load-rivers
-          uv run cbc-forecast load-land-cover
+          path: model
+          sparse-checkout: data/cbc-forecast
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # The model file holds only derived values fitted from Bloomington's Audubon download, so the
+      # forecast loads no counts. It fetches the public weather, river, snow, and lake ice readings
+      # for the count's window itself. To refit after a new Audubon download, see the README.
       - working-directory: cbc-forecast
         env:
           # Empty when the secret is not set, and the forecast then runs without eBird sightings.
@@ -94,7 +81,10 @@ jobs:
         # Registered counters and known companions for 2026: about 75 to 80. Partner groups and
         # public programs could bring 95 to 130, more than any past count (most: 72), so the
         # forecast uses the registered number.
-        run: uv run cbc-forecast forecast --date "$COUNT_DATE" --participants 78
+        run: |
+          uv sync --locked
+          uv run cbc-forecast forecast --circle bloomington --date "$COUNT_DATE" --participants 78 \
+            --model ../model/data/cbc-forecast/bloomington-model.json
 
       # Checked out after the forecast, so the tests and build below run on the main that gets pushed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

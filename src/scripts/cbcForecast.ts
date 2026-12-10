@@ -233,6 +233,7 @@ export interface ForecastSource {
 	readonly role: SourceRole;
 	readonly license?: { readonly name: string; readonly url: string };
 	readonly publisher?: { readonly name: string; readonly url: string };
+	readonly citation?: string;
 }
 
 interface KnownSource extends ForecastSource {
@@ -240,6 +241,8 @@ interface KnownSource extends ForecastSource {
 	readonly credits: readonly string[];
 	/** Text in the name of an input this source supplies, for a source with no credit line of its own. */
 	readonly inputs?: readonly string[];
+	/** How the source's requested citation begins in the attribution, for a source that asks to be cited. */
+	readonly citationStart?: string;
 }
 
 function mentionsAny(text: string, needles: readonly string[]): boolean {
@@ -249,22 +252,23 @@ function mentionsAny(text: string, needles: readonly string[]): boolean {
 // Only these sources are named on the page, so the page words each one itself, and a credit line the catalog doesn't
 // know fails the build instead of going uncredited.
 const KNOWN_SOURCES: readonly KnownSource[] = [
-	{
-		name: "The MOU's published CBC results",
-		url: 'https://moumn.org/CBC/',
-		contributes:
-			'Every past Bloomington count: which species were found, how many of each, how many people counted, and which species it marks rare or a first record. The base of every chance and number.',
-		role: 'chances',
-		credits: ['moumn.org'],
-	},
-	// The MOU's results are the circle's Audubon CBC results, and Audubon's data terms ask for this credit and both links.
+	// Audubon's data terms ask for this credit line word for word, its citation, and links to both of its sites.
 	{
 		name: 'Audubon Christmas Bird Count',
 		url: 'https://www.christmasbirdcount.org',
 		contributes:
-			'The count behind the MOU results. CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.',
+			"Every past Bloomington count in Audubon's data: which species each count found, how many of each it found, and how many people counted. The base of every chance and number. CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.",
 		role: 'chances',
 		publisher: { name: 'National Audubon Society', url: 'https://www.audubon.org' },
+		credits: ['christmasbirdcount.org', 'national audubon society'],
+		citationStart: 'National Audubon Society (',
+	},
+	{
+		name: "The MOU's published CBC results",
+		url: 'https://moumn.org/CBC/',
+		contributes:
+			"Bloomington counts newer than Audubon's data. A supplement to Audubon's data.",
+		role: 'chances',
 		credits: ['moumn.org'],
 	},
 	{
@@ -345,7 +349,10 @@ export function forecastSources(forecast: CbcForecast): readonly ForecastSource[
 		(source) =>
 			attribution.some((line) => mentionsAny(line, source.credits)) ||
 			inputNames.some((name) => mentionsAny(name, source.inputs ?? [])),
-	).map(({ credits: _, inputs: __, ...source }) => source);
+	).map(({ credits: _, inputs: __, citationStart, ...source }) => {
+		const citation = citationStart && attribution.find((line) => line.startsWith(citationStart));
+		return citation ? { ...source, citation } : source;
+	});
 }
 
 const NOT_THIS_YEAR_LISTS: ReadonlySet<string> = new Set(['conditions', 'what_the_numbers_show', 'general_context']);

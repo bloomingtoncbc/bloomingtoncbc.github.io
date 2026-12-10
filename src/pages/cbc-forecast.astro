@@ -33,6 +33,7 @@ const BAND_NOTES: Record<ShownBand, string> = {
 const forecast = forecastForCount(forecastFile, COUNT_DATE);
 const bands = forecast ? speciesByBand(forecast.species) : null;
 const hasEbird = forecast?.ebird != null;
+const hasMouMarks = bands != null && Object.values(bands).some((shown) => shown.some((s) => mouMark(s.mou_status)));
 const discussion = forecast?.weather_discussion;
 const numbersShow = discussion?.what_the_numbers_show ?? [];
 const outlook = forecast?.irruption_outlook ?? null;
@@ -97,7 +98,7 @@ const weatherRows = forecast
 	description="What the Bloomington MN Christmas Bird Count will likely find this year: expected species total, likely species, long shots, and about how many of each, from past counts and the count-day weather forecast."
 >
 	<p class="intro">
-		What the {COUNT_NUMBER} Bloomington CBC on {countDayLabel} will likely find, based on every count since 1966 and the
+		What the {COUNT_NUMBER} Bloomington CBC on {countDayLabel} will likely find, based on every count from 1945 on and the
 		weather forecast for count day. For the weather itself, see the <a href="/weather-forecast/">Weather Forecast</a>.
 	</p>
 
@@ -279,13 +280,17 @@ const weatherRows = forecast
 							not a promise: one flock can double it, and a missed flock can leave it at zero. A species found on too few
 							past counts gets no number.
 						</dd>
-						<dt>
-							<span class="mou-mark">rare</span> or <span class="mou-mark">first record</span>
-						</dt>
-						<dd>
-							The MOU's published CBC results mark the species rare for the Bloomington count, or a first county winter
-							record, on the last count that recorded it.
-						</dd>
+						{hasMouMarks && (
+							<>
+								<dt>
+									<span class="mou-mark">rare</span> or <span class="mou-mark">first record</span>
+								</dt>
+								<dd>
+									The MOU's published CBC results mark the species rare for the Bloomington count, or a first county
+									winter record, on the last count that recorded it.
+								</dd>
+							</>
+						)}
 						{hasEbird && (
 							<>
 								<dt>Seen this week</dt>
@@ -312,19 +317,27 @@ const weatherRows = forecast
 	<section aria-labelledby="how-heading">
 		<h2 id="how-heading">How it works</h2>
 		<p>
-			We looked at every Bloomington count since 1966, from the MOU's published CBC results: which birds each count found,
-			how many of each, and how many people counted. We lined each count up with the weather that day and over the two
-			weeks before.
+			We looked at every Bloomington count from 1945 on, from the National Audubon Society's Christmas Bird Count data,
+			with the MOU's published CBC results for counts newer than Audubon's: which birds each count found, how many of each
+			it found, and how many people counted. We lined each count up with the weather that day and over the two weeks
+			before.
 		</p>
 		<p>
 			A species' chance comes mostly from how often recent counts found it and how many people usually turn out. The
-			weather barely changes the chances: on past counts, knowing the weather didn't help guess which species would be
-			found.
+			weather barely changes the chances: on past counts, knowing the weather helped only a little to guess which species
+			would be found.
 		</p>
 		<p>
 			The weather does matter for some numbers. Gulls are the clearest case: in the mildest third of past counts,
 			counters tallied about 400 gulls, against 6 in the coldest third. After a cold stretch, gulls leave rather than
 			crowd onto the last open water.
+		</p>
+		<p>
+			One circle's counts are too few to tell a real weather effect from chance, so the forecast learns the weather's
+			effects from 187 Minnesota, Wisconsin, and Iowa circles (6,557 counts) in Audubon's Christmas Bird Count data, and
+			leans Bloomington's own fit toward them. We scored it on Bloomington counts it never saw, with forecast weather in
+			place of the weather the counters recorded. Its error for the chances was 0.147, against 0.150 without weather, and
+			for the numbers 0.739, against 0.754. Lower is better.
 		</p>
 		<p>
 			A chance is not a promise. A species at 30% is missed most years. The total is a range because some years are just
@@ -364,7 +377,9 @@ const weatherRows = forecast
 								)}
 							</dt>
 							<dd>
-								{source.contributes} <span class="role">{ROLE_LABELS[source.role]}.</span>
+								{source.contributes}
+								{source.citation && <span class="citation">{source.citation}</span>}
+								<span class="role">{ROLE_LABELS[source.role]}.</span>
 							</dd>
 						</>
 					))}
@@ -506,6 +521,7 @@ const weatherRows = forecast
 		margin: 0 0 0.75rem;
 	}
 
+	.citation,
 	.role {
 		display: block;
 		font-size: 0.88rem;
