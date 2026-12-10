@@ -277,7 +277,14 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		contributes:
 			'Weather on each past count day and the two weeks before, used to learn how weather changed what past counts found.',
 		role: 'tested',
-		credits: ['mesonet.agron.iastate.edu'],
+		credits: ['observed weather courtesy of the iowa environmental mesonet'],
+	},
+	{
+		name: 'Daily temperature from the Iowa Environmental Mesonet',
+		url: 'https://mesonet.agron.iastate.edu/iemre/',
+		contributes: "Each day's temperature over the four weeks before the count, used to estimate how frozen the lakes and ponds will be.",
+		role: 'tested',
+		credits: ['iemre'],
 	},
 	{
 		name: 'The National Weather Service forecast',

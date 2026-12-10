@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lizmstanley/cbc-forecast
-          ref: 959c44480990d2c2b5e991e213ea95d99b42fae7
+          ref: 70bbbef655f61889a3ed9bd496f230d3437bf4b5
           path: cbc-forecast
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,7 +73,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # The model file holds only derived values fitted from Bloomington's Audubon download, so the
       # forecast loads no counts. It fetches the public weather, river, snow, and lake ice readings
-      # for the count's window itself. To refit after a new Audubon download, see the README.
+      # for the count's window itself, and the temperature over the four weeks before the count for
+      # the water ice estimate. To refit after a new Audubon download, see the README.
       - working-directory: cbc-forecast
         env:
           # Empty when the secret is not set, and the forecast then runs without eBird sightings.
