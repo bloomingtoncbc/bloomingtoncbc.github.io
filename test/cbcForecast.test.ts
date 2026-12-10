@@ -247,6 +247,7 @@ test('lists the sources the forecast credits, in the order the page explains the
 		'Forecast: National Weather Service (https://www.weather.gov)',
 		'Longer-range forecast: weather data by Open-Meteo.com (https://open-meteo.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)',
 		'Observed weather courtesy of the Iowa Environmental Mesonet, Iowa State University (https://mesonet.agron.iastate.edu)',
+		"Temperature before the count: the Iowa Environmental Mesonet's daily reanalysis (IEMRE), Iowa State University (https://mesonet.agron.iastate.edu/iemre/)",
 		'Recent sightings from eBird (https://ebird.org)',
 		'River data: U.S. Geological Survey, USGS Water Data (https://waterdata.usgs.gov/), public domain.',
 	];
@@ -254,6 +255,7 @@ test('lists the sources the forecast credits, in the order the page explains the
 		'Audubon Christmas Bird Count',
 		"The MOU's published CBC results",
 		'Airport weather from the Iowa Environmental Mesonet',
+		'Daily temperature from the Iowa Environmental Mesonet',
 		'The National Weather Service forecast',
 		'The Open-Meteo forecast',
 		'USGS river gauges',
@@ -302,16 +304,15 @@ test('names snow up north when the forecast adds it to some species, and not whe
 });
 
 test('rejects a credit line it does not know, so no source goes uncredited', () => {
-	assert.throws(
-		() =>
-			forecastForCount(
-				{
-					...forecastFile,
-					attribution: [AUDUBON_SOURCE, 'Bird data: a count compiler (https://example.org)'],
-				},
-				COUNT_DATE,
-			),
-		(err) => err instanceof ForecastFormatError && err.field === 'attribution',
-	);
+	// The second line shares a site with a known source, so a credit that matches by site alone would swallow it.
+	for (const unknown of [
+		'Bird data: a count compiler (https://example.org)',
+		'Soil data: Iowa Environmental Mesonet (https://mesonet.agron.iastate.edu/soil/)',
+	]) {
+		assert.throws(
+			() => forecastForCount({ ...forecastFile, attribution: [AUDUBON_SOURCE, unknown] }, COUNT_DATE),
+			(err) => err instanceof ForecastFormatError && err.field === 'attribution',
+		);
+	}
 	assert.deepEqual(sourceNames({}), []);
 });

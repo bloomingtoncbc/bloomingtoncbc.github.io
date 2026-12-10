@@ -337,13 +337,27 @@ const weatherRows = forecast
 			effects from 187 Minnesota, Wisconsin, and Iowa circles (6,557 counts) in Audubon's Christmas Bird Count data, and
 			leans Bloomington's own fit toward them. We scored it on Bloomington counts it never saw, with forecast weather in
 			place of the weather the counters recorded. Its error for the chances was 0.147, against 0.150 without weather, and
-			for the numbers 0.739, against 0.754. Lower is better.
+			for the numbers 0.736, against 0.754. Lower is better.
+		</p>
+		<p>
+			The forecast also estimates how frozen the lakes and ponds will be on count day, from the weather over the four
+			weeks before and the count-day forecast. It learned that from the water levels counters recorded at circles across
+			the same three states. No estimate for rivers beat Bloomington's own average, so rivers stay at the region's
+			average.
 		</p>
 		<p>
 			A chance is not a promise. A species at 30% is missed most years. The total is a range because some years are just
-			better than others, for reasons no forecast sees: a big flock in the right place, one open pond, a sharp-eyed party.
-			The average of the last 10 counts guesses the total about as well as this forecast does. The forecast is most
-			useful for the species list and the numbers: which birds to expect, and about how many.
+			better than others, for reasons no forecast sees: a big flock in the right place, one open pond, a sharp-eyed party.{' '}
+			{
+				forecast && (
+					<>
+						Over {forecast.total.held_out_years} past counts it never saw, the forecast's total was off by{' '}
+						{forecast.total.mean_absolute_error.forecast.toFixed(1)} species on average, against{' '}
+						{forecast.total.mean_absolute_error.history.toFixed(1)} for the average of the 10 counts before each.{' '}
+					</>
+				)
+			}
+			The forecast is most useful for the species list and the numbers: which birds to expect, and about how many.
 		</p>
 		{
 			forecast && (
