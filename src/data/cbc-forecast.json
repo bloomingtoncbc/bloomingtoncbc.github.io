@@ -1,7 +1,7 @@
 {
   "circle": "Bloomington",
   "date": "2026-12-19",
-  "generated_at": "2026-12-10T13:55:14+00:00",
+  "generated_at": "2026-12-10T13:57:31+00:00",
   "long_range": {
     "lead_days": 9,
     "note": "This count is 9 days out, past the end of the NWS forecast, so inputs marked Open-Meteo come from its longer-range forecast. Forecasts more than a week out are much less reliable: treat the weather inputs, and the chances and numbers they move, as rough."
