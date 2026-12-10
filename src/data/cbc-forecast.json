@@ -1,26 +1,26 @@
 {
   "circle": "Bloomington",
   "date": "2026-12-19",
-  "generated_at": "2026-12-10T13:57:31+00:00",
+  "generated_at": "2026-12-10T22:49:13+00:00",
   "long_range": {
     "lead_days": 9,
     "note": "This count is 9 days out, past the end of the NWS forecast, so inputs marked Open-Meteo come from its longer-range forecast. Forecasts more than a week out are much less reliable: treat the weather inputs, and the chances and numbers they move, as rough."
   },
   "inputs": {
     "low_f": {
-      "value": 28.6,
+      "value": 30.8,
       "source": "Open-Meteo forecast"
     },
     "high_f": {
-      "value": 33.4,
+      "value": 39.8,
       "source": "Open-Meteo forecast"
     },
     "mean_wind_mph": {
-      "value": 6.7,
+      "value": 5.1,
       "source": "Open-Meteo forecast"
     },
     "precip_in": {
-      "value": 0.01,
+      "value": 0.0,
       "source": "Open-Meteo forecast"
     },
     "snow_depth_in": {
@@ -31,7 +31,7 @@
       "forecast_snowfall_in": 0.3
     },
     "freezing_degree_days": {
-      "value": 31.4,
+      "value": 24.1,
       "source": "observed and NWS and Open-Meteo forecast",
       "forecast_days": 9
     },
@@ -43,9 +43,9 @@
   },
   "pooled": {
     "inputs": {
-      "low_f": 28.6,
-      "high_f": 33.4,
-      "max_wind_mph": 9.0,
+      "low_f": 30.9,
+      "high_f": 39.8,
+      "max_wind_mph": 5.8,
       "snow_depth_in": 0.3,
       "still_water_frozen": null,
       "moving_water_frozen": null,
@@ -59,6 +59,9 @@
     "strength": {
       "chances": 100.0,
       "numbers": 300.0
+    },
+    "water_ice": {
+      "still_water_frozen": 1.9
     }
   },
   "added_inputs": [
@@ -85,15 +88,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 622.9,
+        "typical": 633.5,
         "range_80": [
-          362.9,
-          1140.9
+          367.8,
+          1177.6
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "American Goldfinch",
@@ -102,15 +106,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 242.2,
+        "typical": 235.5,
         "range_80": [
-          155.8,
-          407.4
+          151.3,
+          394.6
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "American Tree Sparrow",
@@ -119,15 +124,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 93.5,
+        "typical": 91.4,
         "range_80": [
-          30.5,
-          279.1
+          29.7,
+          278.2
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Black-capped Chickadee",
@@ -136,15 +142,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 649.0,
+        "typical": 673.1,
         "range_80": [
-          475.2,
-          920.4
+          492.0,
+          962.2
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Blue Jay",
@@ -153,15 +160,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 127.9,
+        "typical": 135.4,
         "range_80": [
-          62.7,
-          270.8
+          66.4,
+          286.9
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Brown Creeper",
@@ -170,15 +178,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 12.0,
+        "typical": 12.6,
         "range_80": [
-          3.1,
-          27.2
+          3.3,
+          28.6
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Dark-eyed Junco",
@@ -187,15 +196,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 298.3,
+        "typical": 285.9,
         "range_80": [
-          156.0,
-          631.0
+          149.3,
+          609.3
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Downy Woodpecker",
@@ -206,13 +216,14 @@
       "number": {
         "typical": 215.3,
         "range_80": [
-          150.1,
-          301.1
+          149.0,
+          298.9
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "European Starling",
@@ -221,15 +232,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 412.9,
+        "typical": 465.1,
         "range_80": [
-          167.9,
-          1051.4
+          188.3,
+          1180.8
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Hairy Woodpecker",
@@ -238,15 +250,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 73.6,
+        "typical": 75.8,
         "range_80": [
-          54.8,
-          94.7
+          56.5,
+          97.7
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "House Sparrow",
@@ -255,15 +268,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 525.5,
+        "typical": 532.7,
         "range_80": [
-          299.3,
-          986.9
+          302.1,
+          995.5
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Mallard",
@@ -272,15 +286,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 1749.8,
+        "typical": 1901.3,
         "range_80": [
-          675.7,
-          4019.1
+          748.0,
+          4475.4
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Northern Cardinal",
@@ -289,15 +304,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 213.9,
+        "typical": 206.2,
         "range_80": [
-          126.2,
-          329.4
+          118.6,
+          313.8
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Pileated Woodpecker",
@@ -306,15 +322,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 15.1,
+        "typical": 15.7,
         "range_80": [
-          8.8,
-          28.4
+          9.1,
+          29.4
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Red-bellied Woodpecker",
@@ -323,15 +340,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 104.6,
+        "typical": 105.2,
         "range_80": [
           67.9,
-          167.3
+          170.1
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "White-breasted Nuthatch",
@@ -340,49 +358,70 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 189.7,
+        "typical": 197.0,
         "range_80": [
-          137.0,
-          276.8
+          143.2,
+          283.5
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Rock Pigeon",
-      "chance": 0.984,
+      "chance": 0.987,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 468.4,
+        "typical": 519.8,
         "range_80": [
-          185.8,
-          931.5
+          211.2,
+          1075.4
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "American Herring Gull",
+      "chance": 0.986,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 40.7,
+        "range_80": [
+          1.7,
+          669.1
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Belted Kingfisher",
-      "chance": 0.983,
+      "chance": 0.984,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
         "typical": 3.5,
         "range_80": [
-          1.4,
-          6.9
+          1.5,
+          7.1
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Red-tailed Hawk",
@@ -391,100 +430,70 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 68.2,
+        "typical": 70.6,
         "range_80": [
-          37.7,
-          135.6
+          38.6,
+          138.8
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "American Herring Gull",
-      "chance": 0.983,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 35.8,
-        "range_80": [
-          1.4,
-          599.9
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Cedar Waxwing",
-      "chance": 0.974,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 41.9,
-        "range_80": [
-          5.3,
-          204.8
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Ring-billed Gull",
-      "chance": 0.974,
+      "chance": 0.981,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 52.4,
+        "typical": 66.5,
         "range_80": [
-          7.4,
-          721.8
+          10.4,
+          834.3
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
-      "species": "House Finch",
-      "chance": 0.972,
+      "species": "Cedar Waxwing",
+      "chance": 0.977,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 260.8,
+        "typical": 44.4,
         "range_80": [
-          55.5,
-          1529.6
+          5.7,
+          217.7
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Bald Eagle",
-      "chance": 0.971,
+      "chance": 0.97,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 220.4,
+        "typical": 213.9,
         "range_80": [
-          89.8,
-          474.2
+          88.6,
+          460.2
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Common Merganser",
@@ -493,66 +502,106 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 23.5,
+        "typical": 25.1,
         "range_80": [
-          1.6,
-          148.8
+          1.7,
+          158.2
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "House Finch",
+      "chance": 0.965,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 241.3,
+        "range_80": [
+          51.5,
+          1370.8
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Hooded Merganser",
-      "chance": 0.962,
+      "chance": 0.963,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 26.1,
+        "typical": 26.9,
         "range_80": [
-          10.6,
-          84.1
+          10.8,
+          84.3
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Wild Turkey",
-      "chance": 0.955,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 167.9,
-        "range_80": [
-          52.2,
-          623.9
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Northern Flicker",
-      "chance": 0.954,
+      "chance": 0.958,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 15.1,
+        "typical": 15.9,
         "range_80": [
-          5.1,
-          35.7
+          5.5,
+          36.9
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Wild Turkey",
+      "chance": 0.952,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 159.4,
+        "range_80": [
+          47.8,
+          600.1
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Trumpeter Swan",
+      "chance": 0.951,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 490.0,
+        "range_80": [
+          216.3,
+          1367.5
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "American Robin",
@@ -561,15 +610,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 962.6,
+        "typical": 977.2,
         "range_80": [
-          233.4,
-          4512.9
+          235.9,
+          4571.0
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Canada Goose",
@@ -578,15 +628,16 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 3172.4,
+        "typical": 3541.5,
         "range_80": [
-          537.5,
-          11560.4
+          622.0,
+          13721.6
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Northern Shrike",
@@ -595,83 +646,70 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 4.7,
+        "typical": 4.8,
         "range_80": [
-          2.1,
-          10.5
+          2.2,
+          10.8
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Cooper's Hawk",
-      "chance": 0.947,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 2.9,
-        "range_80": [
-          1.3,
-          6.9
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Trumpeter Swan",
-      "chance": 0.947,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 477.9,
-        "range_80": [
-          207.3,
-          1315.1
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Song Sparrow",
-      "chance": 0.944,
+      "chance": 0.947,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 3.4,
+        "typical": 3.6,
         "range_80": [
-          1.1,
-          11.7
+          1.2,
+          12.3
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Cooper's Hawk",
+      "chance": 0.946,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 2.8,
+        "range_80": [
+          1.3,
+          6.8
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Barred Owl",
-      "chance": 0.934,
+      "chance": 0.941,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 4.1,
+        "typical": 4.2,
         "range_80": [
           1.9,
-          8.8
+          9.1
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Mourning Dove",
@@ -680,19 +718,20 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 9.7,
+        "typical": 9.9,
         "range_80": [
           1.9,
-          28.0
+          28.3
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "White-throated Sparrow",
-      "chance": 0.923,
+      "chance": 0.922,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
@@ -700,33 +739,53 @@
         "typical": 3.4,
         "range_80": [
           1.4,
-          9.5
+          9.7
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Great Horned Owl",
-      "chance": 0.9,
+      "chance": 0.914,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 2.6,
+        "typical": 2.8,
         "range_80": [
-          0.3,
-          7.4
+          0.4,
+          8.0
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Red-breasted Nuthatch",
+      "chance": 0.832,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 4.1,
+        "range_80": [
+          0.4,
+          15.6
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Merlin",
-      "chance": 0.835,
+      "chance": 0.828,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
@@ -739,28 +798,12 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Red-breasted Nuthatch",
-      "chance": 0.826,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 3.7,
-        "range_80": [
-          0.3,
-          14.4
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Peregrine Falcon",
-      "chance": 0.813,
+      "chance": 0.827,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
@@ -773,28 +816,66 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Common Goldeneye",
-      "chance": 0.796,
+      "chance": 0.803,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 1.9,
+        "range_80": [
+          0.0,
+          19.3
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Red-shouldered Hawk",
+      "chance": 0.798,
+      "band": "likely",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 1.0,
+        "range_80": [
+          0.4,
+          2.0
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Great Blue Heron",
+      "chance": 0.795,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
         "typical": 1.7,
         "range_80": [
-          0.0,
-          17.7
+          0.3,
+          4.7
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Sharp-shinned Hawk",
-      "chance": 0.789,
+      "chance": 0.787,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
@@ -807,181 +888,84 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Red-shouldered Hawk",
-      "chance": 0.785,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 1.0,
-        "range_80": [
-          0.3,
-          2.0
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Great Blue Heron",
-      "chance": 0.769,
-      "band": "likely",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 1.6,
-        "range_80": [
-          0.2,
-          4.4
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Gadwall",
-      "chance": 0.75,
+      "chance": 0.766,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 4.7,
+        "typical": 5.1,
         "range_80": [
-          0.3,
-          23.5
+          0.4,
+          25.2
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Wood Duck",
-      "chance": 0.732,
+      "chance": 0.749,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 2.3,
+        "typical": 2.4,
         "range_80": [
           0.4,
-          7.4
+          7.7
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Rough-legged Hawk",
-      "chance": 0.7,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 1.4,
-        "range_80": [
-          0.0,
-          4.8
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Eastern Bluebird",
-      "chance": 0.682,
-      "band": "possible",
+      "chance": 0.708,
+      "band": "likely",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 4.0,
+        "typical": 4.1,
         "range_80": [
-          0.9,
-          15.4
+          1.0,
+          16.1
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Pine Siskin",
-      "chance": 0.663,
+      "chance": 0.68,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 2.6,
+        "typical": 2.7,
         "range_80": [
           0.0,
-          38.4
+          39.7
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
-      "species": "American Black Duck",
-      "chance": 0.585,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 1.0,
-        "range_80": [
-          0.0,
-          5.4
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Swamp Sparrow",
-      "chance": 0.585,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.7,
-        "range_80": [
-          0.2,
-          1.8
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Hermit Thrush",
-      "chance": 0.542,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.6,
-        "range_80": [
-          0.1,
-          1.5
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Red-winged Blackbird",
-      "chance": 0.497,
+      "species": "Rough-legged Hawk",
+      "chance": 0.655,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
@@ -989,38 +973,112 @@
         "typical": 1.3,
         "range_80": [
           0.0,
-          5.1
+          4.4
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
-      "species": "Double-crested Cormorant",
-      "chance": 0.476,
+      "species": "Swamp Sparrow",
+      "chance": 0.628,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.8,
+        "range_80": [
+          0.2,
+          1.9
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "American Black Duck",
+      "chance": 0.58,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 1.1,
+        "range_80": [
+          0.0,
+          5.5
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Hermit Thrush",
+      "chance": 0.562,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
       "number": {
         "typical": 0.6,
         "range_80": [
-          0.0,
-          4.4
+          0.1,
+          1.6
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
-      "species": "Glaucous Gull",
-      "chance": 0.465,
+      "species": "Red-winged Blackbird",
+      "chance": 0.537,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 0.5,
+        "typical": 1.5,
+        "range_80": [
+          0.1,
+          5.6
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Double-crested Cormorant",
+      "chance": 0.506,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.7,
+        "range_80": [
+          0.0,
+          4.6
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "American Kestrel",
+      "chance": 0.476,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.4,
         "range_80": [
           0.0,
           2.4
@@ -1028,11 +1086,48 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "American Coot",
+      "chance": 0.468,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 1.1,
+        "range_80": [
+          0.3,
+          3.4
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Glaucous Gull",
+      "chance": 0.461,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.5,
+        "range_80": [
+          0.0,
+          2.3
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Snowy Owl",
-      "chance": 0.45,
+      "chance": 0.453,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
@@ -1045,59 +1140,27 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "American Coot",
-      "chance": 0.442,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.9,
-        "range_80": [
-          0.3,
-          3.1
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "American Kestrel",
-      "chance": 0.419,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.3,
-        "range_80": [
-          0.0,
-          2.1
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Winter Wren",
-      "chance": 0.401,
+      "chance": 0.434,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "American White Pelican",
-      "chance": 0.381,
+      "chance": 0.402,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 0.7,
+        "typical": 0.8,
         "range_80": [
           0.0,
           3.4
@@ -1105,54 +1168,12 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Yellow-bellied Sapsucker",
-      "chance": 0.375,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Purple Finch",
-      "chance": 0.368,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.2,
-        "range_80": [
-          0.0,
-          5.4
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Fox Sparrow",
-      "chance": 0.351,
-      "band": "possible",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.2,
-        "range_80": [
-          0.0,
-          1.4
-        ],
-        "model": "without_weather",
-        "added_input": "lakes_frozen_share"
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Iceland Gull",
-      "chance": 0.345,
+      "chance": 0.366,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
@@ -1165,16 +1186,99 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Yellow-bellied Sapsucker",
+      "chance": 0.365,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Purple Finch",
+      "chance": 0.349,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.1,
+        "range_80": [
+          0.0,
+          5.1
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Fox Sparrow",
+      "chance": 0.343,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.2,
+        "range_80": [
+          0.0,
+          1.4
+        ],
+        "model": "without_weather",
+        "added_input": "lakes_frozen_share"
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Bufflehead",
+      "chance": 0.325,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.8,
+        "range_80": [
+          0.3,
+          3.1
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Golden-crowned Kinglet",
-      "chance": 0.297,
-      "band": "long_shot",
+      "chance": 0.314,
+      "band": "possible",
       "model": "pooled",
       "added_input": null,
       "number": {
         "typical": 0.4,
+        "range_80": [
+          0.0,
+          2.6
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Lesser Scaup",
+      "chance": 0.302,
+      "band": "possible",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.5,
         "range_80": [
           0.0,
           2.5
@@ -1182,28 +1286,12 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Bufflehead",
-      "chance": 0.289,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.7,
-        "range_80": [
-          0.2,
-          3.0
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Redpoll",
-      "chance": 0.276,
+      "chance": 0.28,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -1211,33 +1299,17 @@
         "typical": 0.5,
         "range_80": [
           0.0,
-          21.0
+          21.3
         ],
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Lesser Scaup",
-      "chance": 0.262,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.4,
-        "range_80": [
-          0.0,
-          2.3
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Green-winged Teal",
-      "chance": 0.258,
+      "chance": 0.263,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -1250,11 +1322,12 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "American Wigeon",
-      "chance": 0.256,
+      "chance": 0.262,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -1267,11 +1340,22 @@
         "model": "without_weather",
         "added_input": "regional_lakes_frozen_share"
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Northern Pintail",
+      "chance": 0.235,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Northern Harrier",
-      "chance": 0.249,
+      "chance": 0.233,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -1284,16 +1368,8 @@
         "model": "without_weather",
         "added_input": null
       },
-      "mou_status": null
-    },
-    {
-      "species": "Northern Pintail",
-      "chance": 0.23,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Red-headed Woodpecker",
@@ -1302,263 +1378,32 @@
       "model": "without_weather",
       "added_input": null,
       "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Snow Bunting",
-      "chance": 0.21,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 12.1,
-        "range_80": [
-          4.7,
-          66.0
-        ],
-        "model": "without_weather",
-        "added_input": "lakes_frozen_share"
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Yellow-rumped Warbler",
-      "chance": 0.207,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Brown Thrasher",
-      "chance": 0.205,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Ring-necked Pheasant",
-      "chance": 0.202,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.0,
-        "range_80": [
-          0.0,
-          0.8
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Carolina Wren",
-      "chance": 0.2,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Ring-necked Duck",
-      "chance": 0.194,
+      "chance": 0.221,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
-      "species": "American Goshawk",
-      "chance": 0.189,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.2,
-        "range_80": [
-          0.0,
-          1.1
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Northern Shoveler",
-      "chance": 0.185,
+      "species": "Yellow-rumped Warbler",
+      "chance": 0.218,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
-      "species": "Wilson's Snipe",
-      "chance": 0.174,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.1,
-        "range_80": [
-          0.0,
-          1.1
-        ],
-        "model": "without_weather",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Common Grackle",
-      "chance": 0.155,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.0,
-        "range_80": [
-          0.0,
-          2.8
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Canvasback",
-      "chance": 0.149,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Brown-headed Cowbird",
-      "chance": 0.142,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Pied-billed Grebe",
-      "chance": 0.133,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.1,
-        "range_80": [
-          0.0,
-          0.9
-        ],
-        "model": "without_weather",
-        "added_input": "regional_lakes_frozen_share"
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Redhead",
-      "chance": 0.113,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Red-breasted Merganser",
-      "chance": 0.103,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Horned Lark",
-      "chance": 0.101,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.0,
-        "range_80": [
-          0.0,
-          1.9
-        ],
-        "model": "without_weather",
-        "added_input": "lakes_frozen_share"
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Tufted Titmouse",
-      "chance": 0.099,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.0,
-        "range_80": [
-          0.0,
-          0.9
-        ],
-        "model": "without_weather",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "Long-eared Owl",
-      "chance": 0.089,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Snow Goose",
-      "chance": 0.084,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": {
-        "typical": 0.0,
-        "range_80": [
-          0.0,
-          0.4
-        ],
-        "model": "pooled",
-        "added_input": null
-      },
-      "mou_status": null
-    },
-    {
-      "species": "White-winged Crossbill",
-      "chance": 0.082,
-      "band": "long_shot",
-      "model": "without_weather",
-      "added_input": null,
-      "number": null,
-      "mou_status": null
-    },
-    {
-      "species": "Eastern Screech-Owl",
-      "chance": 0.081,
+      "species": "Ring-necked Pheasant",
+      "chance": 0.212,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -1571,7 +1416,260 @@
         "model": "pooled",
         "added_input": null
       },
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Carolina Wren",
+      "chance": 0.2,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Northern Shoveler",
+      "chance": 0.196,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "American Goshawk",
+      "chance": 0.195,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.2,
+        "range_80": [
+          0.0,
+          1.1
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Brown Thrasher",
+      "chance": 0.189,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Snow Bunting",
+      "chance": 0.179,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 12.1,
+        "range_80": [
+          4.7,
+          66.0
+        ],
+        "model": "without_weather",
+        "added_input": "lakes_frozen_share"
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Canvasback",
+      "chance": 0.168,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Wilson's Snipe",
+      "chance": 0.166,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.1,
+        "range_80": [
+          0.0,
+          1.1
+        ],
+        "model": "without_weather",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Common Grackle",
+      "chance": 0.159,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.0,
+        "range_80": [
+          0.0,
+          3.2
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Brown-headed Cowbird",
+      "chance": 0.147,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Pied-billed Grebe",
+      "chance": 0.145,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.1,
+        "range_80": [
+          0.0,
+          0.9
+        ],
+        "model": "without_weather",
+        "added_input": "regional_lakes_frozen_share"
+      },
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Redhead",
+      "chance": 0.122,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": true
+    },
+    {
+      "species": "Red-breasted Merganser",
+      "chance": 0.12,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Long-eared Owl",
+      "chance": 0.095,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Tufted Titmouse",
+      "chance": 0.091,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.0,
+        "range_80": [
+          0.0,
+          0.9
+        ],
+        "model": "without_weather",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Snow Goose",
+      "chance": 0.091,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.0,
+        "range_80": [
+          0.0,
+          0.5
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Horned Lark",
+      "chance": 0.09,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.0,
+        "range_80": [
+          0.0,
+          1.9
+        ],
+        "model": "without_weather",
+        "added_input": "lakes_frozen_share"
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "Eastern Screech-Owl",
+      "chance": 0.089,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": {
+        "typical": 0.0,
+        "range_80": [
+          0.0,
+          0.8
+        ],
+        "model": "pooled",
+        "added_input": null
+      },
+      "mou_status": null,
+      "seen_recently": false
+    },
+    {
+      "species": "White-winged Crossbill",
+      "chance": 0.082,
+      "band": "long_shot",
+      "model": "without_weather",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "White-crowned Sparrow",
@@ -1580,7 +1678,8 @@
       "model": "without_weather",
       "added_input": "lakes_frozen_share",
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Chipping Sparrow",
@@ -1589,7 +1688,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Eastern Marsh-Wren",
@@ -1598,7 +1698,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Pine Grosbeak",
@@ -1607,7 +1708,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Cackling Goose",
@@ -1616,7 +1718,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Great Black-backed Gull",
@@ -1625,7 +1728,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Lapland Longspur",
@@ -1634,7 +1738,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Northern Saw-whet Owl",
@@ -1643,7 +1748,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Townsend's Solitaire",
@@ -1652,7 +1758,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Varied Thrush",
@@ -1661,7 +1768,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Evening Grosbeak",
@@ -1670,7 +1778,8 @@
       "model": "without_weather",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Black-crowned Night Heron",
@@ -1679,7 +1788,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Bohemian Waxwing",
@@ -1688,7 +1798,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Brewer's Blackbird",
@@ -1697,7 +1808,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Common Loon",
@@ -1706,7 +1818,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Franklin's Gull",
@@ -1715,7 +1828,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Gray Partridge",
@@ -1724,7 +1838,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Harris's Sparrow",
@@ -1733,7 +1848,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Lesser Black-backed Gull",
@@ -1742,7 +1858,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Mute Swan",
@@ -1751,7 +1868,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Prairie Falcon",
@@ -1760,7 +1878,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Rusty Blackbird",
@@ -1769,7 +1888,8 @@
       "model": "without_weather",
       "added_input": "lakes_frozen_share",
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "American Pipit",
@@ -1778,7 +1898,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Anna's Hummingbird",
@@ -1787,7 +1908,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Baltimore Oriole",
@@ -1796,7 +1918,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Black Swan",
@@ -1805,7 +1928,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Black-legged Kittiwake",
@@ -1814,7 +1938,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Boreal Chickadee",
@@ -1823,7 +1948,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Broad-winged Hawk",
@@ -1832,7 +1958,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Clay-colored Sparrow",
@@ -1841,7 +1968,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Eurasian Collared-Dove",
@@ -1850,7 +1978,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Field Sparrow",
@@ -1859,7 +1988,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Glaucous-winged Gull",
@@ -1868,7 +1998,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Golden Eagle",
@@ -1877,7 +2008,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Gray Catbird",
@@ -1886,7 +2018,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Greater Scaup",
@@ -1895,7 +2028,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Greater White-fronted Goose",
@@ -1904,7 +2038,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Gyrfalcon",
@@ -1913,7 +2048,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "LeConte's Sparrow",
@@ -1922,7 +2058,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Loggerhead Shrike",
@@ -1931,7 +2068,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Long-tailed Duck",
@@ -1940,7 +2078,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Northern Waterthrush",
@@ -1949,7 +2088,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Red Crossbill",
@@ -1958,7 +2098,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Rose-breasted Grosbeak",
@@ -1967,7 +2108,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Ruddy Duck",
@@ -1976,7 +2118,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "Short-billed Gull",
@@ -1985,7 +2128,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Short-eared Owl",
@@ -1994,7 +2138,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Slaty-backed Gull",
@@ -2003,7 +2148,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Spotted Towhee",
@@ -2012,7 +2158,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Tundra Swan",
@@ -2021,7 +2168,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": true
     },
     {
       "species": "White-winged Dove",
@@ -2030,7 +2178,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "White-winged Scoter",
@@ -2039,7 +2188,8 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     },
     {
       "species": "Yellow-headed Blackbird",
@@ -2048,19 +2198,20 @@
       "model": "found_rate",
       "added_input": null,
       "number": null,
-      "mou_status": null
+      "mou_status": null,
+      "seen_recently": false
     }
   ],
   "total": {
-    "expected": 59.8,
+    "expected": 60.4,
     "range_80": [
       52,
-      70
+      71
     ],
     "history_average": 53.6,
     "held_out_years": 50,
     "mean_absolute_error": {
-      "forecast": 5.82,
+      "forecast": 5.81,
       "history": 6.57
     }
   },
@@ -2073,60 +2224,60 @@
     ],
     "past_average": 43.0,
     "extra_counters": 10,
-    "extra_species": 0.55,
-    "extra_birds": 868.3,
-    "species_against_average_turnout": 2.65,
-    "text": "Expect about 78 counters, set for this forecast. The 60 past counts with full weather had 2 to 72, 43 on average. Going by those counts, 10 more counters this year, with the same weather, would find about 0.5 more species and about 868 more birds of the species given a number. At 78 counters, the expected species total is about 2.6 species above the total at an average turnout. Counters per year come from the compiler's Audubon CBC data and the MOU's published CBC results."
+    "extra_species": 0.54,
+    "extra_birds": 936.4,
+    "species_against_average_turnout": 2.61,
+    "text": "Expect about 78 counters, set for this forecast. The 60 past counts with full weather had 2 to 72, 43 on average. Going by those counts, 10 more counters this year, with the same weather, would find about 0.5 more species and about 936 more birds of the species given a number. At 78 counters, the expected species total is about 2.6 species above the total at an average turnout. Counters per year come from the compiler's Audubon CBC data and the MOU's published CBC results."
   },
   "weather_discussion": {
     "conditions": [
       {
         "input": "low_f",
-        "value": 28.6,
+        "value": 30.8,
         "past_counts": 60,
-        "below": 53,
+        "below": 56,
         "same": 0,
-        "above": 7,
+        "above": 4,
         "as_extreme_since": 2023,
         "counts_with_none": 14,
         "third": "high",
-        "text": "Low 29 °F: milder than 53 of 60 past counts."
+        "text": "Low 31 °F: milder than 56 of 60 past counts."
       },
       {
         "input": "high_f",
-        "value": 33.4,
+        "value": 39.8,
         "past_counts": 60,
-        "below": 46,
+        "below": 54,
         "same": 0,
-        "above": 14,
+        "above": 6,
         "as_extreme_since": 2023,
         "counts_with_none": 0,
         "third": "high",
-        "text": "High 33 °F: warmer than 46 of 60 past counts."
+        "text": "High 40 °F: warmer than 54 of 60 past counts."
       },
       {
         "input": "mean_wind_mph",
-        "value": 6.7,
+        "value": 5.1,
         "past_counts": 60,
-        "below": 11,
+        "below": 3,
         "same": 0,
-        "above": 49,
-        "as_extreme_since": 2023,
+        "above": 57,
+        "as_extreme_since": 2007,
         "counts_with_none": 0,
         "third": "low",
-        "text": "Mean wind 7 mph: calmer than 49 of 60 past counts."
+        "text": "Mean wind 5 mph: calmer than 57 of 60 past counts, the calmest since 2007."
       },
       {
         "input": "precip_in",
-        "value": 0.01,
+        "value": 0.0,
         "past_counts": 60,
-        "below": 36,
-        "same": 4,
-        "above": 20,
-        "as_extreme_since": 2024,
+        "below": 0,
+        "same": 36,
+        "above": 24,
+        "as_extreme_since": 2025,
         "counts_with_none": 36,
-        "third": "middle",
-        "text": "Precipitation 0.01 in: wetter than 36 of 60 past counts."
+        "third": "low",
+        "text": "No precipitation forecast, as in 36 of 60 past counts."
       },
       {
         "input": "snow_depth_in",
@@ -2142,15 +2293,15 @@
       },
       {
         "input": "freezing_degree_days",
-        "value": 31.4,
+        "value": 24.1,
         "past_counts": 60,
-        "below": 4,
+        "below": 2,
         "same": 0,
-        "above": 56,
-        "as_extreme_since": 2023,
+        "above": 58,
+        "as_extreme_since": 2015,
         "counts_with_none": 0,
         "third": "low",
-        "text": "Freezing degree-days 31 over the 14 days before: milder than 56 of 60 past counts."
+        "text": "Freezing degree-days 24 over the 14 days before: milder than 58 of 60 past counts, the mildest since 2015."
       }
     ],
     "rivers": [
@@ -2158,21 +2309,21 @@
         "gauge": "Minnesota River near Jordan, MN",
         "observed_on": "2026-12-09",
         "discharge_cfs": 4890,
-        "past_counts": 60,
-        "below": 53,
+        "past_counts": 58,
+        "below": 51,
         "same": 0,
         "above": 7,
-        "text": "Minnesota River near Jordan, MN: 4,890 ft³/s on December 9, higher than on 53 of 60 past count days."
+        "text": "Minnesota River near Jordan, MN: 4,890 ft³/s on December 9, higher than on 51 of 58 past count days."
       },
       {
         "gauge": "Mississippi River at St. Paul, MN",
         "observed_on": "2026-12-09",
         "discharge_cfs": 11100,
-        "past_counts": 60,
-        "below": 46,
+        "past_counts": 58,
+        "below": 44,
         "same": 1,
         "above": 13,
-        "text": "Mississippi River at St. Paul, MN: 11,100 ft³/s on December 9, higher than on 46 of 60 past count days."
+        "text": "Mississippi River at St. Paul, MN: 11,100 ft³/s on December 9, higher than on 44 of 58 past count days."
       }
     ],
     "what_the_counts_show": null,
@@ -2246,18 +2397,95 @@
   },
   "worth_noting": {
     "items": [
-      "Irruption outlook for Minnesota, expected in: Pine Siskin (66%), Evening Grosbeak (4%), Red Crossbill (2%).",
+      "Seen in the circle in the last 7 days but a long shot or unlikely on count day: Redpoll (28%), Green-winged Teal (26%), Northern Pintail (23%), Ring-necked Duck (22%), Yellow-rumped Warbler (22%), Northern Shoveler (20%), Canvasback (17%), Common Grackle (16%), Pied-billed Grebe (15%), Redhead (12%), Cackling Goose (5%), Rusty Blackbird (3%), Greater Scaup (2%), Ruddy Duck (2%), Tundra Swan (2%).",
+      "Irruption outlook for Minnesota, expected in: Pine Siskin (68%), Evening Grosbeak (4%), Red Crossbill (2%).",
       "Irruption outlook for Minnesota, expected scarce: White-winged Crossbill (8%), Pine Grosbeak (7%), Bohemian Waxwing (3%).",
       "Expected species total 60, against the record of 72 in 1997 and 49 on the last count, in 2025."
     ],
-    "seen_but_unlikely": null,
-    "not_on_past_counts": null,
+    "seen_but_unlikely": [
+      {
+        "species": "Redpoll",
+        "chance": 0.28,
+        "band": "long_shot"
+      },
+      {
+        "species": "Green-winged Teal",
+        "chance": 0.263,
+        "band": "long_shot"
+      },
+      {
+        "species": "Northern Pintail",
+        "chance": 0.235,
+        "band": "long_shot"
+      },
+      {
+        "species": "Ring-necked Duck",
+        "chance": 0.221,
+        "band": "long_shot"
+      },
+      {
+        "species": "Yellow-rumped Warbler",
+        "chance": 0.218,
+        "band": "long_shot"
+      },
+      {
+        "species": "Northern Shoveler",
+        "chance": 0.196,
+        "band": "long_shot"
+      },
+      {
+        "species": "Canvasback",
+        "chance": 0.168,
+        "band": "long_shot"
+      },
+      {
+        "species": "Common Grackle",
+        "chance": 0.159,
+        "band": "long_shot"
+      },
+      {
+        "species": "Pied-billed Grebe",
+        "chance": 0.145,
+        "band": "long_shot"
+      },
+      {
+        "species": "Redhead",
+        "chance": 0.122,
+        "band": "long_shot"
+      },
+      {
+        "species": "Cackling Goose",
+        "chance": 0.051,
+        "band": "long_shot"
+      },
+      {
+        "species": "Rusty Blackbird",
+        "chance": 0.032,
+        "band": "unlikely"
+      },
+      {
+        "species": "Greater Scaup",
+        "chance": 0.017,
+        "band": "unlikely"
+      },
+      {
+        "species": "Ruddy Duck",
+        "chance": 0.017,
+        "band": "unlikely"
+      },
+      {
+        "species": "Tundra Swan",
+        "chance": 0.017,
+        "band": "unlikely"
+      }
+    ],
+    "not_on_past_counts": [],
     "mou_marks": null,
     "weather_moved": [],
     "irruption_outlook": [
       {
         "species": "Pine Siskin",
-        "chance": 0.663,
+        "chance": 0.68,
         "direction": "expected in"
       },
       {
@@ -2287,7 +2515,7 @@
       }
     ],
     "total": {
-      "expected": 59.8,
+      "expected": 60.4,
       "record": {
         "year": 1997,
         "species": 72
@@ -2298,17 +2526,21 @@
       }
     }
   },
-  "ebird": null,
+  "ebird": {
+    "unmatched_names": []
+  },
   "attribution": [
     "Bird data: the National Audubon Society's Christmas Bird Count (https://www.audubon.org, https://www.christmasbirdcount.org)",
     "CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.",
-    "National Audubon Society (2026). The Christmas Bird Count Historical Results [Online]. Available https://www.christmasbirdcount.org [February 5, 2026]",
+    "National Audubon Society (2026). The Christmas Bird Count Historical Results [Online]. Available https://www.christmasbirdcount.org [December 9, 2026]",
     "Supplement, for counts newer than the Audubon download: the MOU's published CBC results (https://moumn.org/CBC/)",
     "Forecast: National Weather Service (https://www.weather.gov)",
     "Longer-range forecast: weather data by Open-Meteo.com (https://open-meteo.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "Observed weather courtesy of the Iowa Environmental Mesonet, Iowa State University (https://mesonet.agron.iastate.edu)",
+    "Temperature before the count: the Iowa Environmental Mesonet's daily reanalysis (IEMRE), Iowa State University (https://mesonet.agron.iastate.edu/iemre/)",
     "River data: U.S. Geological Survey (https://waterdata.usgs.gov)",
     "Lake ice data: Minnesota Department of Natural Resources, State Climatology Office (https://www.dnr.state.mn.us/ice_in/index.html)",
+    "Recent sightings from eBird (https://ebird.org)",
     "Irruption outlook summarized from the Finch Research Network (https://finchnetwork.org)"
   ],
   "method_url": "https://github.com/lizmstanley/cbc-forecast/blob/main/docs/method.md"
