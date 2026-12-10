@@ -281,7 +281,7 @@ test('names the MOU results only when the forecast took counts from them, and ci
 		sources([AUDUBON_SOURCE, AUDUBON_CREDIT, AUDUBON_CITATION]).map((s) => s.name),
 		['Audubon Christmas Bird Count'],
 	);
-	const mou = sources([AUDUBON_SOURCE, MOU_SUPPLEMENT]).find((s) => s.name === "The MOU's published CBC results");
+	const mou = sources([AUDUBON_SOURCE, AUDUBON_CREDIT, AUDUBON_CITATION, MOU_SUPPLEMENT]).find((s) => s.name === "The MOU's published CBC results");
 	assert.match(mou?.contributes ?? '', /^Bloomington counts newer than Audubon's data/);
 	assert.equal(mou?.citation, undefined);
 });

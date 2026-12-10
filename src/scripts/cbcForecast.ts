@@ -267,7 +267,7 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 		name: "The MOU's published CBC results",
 		url: 'https://moumn.org/CBC/',
 		contributes:
-			"Bloomington counts newer than Audubon's data, and which species the MOU marks rare or a first record. A supplement to Audubon's data.",
+			"Bloomington counts newer than Audubon's data. A supplement to Audubon's data.",
 		role: 'chances',
 		credits: ['moumn.org'],
 	},

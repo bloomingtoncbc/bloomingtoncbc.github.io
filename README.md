@@ -43,11 +43,11 @@ The Maps page draws the circle and its areas with MapLibre on an OpenFreeMap str
 
 ## CBC Forecast model file
 
-`data/cbc-forecast/bloomington-model.json` is Bloomington's model file. The daily forecast reads it with public weather, so it needs no bird counts. It holds only derived values: fitted values, summaries of past counts, and the date of the Audubon data for the citation. It never holds a count's species list, numbers, or counters. The Audubon download it was fitted from stays on your computer and never goes in this repo.
+`data/cbc-forecast/bloomington-model.json` is Bloomington's model file. The daily forecast reads it with public weather, so it needs no bird counts. It holds only derived values: fitted values, the weather effects learned from nearby circles, summaries of past counts, and the date of the Audubon data for the citation. It never holds a count's species list, numbers, or counters. The Audubon download it was fitted from stays on your computer and never goes in this repo.
 
 To refit it, on your own computer with Docker and [uv](https://docs.astral.sh/uv/), outside this repo:
 
-1. Check out cbc-forecast at the commit the workflow pins (`ref:` in `.github/workflows/cbc-forecast.yml`), or at a newer one and update `ref:` to match.
+1. Check out cbc-forecast at the commit the workflow pins (`ref:` in `.github/workflows/cbc-forecast.yml`), or at a newer one and update `ref:` to match. In a checkout you used before, delete `.cache/moumn/` first, so `load-cbc` fetches the newest MOU count.
 2. Put the Audubon CBC raw data download in its `audubon/` folder, with the file name `circles/bloomington.toml` gives, or change `path` there. The MOU's published CBC results add the counts newer than the download.
 3. Start the database, load, and fit:
 
@@ -57,9 +57,14 @@ To refit it, on your own computer with Docker and [uv](https://docs.astral.sh/uv
      uv run cbc-forecast $command --circle bloomington
    done
    uv run cbc-forecast fit-model --circle bloomington --out output/bloomington
+   uv run cbc-forecast pooled-fit --circle bloomington --region US-MN --region US-WI --region US-IA \
+     --model models/bloomington.json --out output/bloomington
    ```
 
+   `fit-model` writes the model file without the weather learned from nearby circles; `pooled-fit` adds it, but only when it beats the version without weather, and it prints which. Always run both.
+
 4. Copy `models/bloomington.json` over `data/cbc-forecast/bloomington-model.json` here, and commit only that file.
+5. Update the pooled fit's circles, counts, and scores in "How it works" in `src/pages/cbc-forecast.astro` from what `pooled-fit` printed and `output/bloomington/pooled_fit.json`. If it left the pooled fit out, take that paragraph out.
 
 ## Analytics
 
