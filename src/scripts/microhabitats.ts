@@ -40,6 +40,82 @@ export interface MicrohabitatDataset {
 	readonly spots: readonly MicrohabitatSpot[];
 }
 
+interface CompactMicrohabitatSpot {
+	readonly id: string;
+	readonly area: string;
+	readonly name: string;
+	readonly microhabitat: string;
+	readonly habitatLabel: string;
+	readonly accessTier: string;
+	readonly accessLabel: string;
+	readonly an?: number;
+	readonly accessNote?: string;
+	readonly detail: string;
+	readonly lat: number;
+	readonly lng: number;
+	readonly w?: number;
+	readonly weatherSummary?: string;
+	readonly t?: readonly number[];
+	readonly targets?: readonly MicrohabitatTarget[];
+}
+
+interface RawMicrohabitatDataset {
+	readonly circleCode: string;
+	readonly circleName: string;
+	readonly forecastLabel: string;
+	readonly attribution: string;
+	readonly areaStats?: Readonly<Record<string, AreaHabitatStats>>;
+	readonly targets?: readonly MicrohabitatTarget[];
+	readonly weatherSummaries?: readonly string[];
+	readonly accessNotes?: readonly string[];
+	readonly spots: readonly CompactMicrohabitatSpot[];
+}
+
+export function hydrateMicrohabitatDataset(raw: RawMicrohabitatDataset): MicrohabitatDataset {
+	const targetCatalog = raw.targets ?? [];
+	const weatherCatalog = raw.weatherSummaries ?? [];
+	const noteCatalog = raw.accessNotes ?? [];
+	return {
+		circleCode: raw.circleCode,
+		circleName: raw.circleName,
+		forecastLabel: raw.forecastLabel,
+		attribution: raw.attribution,
+		areaStats: raw.areaStats,
+		spots: raw.spots.map((s) => ({
+			id: s.id,
+			area: s.area,
+			name: s.name,
+			microhabitat: s.microhabitat,
+			habitatLabel: s.habitatLabel,
+			accessTier: s.accessTier,
+			accessLabel: s.accessLabel,
+			accessNote: s.accessNote ?? (s.an !== undefined ? (noteCatalog[s.an] ?? '') : ''),
+			detail: s.detail,
+			lat: s.lat,
+			lng: s.lng,
+			weatherSummary: s.weatherSummary ?? (s.w !== undefined ? (weatherCatalog[s.w] ?? '') : ''),
+			targets:
+				s.targets ??
+				(s.t ?? [])
+					.map((idx) => targetCatalog[idx])
+					.filter((item): item is MicrohabitatTarget => item !== undefined),
+		})),
+	};
+}
+
+export async function fetchMicrohabitatDataset(
+	url = '/data/mnbl-microhabitats.json',
+): Promise<MicrohabitatDataset | undefined> {
+	try {
+		const res = await fetch(url);
+		if (!res.ok) return undefined;
+		return hydrateMicrohabitatDataset((await res.json()) as RawMicrohabitatDataset);
+	} catch (error) {
+		console.warn('microhabitats: could not load dataset', error);
+		return undefined;
+	}
+}
+
 export const MICROHABITAT_COLORS: Readonly<Record<string, string>> = {
 	groundwater_seep: '#0284c7',
 	south_facing_wooded_bluff: '#ea580c',

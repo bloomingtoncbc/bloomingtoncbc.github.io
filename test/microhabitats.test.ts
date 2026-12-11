@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import circleAreas from '../src/data/circle-areas.json' with { type: 'json' };
 import {
 	findAreaForPoint,
+	hydrateMicrohabitatDataset,
 	isResidentialHeavyArea,
 	summarizeAreaScouting,
-	type MicrohabitatDataset,
 } from '../src/scripts/microhabitats.ts';
 import {
 	MICROHABITAT_KINDS,
@@ -14,9 +14,9 @@ import {
 	microhabitatMarkerSvg,
 } from '../src/scripts/microhabitatMarkers.ts';
 
-const dataset = JSON.parse(
-	readFileSync(new URL('../src/data/mnbl-microhabitats.json', import.meta.url), 'utf8'),
-) as MicrohabitatDataset;
+const dataset = hydrateMicrohabitatDataset(
+	JSON.parse(readFileSync(new URL('../public/data/mnbl-microhabitats.json', import.meta.url), 'utf8')),
+);
 
 test('published MNBL microhabitats data excludes all private-land outreach spots', () => {
 	assert.equal(dataset.circleCode, 'MNBL');

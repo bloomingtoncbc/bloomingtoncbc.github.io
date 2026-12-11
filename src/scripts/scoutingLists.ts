@@ -10,7 +10,8 @@ import {
 interface RenderScoutingOptions {
 	readonly root: HTMLElement;
 	readonly selectedArea: string;
-	readonly dataset: MicrohabitatDataset;
+	readonly dataset: MicrohabitatDataset | undefined;
+	readonly isMicrohabitatsLoading: boolean;
 	readonly ebirdData: EbirdData | undefined;
 	readonly isEbirdLoading: boolean;
 }
@@ -66,6 +67,20 @@ function hotspotsWithArea(data: EbirdData | undefined): Array<Hotspot & { area: 
 		);
 }
 
+function attachLazyBody(details: HTMLDetailsElement, buildBody: () => Node | readonly Node[]): void {
+	let rendered = false;
+	details.addEventListener('toggle', () => {
+		if (!details.open || rendered) return;
+		rendered = true;
+		const content = buildBody();
+		if (Array.isArray(content)) {
+			details.append(...content);
+		} else {
+			details.append(content as Node);
+		}
+	});
+}
+
 function buildSightingsCard(
 	selectedArea: string,
 	ebirdData: EbirdData | undefined,
@@ -105,38 +120,40 @@ function buildSightingsCard(
 		return details;
 	}
 
-	const tableWrap = el('div', undefined, 'scouting-table-wrap');
-	const table = el('table', undefined, 'scouting-table');
-	const thead = el('thead');
-	const headRow = el('tr');
-	const headers =
-		selectedArea === 'all'
-			? ['Species', 'Count', 'Area', 'Location', 'Date']
-			: ['Species', 'Count', 'Location', 'Date'];
-	for (const h of headers) headRow.append(el('th', h));
-	thead.append(headRow);
-	table.append(thead);
+	attachLazyBody(details, () => {
+		const tableWrap = el('div', undefined, 'scouting-table-wrap');
+		const table = el('table', undefined, 'scouting-table');
+		const thead = el('thead');
+		const headRow = el('tr');
+		const headers =
+			selectedArea === 'all'
+				? ['Species', 'Count', 'Area', 'Location', 'Date']
+				: ['Species', 'Count', 'Location', 'Date'];
+		for (const h of headers) headRow.append(el('th', h));
+		thead.append(headRow);
+		table.append(thead);
 
-	const tbody = el('tbody');
-	for (const s of rows) {
-		const tr = el('tr');
-		const spTd = el('td');
-		spTd.append(el(s.isNotable ? 'strong' : 'span', s.comName));
-		if (s.isNotable) spTd.append(el('span', ' Notable', 'scouting-notable-tag'));
-		tr.append(spTd);
-		tr.append(el('td', s.howMany === undefined ? 'X' : String(s.howMany)));
-		if (selectedArea === 'all') tr.append(el('td', areaText(s.area)));
-		tr.append(el('td', s.locName));
-		const dateTd = el('td');
-		dateTd.append(
-			extLink(`https://ebird.org/checklist/${encodeURIComponent(s.subId)}`, s.obsDt.slice(0, 10)),
-		);
-		tr.append(dateTd);
-		tbody.append(tr);
-	}
-	table.append(tbody);
-	tableWrap.append(table);
-	details.append(tableWrap);
+		const tbody = el('tbody');
+		for (const s of rows) {
+			const tr = el('tr');
+			const spTd = el('td');
+			spTd.append(el(s.isNotable ? 'strong' : 'span', s.comName));
+			if (s.isNotable) spTd.append(el('span', ' Notable', 'scouting-notable-tag'));
+			tr.append(spTd);
+			tr.append(el('td', s.howMany === undefined ? 'X' : String(s.howMany)));
+			if (selectedArea === 'all') tr.append(el('td', areaText(s.area)));
+			tr.append(el('td', s.locName));
+			const dateTd = el('td');
+			dateTd.append(
+				extLink(`https://ebird.org/checklist/${encodeURIComponent(s.subId)}`, s.obsDt.slice(0, 10)),
+			);
+			tr.append(dateTd);
+			tbody.append(tr);
+		}
+		table.append(tbody);
+		tableWrap.append(table);
+		return tableWrap;
+	});
 	return details;
 }
 
@@ -176,32 +193,34 @@ function buildHotspotsCard(
 		return details;
 	}
 
-	const tableWrap = el('div', undefined, 'scouting-table-wrap');
-	const table = el('table', undefined, 'scouting-table');
-	const thead = el('thead');
-	const headRow = el('tr');
-	headRow.append(el('th', 'Hotspot'));
-	if (selectedArea === 'all') headRow.append(el('th', 'Area'));
-	headRow.append(el('th', 'All-Time Species'), el('th', 'Latest Checklist'));
-	thead.append(headRow);
-	table.append(thead);
+	attachLazyBody(details, () => {
+		const tableWrap = el('div', undefined, 'scouting-table-wrap');
+		const table = el('table', undefined, 'scouting-table');
+		const thead = el('thead');
+		const headRow = el('tr');
+		headRow.append(el('th', 'Hotspot'));
+		if (selectedArea === 'all') headRow.append(el('th', 'Area'));
+		headRow.append(el('th', 'All-Time Species'), el('th', 'Latest Checklist'));
+		thead.append(headRow);
+		table.append(thead);
 
-	const tbody = el('tbody');
-	for (const h of rows) {
-		const tr = el('tr');
-		const td = el('td');
-		td.append(extLink(`https://ebird.org/hotspot/${encodeURIComponent(h.locId)}`, h.locName));
-		tr.append(td);
-		if (selectedArea === 'all') tr.append(el('td', areaText(h.area)));
-		tr.append(
-			el('td', h.numSpeciesAllTime !== undefined ? String(h.numSpeciesAllTime) : '-'),
-			el('td', h.latestObsDt ? h.latestObsDt.slice(0, 10) : '-'),
-		);
-		tbody.append(tr);
-	}
-	table.append(tbody);
-	tableWrap.append(table);
-	details.append(tableWrap);
+		const tbody = el('tbody');
+		for (const h of rows) {
+			const tr = el('tr');
+			const td = el('td');
+			td.append(extLink(`https://ebird.org/hotspot/${encodeURIComponent(h.locId)}`, h.locName));
+			tr.append(td);
+			if (selectedArea === 'all') tr.append(el('td', areaText(h.area)));
+			tr.append(
+				el('td', h.numSpeciesAllTime !== undefined ? String(h.numSpeciesAllTime) : '-'),
+				el('td', h.latestObsDt ? h.latestObsDt.slice(0, 10) : '-'),
+			);
+			tbody.append(tr);
+		}
+		table.append(tbody);
+		tableWrap.append(table);
+		return tableWrap;
+	});
 	return details;
 }
 
@@ -250,11 +269,25 @@ function buildMicrohabitatDetailBox(spot: MicrohabitatSpot, forecastLabel: strin
 
 function buildMicrohabitatsCard(
 	selectedArea: string,
-	spots: readonly MicrohabitatSpot[],
-	dataset: MicrohabitatDataset,
+	dataset: MicrohabitatDataset | undefined,
+	isMicrohabitatsLoading: boolean,
 ): HTMLElement {
 	const details = el('details', undefined, 'scouting-card');
 	const scopeLabel = selectedArea === 'all' ? 'MNBL' : `Area ${selectedArea}`;
+
+	if (isMicrohabitatsLoading && !dataset) {
+		details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (loading...)`));
+		details.append(el('p', 'Loading microhabitats...', 'scouting-muted'));
+		return details;
+	}
+
+	if (!dataset) {
+		details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (unavailable)`));
+		return details;
+	}
+
+	const spots =
+		selectedArea === 'all' ? dataset.spots : dataset.spots.filter((s) => s.area === selectedArea);
 	details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (${spots.length})`));
 
 	if (spots.length === 0) {
@@ -262,70 +295,73 @@ function buildMicrohabitatsCard(
 		return details;
 	}
 
-	details.append(
-		el(
+	attachLazyBody(details, () => {
+		const hint = el(
 			'p',
 			'Click any microhabitat row to expand its description, access note, weather influence, and birds to look for.',
 			'scouting-muted',
-		),
-	);
+		);
+		const showAreaCol = selectedArea === 'all';
+		const colSpan = showAreaCol ? 5 : 4;
+		const tableWrap = el('div', undefined, 'scouting-table-wrap');
+		const table = el('table', undefined, 'scouting-table');
+		const thead = el('thead');
+		const headRow = el('tr');
+		headRow.append(el('th', 'Spot'), el('th', 'Habitat Type'));
+		if (showAreaCol) headRow.append(el('th', 'Area'));
+		headRow.append(el('th', 'Access'), el('th', 'Birds to Look For'));
+		thead.append(headRow);
+		table.append(thead);
 
-	const showAreaCol = selectedArea === 'all';
-	const colSpan = showAreaCol ? 5 : 4;
-	const tableWrap = el('div', undefined, 'scouting-table-wrap');
-	const table = el('table', undefined, 'scouting-table');
-	const thead = el('thead');
-	const headRow = el('tr');
-	headRow.append(el('th', 'Spot'), el('th', 'Habitat Type'));
-	if (showAreaCol) headRow.append(el('th', 'Area'));
-	headRow.append(el('th', 'Access'), el('th', 'Birds to Look For'));
-	thead.append(headRow);
-	table.append(thead);
+		const tbody = el('tbody');
+		for (const spot of spots) {
+			const tr = el('tr', undefined, 'mh-list-row');
+			const nameTd = el('td');
+			const btn = el('button', undefined, 'mh-expand-btn');
+			btn.type = 'button';
+			btn.setAttribute('aria-expanded', 'false');
+			const arrow = el('span', '▸ ', 'mh-arrow');
+			btn.append(arrow, el('strong', spot.name));
+			nameTd.append(btn);
+			tr.append(nameTd, el('td', spot.habitatLabel));
+			if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
+			tr.append(el('td', spot.accessLabel));
+			const preview = spot.targets
+				.slice(0, 3)
+				.map((t) => t.species)
+				.join(', ');
+			tr.append(el('td', preview || 'General winter check'));
 
-	const tbody = el('tbody');
-	for (const spot of spots) {
-		const tr = el('tr', undefined, 'mh-list-row');
-		const nameTd = el('td');
-		const btn = el('button', undefined, 'mh-expand-btn');
-		btn.type = 'button';
-		btn.setAttribute('aria-expanded', 'false');
-		const arrow = el('span', '▸ ', 'mh-arrow');
-		btn.append(arrow, el('strong', spot.name));
-		nameTd.append(btn);
-		tr.append(nameTd, el('td', spot.habitatLabel));
-		if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
-		tr.append(el('td', spot.accessLabel));
-		const preview = spot.targets
-			.slice(0, 3)
-			.map((t) => t.species)
-			.join(', ');
-		tr.append(el('td', preview || 'General winter check'));
+			const detailTr = el('tr', undefined, 'mh-detail-row');
+			detailTr.hidden = true;
+			const detailTd = el('td');
+			detailTd.colSpan = colSpan;
+			detailTr.append(detailTd);
+			let detailRendered = false;
 
-		const detailTr = el('tr', undefined, 'mh-detail-row');
-		detailTr.hidden = true;
-		const detailTd = el('td');
-		detailTd.colSpan = colSpan;
-		detailTd.append(buildMicrohabitatDetailBox(spot, dataset.forecastLabel));
-		detailTr.append(detailTd);
+			const toggle = () => {
+				const nextOpen = detailTr.hidden;
+				if (nextOpen && !detailRendered) {
+					detailRendered = true;
+					detailTd.append(buildMicrohabitatDetailBox(spot, dataset.forecastLabel));
+				}
+				detailTr.hidden = !nextOpen;
+				btn.setAttribute('aria-expanded', String(nextOpen));
+				arrow.textContent = nextOpen ? '▾ ' : '▸ ';
+				tr.classList.toggle('is-open', nextOpen);
+			};
+			tr.addEventListener('click', toggle);
+			btn.addEventListener('click', (event) => {
+				event.stopPropagation();
+				toggle();
+			});
 
-		const toggle = () => {
-			const nextOpen = detailTr.hidden;
-			detailTr.hidden = !nextOpen;
-			btn.setAttribute('aria-expanded', String(nextOpen));
-			arrow.textContent = nextOpen ? '▾ ' : '▸ ';
-			tr.classList.toggle('is-open', nextOpen);
-		};
-		tr.addEventListener('click', toggle);
-		btn.addEventListener('click', (event) => {
-			event.stopPropagation();
-			toggle();
-		});
-
-		tbody.append(tr, detailTr);
-	}
-	table.append(tbody);
-	tableWrap.append(table);
-	details.append(tableWrap);
+			tbody.append(tr, detailTr);
+		}
+		table.append(tbody);
+		tableWrap.append(table);
+		return [hint, tableWrap];
+	});
 	return details;
 }
 
@@ -448,14 +484,13 @@ export function renderScoutingSection({
 	root,
 	selectedArea,
 	dataset,
+	isMicrohabitatsLoading,
 	ebirdData,
 	isEbirdLoading,
 }: RenderScoutingOptions): void {
 	root.replaceChildren();
-	const areaSpots =
-		selectedArea === 'all' ? dataset.spots : dataset.spots.filter((s) => s.area === selectedArea);
 
-	if (selectedArea !== 'all') {
+	if (selectedArea !== 'all' && dataset) {
 		root.append(buildAreaGuideBox(selectedArea, dataset, ebirdData, isEbirdLoading));
 	}
 
@@ -463,11 +498,11 @@ export function renderScoutingSection({
 	cards.append(
 		buildSightingsCard(selectedArea, ebirdData, isEbirdLoading),
 		buildHotspotsCard(selectedArea, ebirdData, isEbirdLoading),
-		buildMicrohabitatsCard(selectedArea, areaSpots, dataset),
+		buildMicrohabitatsCard(selectedArea, dataset, isMicrohabitatsLoading),
 	);
 	root.append(cards);
 
-	if (dataset.attribution) {
+	if (dataset?.attribution) {
 		root.append(el('p', dataset.attribution, 'embed-caption scouting-credit'));
 	}
 }

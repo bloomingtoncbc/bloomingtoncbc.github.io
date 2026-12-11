@@ -110,7 +110,6 @@ const LEGEND_NOTABLE_PX = 24;
 </Page>
 
 <script>
-	import mnblMicrohabitats from '../../data/mnbl-microhabitats.json';
 	import { ALL_AREAS, createAreaMap, isArea, showArea } from '../../scripts/areaMap';
 	import {
 		addEbirdLayers,
@@ -126,11 +125,10 @@ const LEGEND_NOTABLE_PX = 24;
 		isMicrohabitatPointAt,
 		setMicrohabitatLayerVisible,
 	} from '../../scripts/microhabitatLayers';
-	import type { MicrohabitatDataset } from '../../scripts/microhabitats';
+	import { fetchMicrohabitatDataset, type MicrohabitatDataset } from '../../scripts/microhabitats';
 	import { renderScoutingSection } from '../../scripts/scoutingLists';
 
 	const AREA_HASH = /^#area-(\d+)$/;
-	const microhabitatDataset = mnblMicrohabitats as MicrohabitatDataset;
 
 	function selectionFromHash(): string {
 		const area = AREA_HASH.exec(window.location.hash)?.[1];
@@ -143,6 +141,8 @@ const LEGEND_NOTABLE_PX = 24;
 	const scoutingRoot = document.getElementById('scouting-section');
 
 	let currentSelection = selectionFromHash();
+	let loadedMicrohabitats: MicrohabitatDataset | undefined;
+	let isMicrohabitatsLoading = true;
 	let loadedEbirdData: EbirdData | undefined;
 	let isEbirdLoading = true;
 
@@ -155,7 +155,8 @@ const LEGEND_NOTABLE_PX = 24;
 		renderScoutingSection({
 			root: scoutingRoot,
 			selectedArea: currentSelection,
-			dataset: microhabitatDataset,
+			dataset: loadedMicrohabitats,
+			isMicrohabitatsLoading,
 			ebirdData: loadedEbirdData,
 			isEbirdLoading,
 		});
@@ -191,8 +192,8 @@ const LEGEND_NOTABLE_PX = 24;
 		if (typeof area === 'string') select(area);
 	});
 
-	// After load, add microhabitats symbol layer and wire pointer cursor across all interactive layers.
-	void isMapLoaded.then(async () => {
+	// Wire pointer cursor across all interactive layers once the map is loaded.
+	void isMapLoaded.then(() => {
 		map.on('mousemove', (event) => {
 			const isClickable =
 				isEbirdPointAt(map, event.point) ||
@@ -200,8 +201,16 @@ const LEGEND_NOTABLE_PX = 24;
 				map.queryRenderedFeatures(event.point, { layers: ['area-fill'] }).length > 0;
 			map.getCanvas().style.cursor = isClickable ? 'pointer' : '';
 		});
+	});
+
+	async function showMicrohabitats() {
+		const [dataset] = await Promise.all([fetchMicrohabitatDataset(), isMapLoaded]);
+		loadedMicrohabitats = dataset;
+		isMicrohabitatsLoading = false;
+		renderScouting();
+		if (!dataset) return;
 		try {
-			await addMicrohabitatLayer(map, microhabitatDataset, () => currentSelection);
+			await addMicrohabitatLayer(map, dataset, () => currentSelection);
 		} catch (error) {
 			console.warn('maps: could not draw the microhabitat icons', error);
 			return;
@@ -211,7 +220,9 @@ const LEGEND_NOTABLE_PX = 24;
 			setMicrohabitatLayerVisible(map, mhToggle.checked);
 			mhToggle.addEventListener('change', () => setMicrohabitatLayerVisible(map, mhToggle.checked));
 		}
-	});
+	}
+
+	void showMicrohabitats();
 
 	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-select-area]')) {
 		button.addEventListener('click', () => select(button.dataset.selectArea ?? ALL_AREAS));
