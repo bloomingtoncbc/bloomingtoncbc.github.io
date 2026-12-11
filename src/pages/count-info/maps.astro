@@ -17,7 +17,6 @@ const placeholder = buildMapPlaceholderData();
 	<Fragment slot="head">
 		<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
 		<link rel="preconnect" href="https://nas-cbc-circles-worker.nas-cbc-circles-worker.workers.dev" crossorigin />
-		<link rel="preload" href="/data/mnbl-microhabitats.json" as="fetch" crossorigin />
 	</Fragment>
 	<p>
 		The Bloomington count circle is centered at the intersection of Hwy 77 and Hwy 13 (latitude: 44.8127, longitude:
@@ -203,9 +202,10 @@ const placeholder = buildMapPlaceholderData();
 	let isEbirdLoading = true;
 
 	const map = createAreaMap({ container, initialArea: currentSelection, isInteractive: true });
-	// Registered before style.load so it runs right after createAreaMap's own style.load handler adds the areas,
-	// without waiting for every remote street tile to finish downloading.
+	// Registered before style.load so eBird and area interactions attach right after the areas load,
+	// while microhabitats wait until the basemap finishes its initial load so they never delay map paint.
 	const isMapLoaded = new Promise((resolve) => map.once('style.load', resolve));
+	const isMapFullyLoaded = new Promise((resolve) => map.once('load', resolve));
 
 	function renderScouting() {
 		if (!scoutingRoot) return;
@@ -276,7 +276,9 @@ const placeholder = buildMapPlaceholderData();
 	});
 
 	async function showMicrohabitats() {
-		const [dataset] = await Promise.all([fetchMicrohabitatDataset(), isMapLoaded]);
+		await isMapFullyLoaded;
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		const dataset = await fetchMicrohabitatDataset();
 		loadedMicrohabitats = dataset;
 		isMicrohabitatsLoading = false;
 		renderScouting();
