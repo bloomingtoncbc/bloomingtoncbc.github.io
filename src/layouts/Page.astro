@@ -34,6 +34,7 @@ const isAnalyticsOn = import.meta.env.PROD && GA_MEASUREMENT_ID !== '';
 		<Font cssVariable="--font-heading" preload />
 		<title>{pageTitle}</title>
 		<meta name="description" content={description ?? 'The Bloomington MN Christmas Bird Count, active since 1966.'} />
+		<slot name="head" />
 		{
 			isAnalyticsOn && (
 				<>

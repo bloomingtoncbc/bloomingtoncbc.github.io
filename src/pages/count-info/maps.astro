@@ -12,6 +12,11 @@ const LEGEND_NOTABLE_PX = 24;
 ---
 
 <Page title="Count Circle Maps" wide>
+	<Fragment slot="head">
+		<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+		<link rel="preconnect" href="https://nas-cbc-circles-worker.nas-cbc-circles-worker.workers.dev" crossorigin />
+		<link rel="preload" href="/data/mnbl-microhabitats.json" as="fetch" crossorigin />
+	</Fragment>
 	<p>
 		The Bloomington count circle is centered at the intersection of Hwy 77 and Hwy 13 (latitude: 44.8127, longitude:
 		-93.2199). It is a very complex circle, divided into 24 areas. (Note that as of 2024, we have divided Areas 1, 2, 3,
@@ -147,8 +152,9 @@ const LEGEND_NOTABLE_PX = 24;
 	let isEbirdLoading = true;
 
 	const map = createAreaMap({ container, initialArea: currentSelection, isInteractive: true });
-	// Registered now, before the map can load, so it runs after createAreaMap's own load handler adds the areas.
-	const isMapLoaded = new Promise((resolve) => map.once('load', resolve));
+	// Registered before style.load so it runs right after createAreaMap's own style.load handler adds the areas,
+	// without waiting for every remote street tile to finish downloading.
+	const isMapLoaded = new Promise((resolve) => map.once('style.load', resolve));
 
 	function renderScouting() {
 		if (!scoutingRoot) return;
@@ -616,6 +622,7 @@ const LEGEND_NOTABLE_PX = 24;
 
 	.circle-map {
 		height: 680px;
+		background: #eef2f0;
 		border-radius: 4px;
 		overflow: hidden;
 		scroll-margin-top: calc(var(--nav-height) + 0.75rem);

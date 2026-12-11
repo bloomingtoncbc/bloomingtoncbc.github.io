@@ -144,7 +144,7 @@ export function createAreaMap({ container, initialArea, isInteractive, padding }
 		canvasContextAttributes: { preserveDrawingBuffer: !isInteractive },
 	});
 	if (isInteractive) map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-	map.on('load', () => {
+	map.on('style.load', () => {
 		addAreaLayers(map);
 		showArea(map, initialArea, padding);
 	});
