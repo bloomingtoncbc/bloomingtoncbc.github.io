@@ -4,11 +4,13 @@ import CircleStaffing from '../../components/CircleStaffing.astro';
 import { areaMapName, areaMapPdfPath, CIRCLE_MAP_NAME } from '../../data/areaMapFiles';
 import { AREA_STAFFING } from '../../data/areaStaffing';
 import { markerSvg } from '../../scripts/ebirdMarkers';
+import { buildMapPlaceholderData } from '../../scripts/mapPlaceholder';
 import { MICROHABITAT_MARKER_LIST, microhabitatMarkerSvg } from '../../scripts/microhabitatMarkers';
 import Page from '../../layouts/Page.astro';
 
 const LEGEND_MARKER_PX = 20;
 const LEGEND_NOTABLE_PX = 24;
+const placeholder = buildMapPlaceholderData();
 ---
 
 <Page title="Count Circle Maps" wide>
@@ -29,7 +31,56 @@ const LEGEND_NOTABLE_PX = 24;
 
 	<div class="circle-maps">
 		<div class="map-column">
-			<div class="circle-map" id="circle-map" role="region" aria-label="Map of the Bloomington count circle and its 24 areas">
+			<div class="circle-map-wrap">
+				<div class="circle-map" id="circle-map" role="region" aria-label="Map of the Bloomington count circle and its 24 areas">
+				</div>
+				<div class="map-placeholder" id="map-placeholder" aria-hidden="true">
+					<svg viewBox={`0 0 ${placeholder.width} ${placeholder.height}`} preserveAspectRatio="xMidYMid meet">
+						{
+							placeholder.shapes
+								.filter((s) => s.kind === 'not-counted')
+								.map((s) => (
+									<polygon
+										points={s.points}
+										fill="#64748b"
+										fill-opacity="0.3"
+										stroke="#475569"
+										stroke-width="2"
+										stroke-dasharray="6 4"
+									/>
+								))
+						}
+						{
+							placeholder.shapes
+								.filter((s) => s.kind === 'area')
+								.map((s) => (
+									<polygon
+										points={s.points}
+										fill={s.color}
+										fill-opacity="0.25"
+										stroke={s.color}
+										stroke-width="2.5"
+									/>
+								))
+						}
+						{
+							placeholder.shapes
+								.filter((s) => s.kind === 'circle')
+								.map((s) => (
+									<polygon points={s.points} fill="none" stroke="#1e293b" stroke-width="3" />
+								))
+						}
+						{
+							placeholder.shapes
+								.filter((s) => s.kind === 'area' && s.area && s.labelX !== undefined && s.labelY !== undefined)
+								.map((s) => (
+									<text x={s.labelX} y={s.labelY} text-anchor="middle" dominant-baseline="central">
+										{s.area}
+									</text>
+								))
+						}
+					</svg>
+				</div>
 			</div>
 			<p class="embed-caption">
 				The gray, dashed area at the north edge of the circle is counted by the St. Paul CBC, not by us.
@@ -206,8 +257,15 @@ const LEGEND_NOTABLE_PX = 24;
 		if (typeof area === 'string') select(area);
 	});
 
-	// Wire pointer cursor across all interactive layers once the map is loaded.
+	// Wire pointer cursor and fade out the instant SVG placeholder once MapLibre renders its style.
 	void isMapLoaded.then(() => {
+		const placeholderEl = document.getElementById('map-placeholder');
+		if (placeholderEl) {
+			requestAnimationFrame(() => {
+				placeholderEl.classList.add('is-hidden');
+				setTimeout(() => placeholderEl.remove(), 220);
+			});
+		}
 		map.on('mousemove', (event) => {
 			const isClickable =
 				isEbirdPointAt(map, event.point) ||
@@ -620,12 +678,47 @@ const LEGEND_NOTABLE_PX = 24;
 		margin-top: 0.75rem;
 	}
 
-	.circle-map {
+	.circle-map-wrap {
+		position: relative;
 		height: 680px;
-		background: #eef2f0;
+		background: #f4f6f5;
 		border-radius: 4px;
 		overflow: hidden;
 		scroll-margin-top: calc(var(--nav-height) + 0.75rem);
+	}
+
+	.circle-map {
+		width: 100%;
+		height: 100%;
+	}
+
+	.map-placeholder {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		background: #f4f6f5;
+		transition: opacity 0.2s ease-out;
+	}
+
+	.map-placeholder.is-hidden {
+		opacity: 0;
+	}
+
+	.map-placeholder svg {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+
+	.map-placeholder text {
+		font-family: var(--font-body);
+		font-size: 16px;
+		font-weight: 700;
+		fill: #212121;
+		paint-order: stroke;
+		stroke: #ffffff;
+		stroke-width: 3px;
 	}
 
 	.area-detail {
@@ -676,7 +769,7 @@ const LEGEND_NOTABLE_PX = 24;
 				'scout';
 		}
 
-		.circle-map {
+		.circle-map-wrap {
 			height: 480px;
 		}
 	}

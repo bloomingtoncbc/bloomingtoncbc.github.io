@@ -13,6 +13,7 @@ import {
 	microhabitatMarkerImageId,
 	microhabitatMarkerSvg,
 } from '../src/scripts/microhabitatMarkers.ts';
+import { buildMapPlaceholderData } from '../src/scripts/mapPlaceholder.ts';
 import { buildQrSvgParts } from '../src/scripts/qrSvg.ts';
 
 const dataset = hydrateMicrohabitatDataset(
@@ -75,4 +76,11 @@ test('buildQrSvgParts produces a quiet-zoned QR path', () => {
 	const parts = buildQrSvgParts('https://lizstanley.com/birdspotter/cbc/scout/#example');
 	assert.ok(parts.size > 25);
 	assert.ok(parts.pathData.startsWith('M'));
+});
+
+test('buildMapPlaceholderData projects all 24 areas plus outer circle and wedge', () => {
+	const placeholder = buildMapPlaceholderData();
+	assert.equal(placeholder.shapes.filter((s) => s.kind === 'area').length, 24);
+	assert.equal(placeholder.shapes.filter((s) => s.kind === 'circle').length, 1);
+	assert.equal(placeholder.shapes.filter((s) => s.kind === 'not-counted').length, 1);
 });

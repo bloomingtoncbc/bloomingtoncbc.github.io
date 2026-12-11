@@ -4,6 +4,8 @@ import { EBIRD_DATA_URL } from '../consts';
 import { EBIRD_COLORS, type EbirdMarkerKind, MARKER_SIZE_PX, markerSvg } from './ebirdMarkers';
 
 const FETCH_TIMEOUT_MS = 15_000;
+const SESSION_CACHE_KEY = 'mnbl-ebird-cache-v1';
+const SESSION_CACHE_TTL_MS = 10 * 60 * 1000;
 const EBIRD_ATTRIBUTION = '<a href="https://ebird.org/">eBird</a>';
 
 const MARKER_PIXEL_RATIO = 2;
@@ -104,16 +106,48 @@ function parseEbirdData(body: unknown): EbirdData | undefined {
 	return { fetchedAt, hotspots, sightings, notableSightings };
 }
 
+function readSessionCache(): EbirdData | undefined {
+	try {
+		if (typeof sessionStorage === 'undefined') return undefined;
+		const raw = sessionStorage.getItem(SESSION_CACHE_KEY);
+		if (!raw) return undefined;
+		const parsed = JSON.parse(raw) as { savedAt?: number; body?: unknown };
+		if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > SESSION_CACHE_TTL_MS) {
+			return undefined;
+		}
+		return parseEbirdData(parsed.body);
+	} catch {
+		return undefined;
+	}
+}
+
+function writeSessionCache(body: unknown): void {
+	try {
+		if (typeof sessionStorage === 'undefined') return;
+		sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), body }));
+	} catch {
+		// Ignore quota or private-mode storage errors.
+	}
+}
+
 /**
  * The eBird layers are extra: any failure means the map shows without them, so this never throws.
+ * Reuses a 10-minute tab-only sessionStorage cache so refreshes draw markers immediately.
  * @returns the circle's eBird data, or undefined when it can't be fetched or has another shape
  */
 export async function fetchEbirdData(): Promise<EbirdData | undefined> {
+	const cached = readSessionCache();
+	if (cached) return cached;
 	try {
 		const response = await fetch(EBIRD_DATA_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 		if (!response.ok) return undefined;
-		const data = parseEbirdData(await response.json());
-		if (!data) console.warn('ebirdLayers: the eBird data has an unexpected shape');
+		const body: unknown = await response.json();
+		const data = parseEbirdData(body);
+		if (!data) {
+			console.warn('ebirdLayers: the eBird data has an unexpected shape');
+			return undefined;
+		}
+		writeSessionCache(body);
 		return data;
 	} catch (error) {
 		console.warn('ebirdLayers: could not load the eBird data', error);
