@@ -5,9 +5,14 @@ export type ShownBand = Exclude<Band, 'unlikely'>;
 
 export type MouStatus = 'plain' | 'occasional' | 'rare' | 'first';
 
-export interface SpeciesNumber {
+export interface NumberRange {
 	readonly typical: number;
 	readonly range_80: readonly [number, number];
+}
+
+export interface SpeciesNumber extends NumberRange {
+	/** Fitted only on the past counts that found the species; absent from a model file fitted before it was kept. */
+	readonly when_found?: NumberRange | null;
 }
 
 export interface SpeciesChance {
@@ -207,11 +212,19 @@ function birdCount(count: number): string {
 	return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(count);
 }
 
-/** The typical number and its likely range, or why a species seen on too few past counts has none. */
-export function typicalNumber(number: SpeciesNumber | null | undefined): string {
+/**
+ * The number when found and its likely range, else the typical number over every count, or why a species seen on too
+ * few past counts has none.
+ */
+export function shownNumber(number: SpeciesNumber | null | undefined): string {
 	if (!number) return 'too few past counts for a number';
-	const [low, high] = number.range_80;
-	return `${birdCount(number.typical)} (${birdCount(low)} to ${birdCount(high)})`;
+	const { typical, range_80: [low, high] } = number.when_found ?? number;
+	return `${birdCount(typical)} (${birdCount(low)} to ${birdCount(high)})`;
+}
+
+/** Whether the tables show numbers when found, so the page labels and explains that number. */
+export function showsNumberWhenFound(species: readonly SpeciesChance[]): boolean {
+	return species.some((s) => s.number?.when_found != null);
 }
 
 const MOU_MARKS: Readonly<Partial<Record<MouStatus, string>>> = {
@@ -388,13 +401,16 @@ function isTotal(total: unknown): boolean {
 function isSpecies(species: unknown): boolean {
 	if (!isRecord(species)) return false;
 	const { number } = species;
+	return number == null || (isNumberRange(number) && (number.when_found == null || isNumberRange(number.when_found)));
+}
+
+function isNumberRange(number: unknown): number is Record<string, unknown> {
 	return (
-		number == null ||
-		(isRecord(number) &&
-			typeof number.typical === 'number' &&
-			Array.isArray(number.range_80) &&
-			number.range_80.length === 2 &&
-			number.range_80.every((n) => typeof n === 'number'))
+		isRecord(number) &&
+		typeof number.typical === 'number' &&
+		Array.isArray(number.range_80) &&
+		number.range_80.length === 2 &&
+		number.range_80.every((n) => typeof n === 'number')
 	);
 }
 
