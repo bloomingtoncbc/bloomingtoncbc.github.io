@@ -4,9 +4,10 @@ import ScoutQrCode from './ScoutQrCode.astro';
 
 interface Props {
 	staffing: AreaStaffing;
+	showScoutIntro?: boolean;
 }
 
-const { staffing } = Astro.props;
+const { staffing, showScoutIntro = false } = Astro.props;
 ---
 
 <dl class="area-stats">
@@ -33,6 +34,17 @@ const { staffing } = Astro.props;
 </dl>
 <p><strong>Minimum:</strong> {staffing.minimumNote}</p>
 <p><strong>Ideal:</strong> {staffing.idealNote}</p>
+{
+	showScoutIntro && (
+		<div class="scout-intro">
+			<h3>CBC Scout: your area on your phone</h3>
+			<p>
+				CBC Scout is a free phone app that shows your area and where you are, even with no
+				signal. Tap or scan the QR code below to open Area {staffing.area} on your phone.
+			</p>
+		</div>
+	)
+}
 <ScoutQrCode area={staffing.area} />
 
 <style>
@@ -52,6 +64,21 @@ const { staffing } = Astro.props;
 	}
 
 	.area-stats dd {
+		margin: 0;
+	}
+
+	.scout-intro {
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		border-top: 1px solid rgba(33, 33, 33, 0.12);
+	}
+
+	.scout-intro h3 {
+		margin: 0 0 0.35rem;
+		font-size: 1.15rem;
+	}
+
+	.scout-intro p {
 		margin: 0;
 	}
 </style>

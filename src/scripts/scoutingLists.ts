@@ -1,0 +1,473 @@
+import type { EbirdData, Hotspot, Observation } from './ebirdLayers';
+import {
+	findAreaForPoint,
+	isResidentialHeavyArea,
+	summarizeAreaScouting,
+	type MicrohabitatDataset,
+	type MicrohabitatSpot,
+} from './microhabitats';
+
+interface RenderScoutingOptions {
+	readonly root: HTMLElement;
+	readonly selectedArea: string;
+	readonly dataset: MicrohabitatDataset;
+	readonly ebirdData: EbirdData | undefined;
+	readonly isEbirdLoading: boolean;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(
+	tag: K,
+	text?: string,
+	className?: string,
+): HTMLElementTagNameMap[K] {
+	const node = document.createElement(tag);
+	if (text !== undefined) node.textContent = text;
+	if (className) node.className = className;
+	return node;
+}
+
+function extLink(href: string, text: string): HTMLAnchorElement {
+	const a = el('a', text);
+	a.href = href;
+	a.target = '_blank';
+	a.rel = 'noopener';
+	return a;
+}
+
+function summaryHeading(text: string): HTMLElement {
+	const summary = el('summary');
+	summary.append(el('h2', text));
+	return summary;
+}
+
+function areaText(area: string | null): string {
+	return area ? `Area ${area}` : 'Outside areas';
+}
+
+function dedupeSightings(data: EbirdData): Array<Observation & { isNotable: boolean; area: string | null }> {
+	const notableKeys = new Set(data.notableSightings.map((o) => `${o.subId}|${o.speciesCode}`));
+	const seen = new Set<string>();
+	const rows: Array<Observation & { isNotable: boolean; area: string | null }> = [];
+	for (const obs of [...data.notableSightings, ...data.sightings]) {
+		const key = `${obs.subId}|${obs.speciesCode}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		rows.push({ ...obs, isNotable: notableKeys.has(key), area: findAreaForPoint(obs.lng, obs.lat) });
+	}
+	return rows.sort((a, b) => Number(b.isNotable) - Number(a.isNotable) || a.comName.localeCompare(b.comName));
+}
+
+function hotspotsWithArea(data: EbirdData | undefined): Array<Hotspot & { area: string | null }> {
+	return (data?.hotspots ?? [])
+		.map((h) => ({ ...h, area: findAreaForPoint(h.lng, h.lat) }))
+		.sort(
+			(a, b) =>
+				(b.numSpeciesAllTime ?? -1) - (a.numSpeciesAllTime ?? -1) || a.locName.localeCompare(b.locName),
+		);
+}
+
+function buildSightingsCard(
+	selectedArea: string,
+	ebirdData: EbirdData | undefined,
+	isEbirdLoading: boolean,
+): HTMLElement {
+	const details = el('details', undefined, 'scouting-card');
+	const scopeLabel = selectedArea === 'all' ? 'MNBL' : `Area ${selectedArea}`;
+
+	if (isEbirdLoading && !ebirdData) {
+		details.append(summaryHeading(`Recent eBird Sightings Inside ${scopeLabel} (loading...)`));
+		details.append(el('p', 'Loading recent 7-day sightings from eBird...', 'scouting-muted'));
+		return details;
+	}
+
+	if (!ebirdData) {
+		details.append(summaryHeading(`Recent eBird Sightings Inside ${scopeLabel} (unavailable)`));
+		details.append(
+			el(
+				'p',
+				'Live eBird data could not be loaded from this address. Open on https://bloomingtoncbc.org or http://localhost:4321 to fetch from the eBird worker.',
+				'scouting-muted',
+			),
+		);
+		return details;
+	}
+
+	const allRows = dedupeSightings(ebirdData);
+	const rows = selectedArea === 'all' ? allRows : allRows.filter((r) => r.area === selectedArea);
+	const speciesCount = new Set(rows.map((r) => r.speciesCode)).size;
+
+	details.append(
+		summaryHeading(`Recent eBird Sightings Inside ${scopeLabel} (${speciesCount} species)`),
+	);
+
+	if (rows.length === 0) {
+		details.append(el('p', 'No recent 7-day eBird sightings reported inside this area.', 'scouting-muted'));
+		return details;
+	}
+
+	const tableWrap = el('div', undefined, 'scouting-table-wrap');
+	const table = el('table', undefined, 'scouting-table');
+	const thead = el('thead');
+	const headRow = el('tr');
+	const headers =
+		selectedArea === 'all'
+			? ['Species', 'Count', 'Area', 'Location', 'Date']
+			: ['Species', 'Count', 'Location', 'Date'];
+	for (const h of headers) headRow.append(el('th', h));
+	thead.append(headRow);
+	table.append(thead);
+
+	const tbody = el('tbody');
+	for (const s of rows) {
+		const tr = el('tr');
+		const spTd = el('td');
+		spTd.append(el(s.isNotable ? 'strong' : 'span', s.comName));
+		if (s.isNotable) spTd.append(el('span', ' Notable', 'scouting-notable-tag'));
+		tr.append(spTd);
+		tr.append(el('td', s.howMany === undefined ? 'X' : String(s.howMany)));
+		if (selectedArea === 'all') tr.append(el('td', areaText(s.area)));
+		tr.append(el('td', s.locName));
+		const dateTd = el('td');
+		dateTd.append(
+			extLink(`https://ebird.org/checklist/${encodeURIComponent(s.subId)}`, s.obsDt.slice(0, 10)),
+		);
+		tr.append(dateTd);
+		tbody.append(tr);
+	}
+	table.append(tbody);
+	tableWrap.append(table);
+	details.append(tableWrap);
+	return details;
+}
+
+function buildHotspotsCard(
+	selectedArea: string,
+	ebirdData: EbirdData | undefined,
+	isEbirdLoading: boolean,
+): HTMLElement {
+	const details = el('details', undefined, 'scouting-card');
+	const scopeLabel = selectedArea === 'all' ? 'MNBL' : `Area ${selectedArea}`;
+
+	if (isEbirdLoading && !ebirdData) {
+		details.append(summaryHeading(`eBird Hotspots Inside ${scopeLabel} (loading...)`));
+		details.append(el('p', 'Loading eBird hotspots...', 'scouting-muted'));
+		return details;
+	}
+
+	if (!ebirdData) {
+		details.append(summaryHeading(`eBird Hotspots Inside ${scopeLabel} (unavailable)`));
+		details.append(
+			el(
+				'p',
+				'Live eBird hotspots could not be loaded from this address. Open on https://bloomingtoncbc.org or http://localhost:4321.',
+				'scouting-muted',
+			),
+		);
+		return details;
+	}
+
+	const withArea = hotspotsWithArea(ebirdData);
+	const rows = selectedArea === 'all' ? withArea : withArea.filter((h) => h.area === selectedArea);
+
+	details.append(summaryHeading(`eBird Hotspots Inside ${scopeLabel} (${rows.length})`));
+
+	if (rows.length === 0) {
+		details.append(el('p', 'No eBird hotspots mapped inside this area.', 'scouting-muted'));
+		return details;
+	}
+
+	const tableWrap = el('div', undefined, 'scouting-table-wrap');
+	const table = el('table', undefined, 'scouting-table');
+	const thead = el('thead');
+	const headRow = el('tr');
+	headRow.append(el('th', 'Hotspot'));
+	if (selectedArea === 'all') headRow.append(el('th', 'Area'));
+	headRow.append(el('th', 'All-Time Species'), el('th', 'Latest Checklist'));
+	thead.append(headRow);
+	table.append(thead);
+
+	const tbody = el('tbody');
+	for (const h of rows) {
+		const tr = el('tr');
+		const td = el('td');
+		td.append(extLink(`https://ebird.org/hotspot/${encodeURIComponent(h.locId)}`, h.locName));
+		tr.append(td);
+		if (selectedArea === 'all') tr.append(el('td', areaText(h.area)));
+		tr.append(
+			el('td', h.numSpeciesAllTime !== undefined ? String(h.numSpeciesAllTime) : '-'),
+			el('td', h.latestObsDt ? h.latestObsDt.slice(0, 10) : '-'),
+		);
+		tbody.append(tr);
+	}
+	table.append(tbody);
+	tableWrap.append(table);
+	details.append(tableWrap);
+	return details;
+}
+
+function buildMicrohabitatDetailBox(spot: MicrohabitatSpot, forecastLabel: string): HTMLElement {
+	const box = el('div', undefined, 'mh-expand-box');
+	if (spot.detail) {
+		const p = el('p');
+		p.append(el('strong', 'Habitat: '), document.createTextNode(spot.detail));
+		box.append(p);
+	}
+	if (spot.accessNote) {
+		const p = el('p');
+		p.append(el('strong', 'Access: '), document.createTextNode(spot.accessNote));
+		box.append(p);
+	}
+	if (spot.weatherSummary || forecastLabel) {
+		const p = el('p');
+		p.append(
+			el('strong', 'Weather influence: '),
+			document.createTextNode(spot.weatherSummary || forecastLabel),
+		);
+		box.append(p);
+	}
+	if (spot.targets.length > 0) {
+		const ul = el('ul');
+		for (const t of spot.targets) {
+			const li = el('li');
+			li.append(el('strong', t.species));
+			const meta = [t.weatherFit && t.weatherFit !== 'weather-neutral' ? t.weatherFit : '', t.owlWindow].filter(Boolean);
+			if (meta.length > 0) li.append(document.createTextNode(` (${meta.join('; ')})`));
+			if (t.tactic) li.append(document.createTextNode(`: ${t.tactic}`));
+			ul.append(li);
+		}
+		box.append(ul);
+	}
+	const mapP = el('p', undefined, 'scouting-muted');
+	mapP.append(
+		extLink(
+			`https://www.google.com/maps?q=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`,
+			`Open ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)} in Google Maps`,
+		),
+	);
+	box.append(mapP);
+	return box;
+}
+
+function buildMicrohabitatsCard(
+	selectedArea: string,
+	spots: readonly MicrohabitatSpot[],
+	dataset: MicrohabitatDataset,
+): HTMLElement {
+	const details = el('details', undefined, 'scouting-card');
+	const scopeLabel = selectedArea === 'all' ? 'MNBL' : `Area ${selectedArea}`;
+	details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (${spots.length})`));
+
+	if (spots.length === 0) {
+		details.append(el('p', 'No public or special-access microhabitat spots mapped here.', 'scouting-muted'));
+		return details;
+	}
+
+	details.append(
+		el(
+			'p',
+			'Click any microhabitat row to expand its description, access note, weather influence, and birds to look for.',
+			'scouting-muted',
+		),
+	);
+
+	const showAreaCol = selectedArea === 'all';
+	const colSpan = showAreaCol ? 5 : 4;
+	const tableWrap = el('div', undefined, 'scouting-table-wrap');
+	const table = el('table', undefined, 'scouting-table');
+	const thead = el('thead');
+	const headRow = el('tr');
+	headRow.append(el('th', 'Spot'), el('th', 'Habitat Type'));
+	if (showAreaCol) headRow.append(el('th', 'Area'));
+	headRow.append(el('th', 'Access'), el('th', 'Birds to Look For'));
+	thead.append(headRow);
+	table.append(thead);
+
+	const tbody = el('tbody');
+	for (const spot of spots) {
+		const tr = el('tr', undefined, 'mh-list-row');
+		const nameTd = el('td');
+		const btn = el('button', undefined, 'mh-expand-btn');
+		btn.type = 'button';
+		btn.setAttribute('aria-expanded', 'false');
+		const arrow = el('span', '▸ ', 'mh-arrow');
+		btn.append(arrow, el('strong', spot.name));
+		nameTd.append(btn);
+		tr.append(nameTd, el('td', spot.habitatLabel));
+		if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
+		tr.append(el('td', spot.accessLabel));
+		const preview = spot.targets
+			.slice(0, 3)
+			.map((t) => t.species)
+			.join(', ');
+		tr.append(el('td', preview || 'General winter check'));
+
+		const detailTr = el('tr', undefined, 'mh-detail-row');
+		detailTr.hidden = true;
+		const detailTd = el('td');
+		detailTd.colSpan = colSpan;
+		detailTd.append(buildMicrohabitatDetailBox(spot, dataset.forecastLabel));
+		detailTr.append(detailTd);
+
+		const toggle = () => {
+			const nextOpen = detailTr.hidden;
+			detailTr.hidden = !nextOpen;
+			btn.setAttribute('aria-expanded', String(nextOpen));
+			arrow.textContent = nextOpen ? '▾ ' : '▸ ';
+			tr.classList.toggle('is-open', nextOpen);
+		};
+		tr.addEventListener('click', toggle);
+		btn.addEventListener('click', (event) => {
+			event.stopPropagation();
+			toggle();
+		});
+
+		tbody.append(tr, detailTr);
+	}
+	table.append(tbody);
+	tableWrap.append(table);
+	details.append(tableWrap);
+	return details;
+}
+
+function buildAreaGuideBox(
+	selectedArea: string,
+	dataset: MicrohabitatDataset,
+	ebirdData: EbirdData | undefined,
+	isEbirdLoading: boolean,
+): HTMLElement {
+	const summary = summarizeAreaScouting(selectedArea, dataset.spots);
+	const stats = dataset.areaStats?.[selectedArea];
+	const box = el('div', undefined, 'area-scouting-guide');
+	box.append(el('h2', `Area ${selectedArea} Scouting Guide`));
+	box.append(
+		el(
+			'p',
+			`Weather context: ${dataset.forecastLabel}. Only public parks, trails, cemeteries, roadside overlooks, and coordinated special-access spots are listed.`,
+			'scouting-muted',
+		),
+	);
+
+	if (summary.specialAccessNotes.length > 0) {
+		const noteBox = el('div', undefined, 'scouting-access-callout');
+		noteBox.append(el('strong', 'Special access note: '));
+		noteBox.append(document.createTextNode(summary.specialAccessNotes.join(' ')));
+		box.append(noteBox);
+	}
+
+	box.append(el('h3', 'eBird hotspots to check'));
+	if (isEbirdLoading && !ebirdData) {
+		box.append(el('p', 'Loading eBird hotspots for this area...', 'scouting-muted'));
+	} else if (!ebirdData) {
+		box.append(
+			el(
+				'p',
+				'Live eBird hotspots could not be reached from this address; view on https://bloomingtoncbc.org or http://localhost:4321.',
+				'scouting-muted',
+			),
+		);
+	} else {
+		const areaHotspots = hotspotsWithArea(ebirdData).filter((h) => h.area === selectedArea);
+		if (areaHotspots.length > 0) {
+			const ul = el('ul', undefined, 'scouting-hotspot-list');
+			for (const h of areaHotspots) {
+				const li = el('li');
+				li.append(extLink(`https://ebird.org/hotspot/${encodeURIComponent(h.locId)}`, h.locName));
+				if (h.numSpeciesAllTime !== undefined) {
+					li.append(document.createTextNode(` (${h.numSpeciesAllTime} all-time species)`));
+				}
+				ul.append(li);
+			}
+			box.append(ul);
+		} else {
+			box.append(
+				el('p', 'No public eBird hotspots are mapped inside this area; focus on the microhabitats and neighborhood routes below.'),
+			);
+		}
+
+		const areaSightings = dedupeSightings(ebirdData).filter((s) => s.area === selectedArea);
+		if (areaSightings.length > 0) {
+			const topRecent = areaSightings
+				.slice(0, 8)
+				.map((s) => s.comName)
+				.join(', ');
+			const more = areaSightings.length > 8 ? ` (+${areaSightings.length - 8} more in the sightings list below)` : '';
+			const p = el('p');
+			p.append(el('strong', 'Reported here in the last 7 days: '), document.createTextNode(`${topRecent}${more}.`));
+			box.append(p);
+		}
+	}
+
+	if (isResidentialHeavyArea(selectedArea, stats, summary.spots.length)) {
+		box.append(el('h3', 'Neighborhood and feeder scouting'));
+		const pctNote = stats ? `about ${stats.developedPct}% developed/residential` : 'heavily residential';
+		box.append(
+			el(
+				'p',
+				`Area ${selectedArea} is ${pctNote}. In addition to parks and natural pockets, plan to drive or walk slowly through quiet residential streets looking for active backyard feeders, brushy yard edges, berry-bearing crabapples, and mature spruce or cedar yard trees. Neighborhood feeders often produce Red-breasted Nuthatch, Purple Finch, Pine Siskin, Red-bellied Woodpecker, White-throated Sparrow, and Cooper's or Sharp-shinned Hawk patrolling yard flocks.`,
+			),
+		);
+	}
+
+	if (summary.habitatCounts.length > 0) {
+		box.append(el('h3', 'Microhabitats in this area'));
+		const habText = summary.habitatCounts.map((h) => `${h.label} (${h.count})`).join(', ');
+		box.append(
+			el(
+				'p',
+				`Mapped accessible microhabitats: ${habText}. Expand the Microhabitats list below or click dots on the map for coordinates and spot-by-spot notes.`,
+			),
+		);
+	}
+
+	if (summary.unusualTargets.length > 0 || summary.owlTargets.length > 0) {
+		box.append(el('h3', 'Birds to look for here'));
+		const ul = el('ul');
+		for (const t of summary.unusualTargets.slice(0, 8)) {
+			const li = el('li');
+			li.append(el('strong', t.species));
+			if (t.weatherFit && t.weatherFit !== 'weather-neutral') {
+				li.append(document.createTextNode(` (${t.weatherFit})`));
+			}
+			if (t.tactic) li.append(document.createTextNode(`: ${t.tactic}`));
+			ul.append(li);
+		}
+		for (const owl of summary.owlTargets.slice(0, 4)) {
+			const li = el('li');
+			li.append(el('strong', owl.species));
+			if (owl.owlWindow) li.append(document.createTextNode(` [${owl.owlWindow}]`));
+			if (owl.tactic) li.append(document.createTextNode(`: ${owl.tactic}`));
+			ul.append(li);
+		}
+		box.append(ul);
+	}
+
+	return box;
+}
+
+export function renderScoutingSection({
+	root,
+	selectedArea,
+	dataset,
+	ebirdData,
+	isEbirdLoading,
+}: RenderScoutingOptions): void {
+	root.replaceChildren();
+	const areaSpots =
+		selectedArea === 'all' ? dataset.spots : dataset.spots.filter((s) => s.area === selectedArea);
+
+	if (selectedArea !== 'all') {
+		root.append(buildAreaGuideBox(selectedArea, dataset, ebirdData, isEbirdLoading));
+	}
+
+	const cards = el('div', undefined, 'scouting-cards');
+	cards.append(
+		buildSightingsCard(selectedArea, ebirdData, isEbirdLoading),
+		buildHotspotsCard(selectedArea, ebirdData, isEbirdLoading),
+		buildMicrohabitatsCard(selectedArea, areaSpots, dataset),
+	);
+	root.append(cards);
+
+	if (dataset.attribution) {
+		root.append(el('p', dataset.attribution, 'embed-caption scouting-credit'));
+	}
+}

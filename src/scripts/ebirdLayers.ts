@@ -16,14 +16,16 @@ const LAYER_IDS: Readonly<Record<EbirdLayer, string>> = {
 	sightings: 'ebird-sightings',
 };
 
-interface Hotspot {
+export interface Hotspot {
 	readonly locId: string;
 	readonly locName: string;
 	readonly lat: number;
 	readonly lng: number;
+	readonly numSpeciesAllTime?: number;
+	readonly latestObsDt?: string;
 }
 
-interface Observation {
+export interface Observation {
 	readonly speciesCode: string;
 	readonly comName: string;
 	readonly locId: string;
@@ -35,7 +37,7 @@ interface Observation {
 	readonly subId: string;
 }
 
-interface EbirdData {
+export interface EbirdData {
 	readonly fetchedAt: Date;
 	readonly hotspots: readonly Hotspot[];
 	readonly sightings: readonly Observation[];
@@ -66,7 +68,13 @@ function hasCoordinates(value: Record<string, unknown>): boolean {
 }
 
 function isHotspot(value: unknown): value is Hotspot {
-	return isRecord(value) && hasStrings(value, ['locId', 'locName']) && hasCoordinates(value);
+	return (
+		isRecord(value) &&
+		hasStrings(value, ['locId', 'locName']) &&
+		hasCoordinates(value) &&
+		(value.numSpeciesAllTime === undefined || Number.isFinite(value.numSpeciesAllTime)) &&
+		(value.latestObsDt === undefined || typeof value.latestObsDt === 'string')
+	);
 }
 
 const OBS_DATE = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/;
@@ -176,6 +184,12 @@ function hotspotPopup(hotspot: Hotspot): HTMLElement {
 	const title = element('strong');
 	title.append(link(hotspotUrl(hotspot.locId), hotspot.locName));
 	content.append(title, element('p', 'eBird hotspot'));
+	if (hotspot.numSpeciesAllTime !== undefined) {
+		content.append(element('p', `All-time species: ${hotspot.numSpeciesAllTime}`));
+	}
+	if (hotspot.latestObsDt) {
+		content.append(element('p', `Latest checklist: ${hotspot.latestObsDt.slice(0, 10)}`));
+	}
 	return content;
 }
 

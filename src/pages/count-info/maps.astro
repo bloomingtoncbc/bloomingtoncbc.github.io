@@ -4,6 +4,7 @@ import CircleStaffing from '../../components/CircleStaffing.astro';
 import { areaMapName, areaMapPdfPath, CIRCLE_MAP_NAME } from '../../data/areaMapFiles';
 import { AREA_STAFFING } from '../../data/areaStaffing';
 import { markerSvg } from '../../scripts/ebirdMarkers';
+import { MICROHABITAT_MARKER_LIST, microhabitatMarkerSvg } from '../../scripts/microhabitatMarkers';
 import Page from '../../layouts/Page.astro';
 
 const LEGEND_MARKER_PX = 20;
@@ -17,8 +18,8 @@ const LEGEND_NOTABLE_PX = 24;
 		and 20 in half to create 4 new areas.)
 	</p>
 	<p>
-		Click an area on the map to see how it's best covered and to download a printable map of it. To keep track of where
-		you are while counting, use the <a href="/cbc-scout/">CBC Scout</a> app on your phone.
+		Click an area on the map to see how it's best covered and to download a printable map of it. Scroll down the page to see a detailed scouting guide. 
+		To keep track of where you are while counting, use the <a href="/cbc-scout/">CBC Scout</a> app on your phone.
 	</p>
 
 	<div class="circle-maps">
@@ -28,30 +29,50 @@ const LEGEND_NOTABLE_PX = 24;
 			<p class="embed-caption">
 				The gray, dashed area at the north edge of the circle is counted by the St. Paul CBC, not by us.
 			</p>
-			<div class="ebird-controls" id="ebird-controls" hidden>
+			<div class="ebird-controls" id="ebird-controls">
 				<fieldset>
 					<legend>Show on the map</legend>
-					<label>
+					<label data-ebird-control hidden>
 						<input type="checkbox" data-ebird-layer="sightings" checked />
 						<span class="swatch" set:html={markerSvg('sightings', LEGEND_MARKER_PX)} />Sightings
 						<span class="swatch" set:html={markerSvg('notable', LEGEND_NOTABLE_PX)} />Notable sightings
 					</label>
-					<label>
+					<label data-ebird-control hidden>
 						<input type="checkbox" data-ebird-layer="hotspots" checked />
 						<span class="swatch" set:html={markerSvg('hotspots', LEGEND_MARKER_PX)} />eBird hotspots
+					</label>
+					<label>
+						<input type="checkbox" data-microhabitat-layer checked />
+						<span class="swatch" set:html={microhabitatMarkerSvg('conifer_grove', LEGEND_MARKER_PX)} />Microhabitats
 					</label>
 				</fieldset>
 				<p class="embed-caption" id="ebird-credit"></p>
 			</div>
 		</div>
 
-		<section class="cbc-scout" id="cbc-scout">
-			<h2>CBC Scout: your area on your phone</h2>
-			<p>
-				CBC Scout is a free phone app that shows your area and where you are, even with no signal. To load your area, scan
-				its QR code from the area's panel here. See <a href="/cbc-scout/">CBC Scout</a> to install it and get started.
-			</p>
-		</section>
+		<div class="scout-column">
+			<section class="microhabitat-intro" id="microhabitats">
+				<h2>What are microhabitats?</h2>
+				<p>
+					Microhabitats are small pockets of winter cover, food, or open water inside a count area (such as groundwater
+					seeps, south-facing wooded bluffs, evergreen groves, cemetery conifers, and brushy edges) that often hold birds
+					missed on a quick pass, including less common winter species and roosting owls. Only public parks, trails,
+					cemeteries, roadside overlooks, and coordinated special-access spots are mapped here.
+				</p>
+				<ul class="mh-key" aria-label="Microhabitat map icons">
+					{
+						MICROHABITAT_MARKER_LIST.map((item) => (
+							<li>
+								<span class="mh-key-icon" set:html={microhabitatMarkerSvg(item.kind, LEGEND_MARKER_PX)} />
+								<span>{item.label}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="scouting-section" id="scouting-section" aria-live="polite"></section>
+		</div>
 
 		<div class="area-panel" aria-live="polite">
 			<section class="area-detail" data-area-detail="all">
@@ -71,7 +92,7 @@ const LEGEND_NOTABLE_PX = 24;
 								Show All Areas
 							</button>
 						</div>
-						<AreaDetails staffing={staffing} />
+						<AreaDetails staffing={staffing} showScoutIntro />
 						<p class="download">
 							<a href={areaMapPdfPath(areaMapName(staffing.area))} download>
 								Download the Area {staffing.area} map (PDF)
@@ -86,6 +107,7 @@ const LEGEND_NOTABLE_PX = 24;
 </Page>
 
 <script>
+	import mnblMicrohabitats from '../../data/mnbl-microhabitats.json';
 	import { ALL_AREAS, createAreaMap, isArea, showArea } from '../../scripts/areaMap';
 	import {
 		addEbirdLayers,
@@ -93,9 +115,19 @@ const LEGEND_NOTABLE_PX = 24;
 		fetchEbirdData,
 		isEbirdPointAt,
 		setEbirdLayerVisible,
+		type EbirdData,
 	} from '../../scripts/ebirdLayers';
+	import {
+		addMicrohabitatLayer,
+		filterMicrohabitatsByArea,
+		isMicrohabitatPointAt,
+		setMicrohabitatLayerVisible,
+	} from '../../scripts/microhabitatLayers';
+	import type { MicrohabitatDataset } from '../../scripts/microhabitats';
+	import { renderScoutingSection } from '../../scripts/scoutingLists';
 
 	const AREA_HASH = /^#area-(\d+)$/;
+	const microhabitatDataset = mnblMicrohabitats as MicrohabitatDataset;
 
 	function selectionFromHash(): string {
 		const area = AREA_HASH.exec(window.location.hash)?.[1];
@@ -105,9 +137,26 @@ const LEGEND_NOTABLE_PX = 24;
 	const containerElement = document.getElementById('circle-map');
 	if (!containerElement) throw new Error('maps: no #circle-map element');
 	const container: HTMLElement = containerElement;
-	const map = createAreaMap({ container, initialArea: selectionFromHash(), isInteractive: true });
+	const scoutingRoot = document.getElementById('scouting-section');
+
+	let currentSelection = selectionFromHash();
+	let loadedEbirdData: EbirdData | undefined;
+	let isEbirdLoading = true;
+
+	const map = createAreaMap({ container, initialArea: currentSelection, isInteractive: true });
 	// Registered now, before the map can load, so it runs after createAreaMap's own load handler adds the areas.
 	const isMapLoaded = new Promise((resolve) => map.once('load', resolve));
+
+	function renderScouting() {
+		if (!scoutingRoot) return;
+		renderScoutingSection({
+			root: scoutingRoot,
+			selectedArea: currentSelection,
+			dataset: microhabitatDataset,
+			ebirdData: loadedEbirdData,
+			isEbirdLoading,
+		});
+	}
 
 	function showPanel(selected: string) {
 		for (const panel of document.querySelectorAll<HTMLElement>('[data-area-detail]')) {
@@ -115,11 +164,18 @@ const LEGEND_NOTABLE_PX = 24;
 		}
 	}
 
+	function applySelection(selected: string) {
+		currentSelection = selected;
+		showPanel(selected);
+		showArea(map, selected);
+		filterMicrohabitatsByArea(map, selected);
+		renderScouting();
+	}
+
 	function select(selected: string) {
 		const hash = selected === ALL_AREAS ? '' : `#area-${selected}`;
 		history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
-		showPanel(selected);
-		showArea(map, selected);
+		applySelection(selected);
 		const mapTop = container.getBoundingClientRect().top;
 		if (mapTop < 0 || mapTop > window.innerHeight / 2) {
 			container.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -127,41 +183,67 @@ const LEGEND_NOTABLE_PX = 24;
 	}
 
 	map.on('click', 'area-fill', (event) => {
-		if (isEbirdPointAt(map, event.point)) return;
+		if (isEbirdPointAt(map, event.point) || isMicrohabitatPointAt(map, event.point)) return;
 		const area = event.features?.[0]?.properties.area;
 		if (typeof area === 'string') select(area);
 	});
-	// After load, since querying 'area-fill' before the areas are added logs an error on every move.
-	void isMapLoaded.then(() => {
+
+	// After load, add microhabitats symbol layer and wire pointer cursor across all interactive layers.
+	void isMapLoaded.then(async () => {
 		map.on('mousemove', (event) => {
 			const isClickable =
-				isEbirdPointAt(map, event.point) || map.queryRenderedFeatures(event.point, { layers: ['area-fill'] }).length > 0;
+				isEbirdPointAt(map, event.point) ||
+				isMicrohabitatPointAt(map, event.point) ||
+				map.queryRenderedFeatures(event.point, { layers: ['area-fill'] }).length > 0;
 			map.getCanvas().style.cursor = isClickable ? 'pointer' : '';
 		});
+		try {
+			await addMicrohabitatLayer(map, microhabitatDataset, () => currentSelection);
+		} catch (error) {
+			console.warn('maps: could not draw the microhabitat icons', error);
+			return;
+		}
+		const mhToggle = document.querySelector<HTMLInputElement>('[data-microhabitat-layer]');
+		if (mhToggle) {
+			setMicrohabitatLayerVisible(map, mhToggle.checked);
+			mhToggle.addEventListener('change', () => setMicrohabitatLayerVisible(map, mhToggle.checked));
+		}
 	});
 
 	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-select-area]')) {
 		button.addEventListener('click', () => select(button.dataset.selectArea ?? ALL_AREAS));
 	}
 	window.addEventListener('hashchange', () => {
-		const selected = selectionFromHash();
-		showPanel(selected);
-		showArea(map, selected);
+		applySelection(selectionFromHash());
 	});
-	showPanel(selectionFromHash());
+	showPanel(currentSelection);
+	renderScouting();
 
 	const fetchedAtFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 	async function showEbird() {
 		const [data] = await Promise.all([fetchEbirdData(), isMapLoaded]);
+		loadedEbirdData = data;
+		isEbirdLoading = false;
+		renderScouting();
+
 		const controls = document.getElementById('ebird-controls');
 		const credit = document.getElementById('ebird-credit');
-		if (!data || !controls || !credit) return;
+		if (!data || !controls || !credit) {
+			if (credit && !data) {
+				credit.textContent =
+					'Live eBird sightings and hotspots load automatically on bloomingtoncbc.org and http://localhost:4321.';
+			}
+			return;
+		}
 		try {
 			await addEbirdLayers(map, data);
 		} catch (error) {
 			console.warn('maps: could not draw the eBird markers', error);
 			return;
+		}
+		for (const label of controls.querySelectorAll<HTMLElement>('[data-ebird-control]')) {
+			label.hidden = false;
 		}
 		for (const layer of EBIRD_LAYERS) {
 			const toggle = controls.querySelector<HTMLInputElement>(`[data-ebird-layer="${layer}"]`);
@@ -171,7 +253,6 @@ const LEGEND_NOTABLE_PX = 24;
 			toggle.addEventListener('change', () => setEbirdLayerVisible(map, layer, toggle.checked));
 		}
 		credit.textContent = `Sightings from the last 7 days and hotspots from eBird, fetched ${fetchedAtFormat.format(data.fetchedAt)}.`;
-		controls.hidden = false;
 	}
 
 	void showEbird();
@@ -192,6 +273,13 @@ const LEGEND_NOTABLE_PX = 24;
 
 	.map-column {
 		grid-area: map;
+	}
+
+	.scout-column {
+		grid-area: scout;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
 	}
 
 	.area-panel {
@@ -229,6 +317,27 @@ const LEGEND_NOTABLE_PX = 24;
 		margin-left: 0.25rem;
 	}
 
+	.mh-key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem 1rem;
+		list-style: none;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		font-size: 0.88rem;
+	}
+
+	.mh-key li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.mh-key-icon {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+
 	/* MapLibre builds the popups at run time, outside this page's scoped styles. */
 	:global(.ebird-popup) {
 		font-size: 0.85rem;
@@ -246,13 +355,213 @@ const LEGEND_NOTABLE_PX = 24;
 		overflow-y: auto;
 	}
 
-	.cbc-scout {
-		grid-area: scout;
+	:global(.mh-popup-detail) {
+		max-height: 22rem;
+		overflow-y: auto;
+	}
+
+	:global(.mh-badges) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-bottom: 0.3rem;
+	}
+
+	:global(.mh-badge) {
+		display: inline-block;
+		padding: 0.1rem 0.45rem;
+		border-radius: 999px;
+		font-size: 0.7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+
+	:global(.mh-badge-habitat) {
+		background: #e0f2fe;
+		color: #075985;
+	}
+
+	:global(.mh-badge-public) {
+		background: #dcfce7;
+		color: #166534;
+	}
+
+	:global(.mh-badge-special) {
+		background: #ffedd5;
+		color: #9a3412;
+	}
+
+	:global(.mh-weather-box) {
+		margin-top: 0.45rem;
+		padding: 0.4rem 0.55rem;
+		background: #f1f5f9;
+		border-radius: 4px;
+	}
+
+	:global(.mh-section-label) {
+		margin-top: 0.45rem;
+		font-weight: 700;
+	}
+
+	:global(.mh-muted) {
+		color: #475569;
+		font-size: 0.78rem;
+	}
+
+	.microhabitat-intro {
 		scroll-margin-top: calc(var(--nav-height) + 0.75rem);
 	}
 
-	.cbc-scout h2 {
+	.microhabitat-intro h2 {
 		margin-top: 0;
+		margin-bottom: 0.4rem;
+	}
+
+	.microhabitat-intro p {
+		margin: 0;
+	}
+
+	:global(.area-scouting-guide) {
+		padding: 1.25rem 1.5rem;
+		background: #fff;
+		border: 1px solid #dce3d8;
+		border-left: 4px solid var(--gold);
+		border-radius: 14px;
+		box-shadow: 0 1px 2px rgba(22, 51, 38, 0.05);
+		margin-bottom: 1rem;
+	}
+
+	:global(.area-scouting-guide h2) {
+		margin-top: 0;
+		font-size: 1.45rem;
+	}
+
+	:global(.area-scouting-guide h3) {
+		margin: 1rem 0 0.4rem;
+		font-size: 1.1rem;
+	}
+
+	:global(.scouting-access-callout) {
+		margin: 0.65rem 0;
+		padding: 0.6rem 0.85rem;
+		background: #fff7ed;
+		border-left: 3px solid #ea580c;
+		border-radius: 6px;
+		font-size: 0.92rem;
+	}
+
+	:global(.scouting-cards) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	:global(.scouting-card) {
+		background: #fff;
+		border: 1px solid #dce3d8;
+		border-radius: 14px;
+		padding: 18px 22px;
+		box-shadow: 0 1px 2px rgba(22, 51, 38, 0.05);
+	}
+
+	:global(.scouting-card > summary) {
+		cursor: pointer;
+		list-style-position: outside;
+		margin-left: 18px;
+		color: #1a241f;
+	}
+
+	:global(.scouting-card > summary h2) {
+		display: inline;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: 1.05rem;
+		font-weight: 700;
+		line-height: 1.3;
+		color: #1a241f;
+	}
+
+	:global(.scouting-card[open] > summary) {
+		margin-bottom: 12px;
+	}
+
+	:global(.scouting-muted) {
+		color: #475569;
+		font-size: 0.88rem;
+		margin: 0.35rem 0;
+	}
+
+	:global(.scouting-table-wrap) {
+		overflow-x: auto;
+	}
+
+	:global(.scouting-table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.88rem;
+	}
+
+	:global(.scouting-table th),
+	:global(.scouting-table td) {
+		text-align: left;
+		padding: 0.45rem 0.55rem;
+		border-bottom: 1px solid rgba(33, 33, 33, 0.1);
+		vertical-align: top;
+	}
+
+	:global(.scouting-table th) {
+		font-weight: 700;
+		background: #f8fafc;
+	}
+
+	:global(.scouting-notable-tag) {
+		display: inline-block;
+		margin-left: 0.35rem;
+		padding: 0.05rem 0.4rem;
+		border-radius: 999px;
+		background: #fee2e2;
+		color: #991b1b;
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+
+	:global(.mh-list-row) {
+		cursor: pointer;
+	}
+
+	:global(.mh-list-row:hover) {
+		background: #f8fafc;
+	}
+
+	:global(.mh-expand-btn) {
+		background: none;
+		border: 0;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	:global(.mh-detail-row td) {
+		background: #f8fafc;
+		padding: 0.65rem 0.85rem;
+	}
+
+	:global(.mh-expand-box p) {
+		margin: 0 0 0.4rem;
+		font-size: 0.86rem;
+	}
+
+	:global(.mh-expand-box ul) {
+		margin: 0.25rem 0 0.5rem;
+		padding-left: 1.2rem;
+		font-size: 0.85rem;
+	}
+
+	:global(.scouting-credit) {
+		margin-top: 0.75rem;
 	}
 
 	.circle-map {
