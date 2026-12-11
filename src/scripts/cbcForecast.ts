@@ -1,5 +1,4 @@
 import type { Staffing } from '../data/areaStaffing';
-import { isKnownTerm, termWords } from './weatherTerms.ts';
 
 export type Band = 'likely' | 'possible' | 'long_shot' | 'unlikely';
 export type ShownBand = Exclude<Band, 'unlikely'>;
@@ -11,20 +10,6 @@ export interface SpeciesNumber {
 	readonly range_80: readonly [number, number];
 }
 
-export interface PushPart {
-	readonly forecast: number;
-	readonly at_mean: number;
-	readonly adjusted_p_value: number | null;
-	readonly clear: boolean | null;
-}
-
-/** One weather input's push: the chance and number with this year's forecast, and with that input at the region's mean. */
-export interface WeatherPush {
-	readonly input: string;
-	readonly chance: PushPart | null;
-	readonly number: PushPart | null;
-}
-
 export interface SpeciesChance {
 	readonly species: string;
 	readonly chance: number;
@@ -32,8 +17,6 @@ export interface SpeciesChance {
 	readonly seen_recently?: boolean;
 	readonly number?: SpeciesNumber | null;
 	readonly mou_status?: MouStatus | null;
-	/** Absent in a forecast made before pushes, null for a species not on the pooled fit. */
-	readonly weather_pushes?: readonly WeatherPush[] | null;
 }
 
 export interface DiscussionLine {
@@ -219,9 +202,9 @@ export function turnoutAgainstStaffing(counters: number, staffing: { readonly mi
 	return `That's more than ${ideal} field counters the staffing guide calls for.`;
 }
 
-/** A bird count as counters would say it: whole birds from 10 up, one decimal below, so a typical 0.4 doesn't read as 0. */
+/** A bird count in whole birds, since nobody finds half a bird. */
 function birdCount(count: number): string {
-	return new Intl.NumberFormat('en-US', { maximumFractionDigits: count < 10 ? 1 : 0 }).format(count);
+	return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(count);
 }
 
 /** The typical number and its likely range, or why a species seen on too few past counts has none. */
@@ -229,70 +212,6 @@ export function typicalNumber(number: SpeciesNumber | null | undefined): string 
 	if (!number) return 'too few past counts for a number';
 	const [low, high] = number.range_80;
 	return `${birdCount(number.typical)} (${birdCount(low)} to ${birdCount(high)})`;
-}
-
-// Smaller pushes are left out to keep the list readable. The forecast rounds a chance to thousandths and a number to
-// tenths, so the cutoffs compare whole thousandths and tenths, and a change of exactly 1 point or 5% stays in.
-const MIN_CHANCE_THOUSANDTHS = 10;
-const MIN_NUMBER_PARTS = 20;
-
-type PushKind = 'chance' | 'number';
-
-interface ShownPushPart {
-	readonly kind: PushKind;
-	readonly text: string;
-	readonly isStrongLink: boolean;
-}
-
-export interface ShownPush {
-	readonly name: string;
-	readonly average: string;
-	readonly parts: readonly string[];
-	/**
-	 * "strong link" when every part shown has a strong link to the weather, "strong link for the chance" or "for the
-	 * number" when one does, else null.
-	 */
-	readonly strongLink: string | null;
-}
-
-function chancePart(part: PushPart | null): ShownPushPart | null {
-	if (!part) return null;
-	const change = Math.abs(Math.round(part.forecast * 1000) - Math.round(part.at_mean * 1000));
-	const [forecast, atMean] = [chancePercent(part.forecast), chancePercent(part.at_mean)];
-	if (change < MIN_CHANCE_THOUSANDTHS || forecast === atMean) return null;
-	return { kind: 'chance', text: `${forecast} chance instead of ${atMean}`, isStrongLink: part.clear === true };
-}
-
-function numberPart(part: PushPart | null): ShownPushPart | null {
-	if (!part) return null;
-	const change = Math.abs(Math.round(part.forecast * 10) - Math.round(part.at_mean * 10));
-	const [forecast, atMean] = [birdCount(part.forecast), birdCount(part.at_mean)];
-	if (change * MIN_NUMBER_PARTS < Math.round(part.at_mean * 10) || forecast === atMean) return null;
-	return {
-		kind: 'number',
-		text: `about ${forecast} counted instead of ${atMean}`,
-		isStrongLink: part.clear === true,
-	};
-}
-
-function strongLinkLabel(parts: readonly ShownPushPart[]): string | null {
-	const linked = parts.filter((part) => part.isStrongLink);
-	if (linked.length === 0) return null;
-	return linked.length === parts.length ? 'strong link' : `strong link for the ${linked[0].kind}`;
-}
-
-/**
- * The weather inputs that move a species this year by at least 1 point in the chance or 5% in the number, those
- * with a strong link first; empty for a species with none, or not on the pooled fit.
- */
-export function shownPushes(species: SpeciesChance): readonly ShownPush[] {
-	const shown = (species.weather_pushes ?? []).flatMap((push) => {
-		const parts = [chancePart(push.chance), numberPart(push.number)].filter((part) => part !== null);
-		if (parts.length === 0) return [];
-		const { name, average } = termWords(push.input);
-		return [{ name, average, parts: parts.map((part) => part.text), strongLink: strongLinkLabel(parts) }];
-	});
-	return shown.toSorted((a, b) => Number(b.strongLink !== null) - Number(a.strongLink !== null));
 }
 
 const MOU_MARKS: Readonly<Partial<Record<MouStatus, string>>> = {
@@ -465,37 +384,17 @@ function isTotal(total: unknown): boolean {
 	);
 }
 
-// The page prints the number and the pushes, so a malformed one must fail the build, not render as NaN.
+// The page prints the number, so a malformed one must fail the build, not render as NaN.
 function isSpecies(species: unknown): boolean {
 	if (!isRecord(species)) return false;
-	const { number, weather_pushes: pushes } = species;
-	const isNumber =
+	const { number } = species;
+	return (
 		number == null ||
 		(isRecord(number) &&
 			typeof number.typical === 'number' &&
 			Array.isArray(number.range_80) &&
 			number.range_80.length === 2 &&
-			number.range_80.every((n) => typeof n === 'number'));
-	return isNumber && (pushes == null || (Array.isArray(pushes) && pushes.every(isPush)));
-}
-
-function isPush(push: unknown): boolean {
-	return (
-		isRecord(push) &&
-		typeof push.input === 'string' &&
-		isKnownTerm(push.input) &&
-		(push.chance === null || isPushPart(push.chance)) &&
-		(push.number === null || isPushPart(push.number))
-	);
-}
-
-function isPushPart(part: unknown): boolean {
-	return (
-		isRecord(part) &&
-		typeof part.forecast === 'number' &&
-		typeof part.at_mean === 'number' &&
-		(part.adjusted_p_value === null || typeof part.adjusted_p_value === 'number') &&
-		(part.clear === null || typeof part.clear === 'boolean')
+			number.range_80.every((n) => typeof n === 'number'))
 	);
 }
 

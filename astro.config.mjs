@@ -10,7 +10,7 @@ export default defineConfig({
 	// Google Sites served the home page at /home; keep old links working.
 	redirects: {
 		'/home': '/',
-		'/cbc-forecast/weather-findings': '/cbc-forecast/#species-weather',
+		'/cbc-forecast/weather-findings': '/cbc-forecast/#species-tables',
 	},
 	fonts: [
 		{

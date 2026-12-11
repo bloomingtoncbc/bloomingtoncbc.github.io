@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import config from '../astro.config.mjs';
-import type { ShownPush } from '../src/scripts/cbcForecast.ts';
 import {
 	FindingsFormatError,
-	speciesWeather,
 	weatherFindings,
 	weatherThatMatters,
 	type WeatherFinding,
@@ -15,78 +13,52 @@ function finding(term: string, direction: WeatherFinding['direction']): WeatherF
 	return { term, direction, model: direction.endsWith('found') ? 'chances' : 'numbers' };
 }
 
-const push: ShownPush = {
-	name: 'High',
-	average: 'an average high',
-	parts: ['about 89 counted instead of 98'],
-	strongLink: 'strong link',
-};
-
-test('reads the committed findings file and words every species in it', () => {
+test('reads the committed findings file and names the weather for every species in it', () => {
 	const file = JSON.parse(readFileSync(new URL('../src/data/cbc-forecast-weather-findings.json', import.meta.url), 'utf8'));
 	const findings = weatherFindings(file);
-	const listed = speciesWeather([], findings);
-	assert.equal(listed.length, Object.keys(file.species).length);
-	assert.ok(listed.every(({ matters }) => matters.length > 0));
+	const texts = Object.values(findings.species).map(weatherThatMatters);
+	assert.ok(texts.length > 0);
+	assert.ok(texts.every((text) => /^(More: [^.]+\.( Fewer: [^.]+\.)?|Fewer: [^.]+\.)$/.test(text)));
 });
 
-test('words each input and model once across runs, chance before number, in the pages input order', () => {
+test('groups each input once under More, then Fewer, merging found and counted, in the page input order', () => {
 	const findings = [
 		finding('max_wind_mph', 'fewer counted'),
 		finding('snow_depth_in', 'more found'),
 		finding('max_wind_mph', 'fewer counted'),
 		finding('max_wind_mph', 'fewer found'),
-		finding('still_water_frozen', 'fewer counted'),
+		finding('cloud_cover', 'more counted'),
+		finding('still_water_frozen', 'more counted'),
+		finding('snow_falling', 'fewer found'),
 	];
-	assert.deepEqual(weatherThatMatters(findings), [
-		'Fewer found and fewer counted in stronger wind.',
-		'More found with more snow on the ground.',
-		'Fewer counted when lakes and ponds freeze.',
-	]);
+	assert.equal(weatherThatMatters(findings), 'More: snow on the ground, frozen lakes, cloud. Fewer: wind, falling snow.');
 });
 
-test('leaves out interactions and an input and model whose runs disagree', () => {
+test('shows only the group an input falls in', () => {
+	assert.equal(weatherThatMatters([finding('fog', 'fewer found')]), 'Fewer: fog.');
+	assert.equal(weatherThatMatters([finding('low_f', 'more counted')]), 'More: milder low.');
+});
+
+test('leaves out interactions and an input whose findings point both ways', () => {
 	const findings = [
 		finding('max_wind_mph_x_open_water', 'more counted'),
 		finding('snow_depth_in_x_open_country', 'fewer counted'),
-		finding('low_f', 'more counted'),
-		finding('low_f', 'fewer counted'),
 		finding('low_f', 'more found'),
+		finding('low_f', 'fewer counted'),
 		finding('fog', 'fewer found'),
 	];
-	assert.deepEqual(weatherThatMatters(findings), ['More found with a milder low.', 'Fewer found in fog.']);
-	assert.deepEqual(weatherThatMatters([finding('rain_falling', 'more found'), finding('rain_falling', 'fewer found')]), []);
+	assert.equal(weatherThatMatters(findings), 'Fewer: fog.');
 });
 
-test('lists species with pushes first, then those with only findings, and drops those with neither', () => {
-	const findings = weatherFindings({
-		species: {
-			'Snow Bunting': [finding('snow_depth_in', 'more found')],
-			'Bald Eagle': [finding('still_water_frozen', 'more counted')],
-			'Ring-billed Gull': [finding('low_f', 'more counted')],
-			Mallard: [finding('fog_x_open_water', 'fewer found')],
-		},
-	});
-	const listed = speciesWeather(
-		[
-			{ species: 'Bald Eagle', pushes: [] },
-			{ species: 'Mallard', pushes: [] },
-			{ species: 'Ring-billed Gull', pushes: [push] },
-			{ species: 'Downy Woodpecker', pushes: [] },
-		],
-		findings,
-	);
-	assert.deepEqual(
-		listed.map(({ species, pushes, matters }) => [species, pushes.length, matters]),
-		[
-			['Ring-billed Gull', 1, ['More counted with a milder low.']],
-			['Bald Eagle', 0, ['More counted when lakes and ponds freeze.']],
-			['Snow Bunting', 0, ['More found with more snow on the ground.']],
-		],
+test('is blank for a species with no findings, or only interactions and disagreements', () => {
+	assert.equal(weatherThatMatters([]), '');
+	assert.equal(
+		weatherThatMatters([finding('fog_x_open_water', 'fewer found'), finding('rain_falling', 'more found'), finding('rain_falling', 'fewer found')]),
+		'',
 	);
 });
 
-test('rejects findings the page cannot word', () => {
+test('rejects findings the page cannot name', () => {
 	const malformed = [
 		{ species: [finding('fog', 'more found')] },
 		{ species: { Redhead: [finding('dew_point_f', 'more found')] } },
@@ -106,9 +78,9 @@ test('rejects findings the page cannot word', () => {
 	);
 });
 
-test('sends the old findings page to the species section of the forecast page', () => {
+test('sends the old findings page to the species tables, or to the not-posted note between counts', () => {
 	const [path, anchor] = String(config.redirects?.['/cbc-forecast/weather-findings']).split('#');
 	assert.equal(path, '/cbc-forecast/');
 	const page = readFileSync(new URL('../src/pages/cbc-forecast.astro', import.meta.url), 'utf8');
-	assert.ok(page.includes(`<section id="${anchor}"`));
+	assert.equal(page.split(`id="${anchor}"`).length - 1, 2);
 });
