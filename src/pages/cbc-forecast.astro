@@ -11,13 +11,14 @@ import {
 	forecastSources,
 	mouMark,
 	SHOWN_BANDS,
+	shownNumber,
+	showsNumberWhenFound,
 	type SourceRole,
 	snowOnGround,
 	speciesByBand,
 	type ShownBand,
 	thisYearLines,
 	turnoutComparedWithStaffing,
-	typicalNumber,
 } from '../scripts/cbcForecast';
 import { weatherFindings, weatherThatMatters } from '../scripts/weatherFindings';
 
@@ -35,6 +36,8 @@ const BAND_NOTES: Record<ShownBand, string> = {
 const forecast = forecastForCount(forecastFile, COUNT_DATE);
 const bands = forecast ? speciesByBand(forecast.species) : null;
 const hasEbird = forecast?.ebird != null;
+const hasWhenFound = forecast != null && showsNumberWhenFound(forecast.species);
+const numberHeading = hasWhenFound ? 'Number when found (range)' : 'Typical number (range)';
 const hasMouMarks = bands != null && Object.values(bands).some((shown) => shown.some((s) => mouMark(s.mou_status)));
 const discussion = forecast?.weather_discussion;
 const numbersShow = discussion?.what_the_numbers_show ?? [];
@@ -257,7 +260,7 @@ const weatherRows = forecast
 											<tr>
 												<th scope="col">Species</th>
 												<th scope="col" class="num">Chance</th>
-												<th scope="col" class="num">Typical number (range)</th>
+												<th scope="col" class="num">{numberHeading}</th>
 												<th scope="col">Weather that matters</th>
 												{hasEbird && <th scope="col">Seen this week</th>}
 											</tr>
@@ -270,7 +273,7 @@ const weatherRows = forecast
 														{mouMark(s.mou_status) && <span class="mou-mark">{mouMark(s.mou_status)}</span>}
 													</th>
 													<td class="num">{chancePercent(s.chance)}</td>
-													<td class={s.number ? 'num' : 'num no-number'}>{typicalNumber(s.number)}</td>
+													<td class={s.number ? 'num' : 'num no-number'}>{shownNumber(s.number)}</td>
 													<td class="weather-cell">{mattersFor(s.species)}</td>
 													{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
 												</tr>
@@ -288,12 +291,21 @@ const weatherRows = forecast
 					<dl>
 						<dt>Chance</dt>
 						<dd>How likely the count is to find the species at all, from how often past counts like this one found it.</dd>
-						<dt>Typical number (range)</dt>
-						<dd>
-							About how many the whole count will tally, and the range most past counts landed in. It is a typical number,
-							not a promise: one flock can double it, and a missed flock can leave it at zero. A species found on too few
-							past counts gets no number. Numbers are whole birds, so a typical number under half a bird shows as 0.
-						</dd>
+						<dt>{numberHeading}</dt>
+						{hasWhenFound ? (
+							<dd>
+								About how many the whole count will tally in a year it finds the species, and the range most past counts
+								that found it landed in. A species with a 40% chance is missed most years, but in a year the count finds it,
+								this is about how many to expect. It is a typical number, not a promise: one flock can double it. A species
+								found on too few past counts gets no number.
+							</dd>
+						) : (
+							<dd>
+								About how many the whole count will tally, and the range most past counts landed in. It is a typical number,
+								not a promise: one flock can double it, and a missed flock can leave it at zero. A species found on too few
+								past counts gets no number.
+							</dd>
+						)}
 						{hasMouMarks && (
 							<>
 								<dt>

@@ -8,11 +8,12 @@ import {
 	forecastSources,
 	isForecastDay,
 	mouMark,
+	showsNumberWhenFound,
+	shownNumber,
 	speciesByBand,
 	snowOnGround,
 	thisYearLines,
 	turnoutComparedWithStaffing,
-	typicalNumber,
 	type SpeciesChance,
 } from '../src/scripts/cbcForecast.ts';
 import { CIRCLE_STAFFING } from '../src/data/areaStaffing.ts';
@@ -66,6 +67,8 @@ test('rejects a species number the page would print as NaN, and accepts a specie
 		{ typical: 540.9, range_80: [311] },
 		{ typical: '541', range_80: [311, 859] },
 		{ typical: 540.9, range_80: [311, '859'] },
+		{ typical: 540.9, range_80: [311, 859], when_found: { typical: 600 } },
+		{ typical: 540.9, range_80: [311, 859], when_found: { typical: 600, range_80: [400, '900'] } },
 	]) {
 		assert.throws(
 			() => forecastForCount(withNumber(number), COUNT_DATE),
@@ -74,6 +77,13 @@ test('rejects a species number the page would print as NaN, and accepts a specie
 	}
 	assert.ok(forecastForCount(withNumber(null), COUNT_DATE));
 	assert.ok(forecastForCount(withNumber({ typical: 540.9, range_80: [311, 859.3] }), COUNT_DATE));
+	assert.ok(forecastForCount(withNumber({ typical: 540.9, range_80: [311, 859.3], when_found: null }), COUNT_DATE));
+	assert.ok(
+		forecastForCount(
+			withNumber({ typical: 540.9, range_80: [311, 859.3], when_found: { typical: 600.2, range_80: [400, 900.4] } }),
+			COUNT_DATE,
+		),
+	);
 });
 
 test('rejects an added input the page cannot read', () => {
@@ -168,13 +178,33 @@ test('shows chances as whole percents', () => {
 	assert.equal(chancePercent(0.05), '5%');
 });
 
-test('shows a typical number with its range in whole birds, rounded to nearest', () => {
-	assert.equal(typicalNumber({ typical: 1540.9, range_80: [311, 2859.3] }), '1,541 (311 to 2,859)');
-	assert.equal(typicalNumber({ typical: 0.5, range_80: [0.4, 2.5] }), '1 (0 to 3)');
-	assert.equal(typicalNumber({ typical: 1.2, range_80: [0.6, 3] }), '1 (1 to 3)');
-	assert.equal(typicalNumber({ typical: 0.04, range_80: [0, 0.4] }), '0 (0 to 0)');
-	assert.equal(typicalNumber(null), 'too few past counts for a number');
-	assert.equal(typicalNumber(undefined), 'too few past counts for a number');
+test('shows the number when found with its range in whole birds, rounded to nearest', () => {
+	const number = (typical: number, range_80: [number, number]) => ({
+		typical: 0.3,
+		range_80: [0, 2.2] as const,
+		when_found: { typical, range_80 },
+	});
+	assert.equal(shownNumber(number(1.3, [1, 3.1])), '1 (1 to 3)');
+	assert.equal(shownNumber(number(1540.9, [311, 2859.3])), '1,541 (311 to 2,859)');
+	assert.equal(shownNumber(number(0.5, [0.4, 2.5])), '1 (0 to 3)');
+	assert.equal(shownNumber(null), 'too few past counts for a number');
+	assert.equal(shownNumber(undefined), 'too few past counts for a number');
+});
+
+test('shows the typical number over every count for a species with no number when found', () => {
+	assert.equal(shownNumber({ typical: 1540.9, range_80: [311, 2859.3] }), '1,541 (311 to 2,859)');
+	assert.equal(shownNumber({ typical: 0.04, range_80: [0, 0.4], when_found: null }), '0 (0 to 0)');
+});
+
+test('labels numbers when found only when a species has one', () => {
+	const withNumber = (number: SpeciesChance['number']): SpeciesChance => ({ ...species('Mallard', 1, 'likely'), number });
+	assert.equal(showsNumberWhenFound([withNumber({ typical: 2, range_80: [1, 3] }), withNumber(null)]), false);
+	assert.equal(showsNumberWhenFound([withNumber({ typical: 2, range_80: [1, 3], when_found: null })]), false);
+	assert.equal(
+		showsNumberWhenFound([withNumber(null), withNumber({ typical: 2, range_80: [1, 3], when_found: { typical: 3, range_80: [1, 5] } })]),
+		true,
+	);
+	assert.equal(showsNumberWhenFound([]), false);
 });
 
 test('marks only species the MOU marks rare or a first record', () => {
