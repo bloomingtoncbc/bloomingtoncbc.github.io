@@ -2,8 +2,8 @@ import maplibregl, { type ExpressionSpecification, type LngLatBoundsLike } from 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import circleAreas from '../data/circle-areas.json';
 
-// OpenFreeMap's Positron style carries the attribution its terms require and keeps vector layer count light (55 vs 111).
-const BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+// OpenFreeMap's style carries the attribution its terms require; MapLibre shows it.
+const BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 export const ALL_AREAS = 'all';
 const MUTED_COLOR = '#64748b';
 
