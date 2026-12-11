@@ -324,7 +324,7 @@ function push(input: string, chance: [number, number, boolean] | null, number: [
 	return { input, chance: part(chance), number: part(number) };
 }
 
-test('shows pushes of at least 1 point in the chance or 5% in the number, clear ones first', () => {
+test('shows pushes of at least 1 point in the chance or 5% in the number, those with a strong link first', () => {
 	const shown = shownPushes({
 		...species('Common Goldeneye', 0.62, 'possible'),
 		weather_pushes: [
@@ -339,19 +339,19 @@ test('shows pushes of at least 1 point in the chance or 5% in the number, clear 
 			name: 'Lakes and ponds frozen',
 			average: 'average lake and pond ice',
 			parts: ['62% chance instead of 60%', 'about 40 counted instead of 30'],
-			clear: 'clear for the number',
+			strongLink: 'strong link for the number',
 		},
 		{
 			name: 'High',
 			average: 'an average high',
 			parts: ['62% chance instead of 55%', 'about 40 counted instead of 25'],
-			clear: null,
+			strongLink: null,
 		},
 		{
 			name: 'Fog',
 			average: 'fog as often as on an average count',
 			parts: ['about 40 counted instead of 0'],
-			clear: null,
+			strongLink: null,
 		},
 	]);
 });
@@ -363,7 +363,7 @@ test('shows no pushes for a species off the pooled fit, from a forecast made bef
 	assert.deepEqual(shownPushes({ ...species('Mallard', 0.5, 'possible'), weather_pushes: small }), []);
 });
 
-test('keeps a push of exactly 1 point or 5%, and marks it clear when every part is', () => {
+test('keeps a push of exactly 1 point or 5%, and marks a strong link when every part has one', () => {
 	const shown = shownPushes({
 		...species("Wilson's Snipe", 0.166, 'long_shot'),
 		weather_pushes: [push('snow_falling', [0.166, 0.176, true], [2.1, 2, true])],
@@ -373,7 +373,7 @@ test('keeps a push of exactly 1 point or 5%, and marks it clear when every part 
 			name: 'Snow falling',
 			average: 'snow falling as often as on an average count',
 			parts: ['17% chance instead of 18%', 'about 2.1 counted instead of 2'],
-			clear: 'clear',
+			strongLink: 'strong link',
 		},
 	]);
 });

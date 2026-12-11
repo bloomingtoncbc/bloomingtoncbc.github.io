@@ -241,15 +241,18 @@ type PushKind = 'chance' | 'number';
 interface ShownPushPart {
 	readonly kind: PushKind;
 	readonly text: string;
-	readonly isClear: boolean;
+	readonly isStrongLink: boolean;
 }
 
 export interface ShownPush {
 	readonly name: string;
 	readonly average: string;
 	readonly parts: readonly string[];
-	/** "clear" when every part shown is clear, "clear for the chance" or "for the number" when one is, else null. */
-	readonly clear: string | null;
+	/**
+	 * "strong link" when every part shown has a strong link to the weather, "strong link for the chance" or "for the
+	 * number" when one does, else null.
+	 */
+	readonly strongLink: string | null;
 }
 
 function chancePart(part: PushPart | null): ShownPushPart | null {
@@ -257,7 +260,7 @@ function chancePart(part: PushPart | null): ShownPushPart | null {
 	const change = Math.abs(Math.round(part.forecast * 1000) - Math.round(part.at_mean * 1000));
 	const [forecast, atMean] = [chancePercent(part.forecast), chancePercent(part.at_mean)];
 	if (change < MIN_CHANCE_THOUSANDTHS || forecast === atMean) return null;
-	return { kind: 'chance', text: `${forecast} chance instead of ${atMean}`, isClear: part.clear === true };
+	return { kind: 'chance', text: `${forecast} chance instead of ${atMean}`, isStrongLink: part.clear === true };
 }
 
 function numberPart(part: PushPart | null): ShownPushPart | null {
@@ -265,27 +268,31 @@ function numberPart(part: PushPart | null): ShownPushPart | null {
 	const change = Math.abs(Math.round(part.forecast * 10) - Math.round(part.at_mean * 10));
 	const [forecast, atMean] = [birdCount(part.forecast), birdCount(part.at_mean)];
 	if (change * MIN_NUMBER_PARTS < Math.round(part.at_mean * 10) || forecast === atMean) return null;
-	return { kind: 'number', text: `about ${forecast} counted instead of ${atMean}`, isClear: part.clear === true };
+	return {
+		kind: 'number',
+		text: `about ${forecast} counted instead of ${atMean}`,
+		isStrongLink: part.clear === true,
+	};
 }
 
-function clearLabel(parts: readonly ShownPushPart[]): string | null {
-	const clear = parts.filter((part) => part.isClear);
-	if (clear.length === 0) return null;
-	return clear.length === parts.length ? 'clear' : `clear for the ${clear[0].kind}`;
+function strongLinkLabel(parts: readonly ShownPushPart[]): string | null {
+	const linked = parts.filter((part) => part.isStrongLink);
+	if (linked.length === 0) return null;
+	return linked.length === parts.length ? 'strong link' : `strong link for the ${linked[0].kind}`;
 }
 
 /**
- * The weather inputs that move a species this year by at least 1 point in the chance or 5% in the number, clear ones
- * first; empty for a species with none, or not on the pooled fit.
+ * The weather inputs that move a species this year by at least 1 point in the chance or 5% in the number, those
+ * with a strong link first; empty for a species with none, or not on the pooled fit.
  */
 export function shownPushes(species: SpeciesChance): readonly ShownPush[] {
 	const shown = (species.weather_pushes ?? []).flatMap((push) => {
 		const parts = [chancePart(push.chance), numberPart(push.number)].filter((part) => part !== null);
 		if (parts.length === 0) return [];
 		const { name, average } = termWords(push.input);
-		return [{ name, average, parts: parts.map((part) => part.text), clear: clearLabel(parts) }];
+		return [{ name, average, parts: parts.map((part) => part.text), strongLink: strongLinkLabel(parts) }];
 	});
-	return shown.toSorted((a, b) => Number(b.clear !== null) - Number(a.clear !== null));
+	return shown.toSorted((a, b) => Number(b.strongLink !== null) - Number(a.strongLink !== null));
 }
 
 const MOU_MARKS: Readonly<Partial<Record<MouStatus, string>>> = {
