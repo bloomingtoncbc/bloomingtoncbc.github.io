@@ -267,6 +267,20 @@ function buildMicrohabitatDetailBox(spot: MicrohabitatSpot, forecastLabel: strin
 	return box;
 }
 
+function isGenericSpotName(name: string): boolean {
+	return name.startsWith('Unnamed ') || name.startsWith('NLCD ') || name.startsWith('South-facing wooded bluff (');
+}
+
+function sortSpotsForTable(spots: readonly MicrohabitatSpot[]): MicrohabitatSpot[] {
+	return [...spots].sort((a, b) => {
+		const areaDiff = Number(a.area) - Number(b.area);
+		if (!Number.isNaN(areaDiff) && areaDiff !== 0) return areaDiff;
+		const genericDiff = Number(isGenericSpotName(a.name)) - Number(isGenericSpotName(b.name));
+		if (genericDiff !== 0) return genericDiff;
+		return a.habitatLabel.localeCompare(b.habitatLabel) || a.name.localeCompare(b.name);
+	});
+}
+
 function buildMicrohabitatsCard(
 	selectedArea: string,
 	dataset: MicrohabitatDataset | undefined,
@@ -286,8 +300,9 @@ function buildMicrohabitatsCard(
 		return details;
 	}
 
-	const spots =
+	const rawSpots =
 		selectedArea === 'all' ? dataset.spots : dataset.spots.filter((s) => s.area === selectedArea);
+	const spots = sortSpotsForTable(rawSpots);
 	details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (${spots.length})`));
 
 	if (spots.length === 0) {
@@ -296,11 +311,46 @@ function buildMicrohabitatsCard(
 	}
 
 	attachLazyBody(details, () => {
+		const controlsRow = el('div', undefined, 'mh-filter-row');
 		const hint = el(
 			'p',
-			'Click any microhabitat row to expand its description, access note, weather influence, and birds to look for.',
+			'Sorted by area. Click any row to expand its description, access note, weather influence, and birds to look for.',
 			'scouting-muted',
 		);
+		controlsRow.append(hint);
+
+		const habitatCounts = new Map<string, { label: string; count: number }>();
+		for (const spot of spots) {
+			const prev = habitatCounts.get(spot.microhabitat);
+			habitatCounts.set(spot.microhabitat, {
+				label: spot.habitatLabel,
+				count: (prev?.count ?? 0) + 1,
+			});
+		}
+
+		let activeHabitat = 'all';
+		if (habitatCounts.size > 1) {
+			const filterLabel = el('label', undefined, 'mh-filter-label');
+			filterLabel.append(document.createTextNode('Habitat: '));
+			const select = el('select', undefined, 'mh-filter-select');
+			const allOpt = el('option', `All habitats (${spots.length})`);
+			allOpt.value = 'all';
+			select.append(allOpt);
+			for (const [slug, info] of [...habitatCounts.entries()].sort((a, b) =>
+				a[1].label.localeCompare(b[1].label),
+			)) {
+				const opt = el('option', `${info.label} (${info.count})`);
+				opt.value = slug;
+				select.append(opt);
+			}
+			select.addEventListener('change', () => {
+				activeHabitat = select.value;
+				renderRows();
+			});
+			filterLabel.append(select);
+			controlsRow.append(filterLabel);
+		}
+
 		const showAreaCol = selectedArea === 'all';
 		const colSpan = showAreaCol ? 5 : 4;
 		const tableWrap = el('div', undefined, 'scouting-table-wrap');
@@ -314,53 +364,58 @@ function buildMicrohabitatsCard(
 		table.append(thead);
 
 		const tbody = el('tbody');
-		for (const spot of spots) {
-			const tr = el('tr', undefined, 'mh-list-row');
-			const nameTd = el('td');
-			const btn = el('button', undefined, 'mh-expand-btn');
-			btn.type = 'button';
-			btn.setAttribute('aria-expanded', 'false');
-			const arrow = el('span', '▸ ', 'mh-arrow');
-			btn.append(arrow, el('strong', spot.name));
-			nameTd.append(btn);
-			tr.append(nameTd, el('td', spot.habitatLabel));
-			if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
-			tr.append(el('td', spot.accessLabel));
-			const preview = spot.targets
-				.slice(0, 3)
-				.map((t) => t.species)
-				.join(', ');
-			tr.append(el('td', preview || 'General winter check'));
+		function renderRows() {
+			tbody.replaceChildren();
+			const visible =
+				activeHabitat === 'all' ? spots : spots.filter((s) => s.microhabitat === activeHabitat);
+			for (const spot of visible) {
+				const tr = el('tr', undefined, 'mh-list-row');
+				const nameTd = el('td');
+				const btn = el('button', undefined, 'mh-expand-btn');
+				btn.type = 'button';
+				btn.setAttribute('aria-expanded', 'false');
+				const arrow = el('span', '▸ ', 'mh-arrow');
+				btn.append(arrow, el('strong', spot.name));
+				nameTd.append(btn);
+				tr.append(nameTd, el('td', spot.habitatLabel));
+				if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
+				tr.append(el('td', spot.accessLabel));
+				const previewList = spot.targets.slice(0, 4).map((t) => t.species);
+				const extra = spot.targets.length > 4 ? ` (+${spot.targets.length - 4} more)` : '';
+				tr.append(el('td', previewList.length > 0 ? `${previewList.join(', ')}${extra}` : 'General check'));
 
-			const detailTr = el('tr', undefined, 'mh-detail-row');
-			detailTr.hidden = true;
-			const detailTd = el('td');
-			detailTd.colSpan = colSpan;
-			detailTr.append(detailTd);
-			let detailRendered = false;
+				const detailTr = el('tr', undefined, 'mh-detail-row');
+				detailTr.hidden = true;
+				const detailTd = el('td');
+				detailTd.colSpan = colSpan;
+				detailTr.append(detailTd);
+				let detailRendered = false;
 
-			const toggle = () => {
-				const nextOpen = detailTr.hidden;
-				if (nextOpen && !detailRendered) {
-					detailRendered = true;
-					detailTd.append(buildMicrohabitatDetailBox(spot, dataset.forecastLabel));
-				}
-				detailTr.hidden = !nextOpen;
-				btn.setAttribute('aria-expanded', String(nextOpen));
-				arrow.textContent = nextOpen ? '▾ ' : '▸ ';
-				tr.classList.toggle('is-open', nextOpen);
-			};
-			tr.addEventListener('click', toggle);
-			btn.addEventListener('click', (event) => {
-				event.stopPropagation();
-				toggle();
-			});
+				const toggle = () => {
+					const nextOpen = detailTr.hidden;
+					if (nextOpen && !detailRendered) {
+						detailRendered = true;
+						detailTd.append(buildMicrohabitatDetailBox(spot, dataset!.forecastLabel));
+					}
+					detailTr.hidden = !nextOpen;
+					btn.setAttribute('aria-expanded', String(nextOpen));
+					arrow.textContent = nextOpen ? '▾ ' : '▸ ';
+					tr.classList.toggle('is-open', nextOpen);
+				};
+				tr.addEventListener('click', toggle);
+				btn.addEventListener('click', (event) => {
+					event.stopPropagation();
+					toggle();
+				});
 
-			tbody.append(tr, detailTr);
+				tbody.append(tr, detailTr);
+			}
 		}
+
+		renderRows();
 		table.append(tbody);
 		tableWrap.append(table);
-		return [hint, tableWrap];
+		return [controlsRow, tableWrap];
 	});
 	return details;
 }
