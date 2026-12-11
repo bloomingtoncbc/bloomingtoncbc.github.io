@@ -3,7 +3,11 @@ import AreaDetails from '../../components/AreaDetails.astro';
 import CircleStaffing from '../../components/CircleStaffing.astro';
 import { areaMapName, areaMapPdfPath, CIRCLE_MAP_NAME } from '../../data/areaMapFiles';
 import { AREA_STAFFING } from '../../data/areaStaffing';
+import { markerSvg } from '../../scripts/ebirdMarkers';
 import Page from '../../layouts/Page.astro';
+
+const LEGEND_MARKER_PX = 20;
+const LEGEND_NOTABLE_PX = 24;
 ---
 
 <Page title="Count Circle Maps" wide>
@@ -29,12 +33,12 @@ import Page from '../../layouts/Page.astro';
 					<legend>Show on the map</legend>
 					<label>
 						<input type="checkbox" data-ebird-layer="sightings" checked />
-						<span class="swatch" data-swatch="sightings"></span>Sightings
-						<span class="swatch" data-swatch="notable"></span>Notable sightings
+						<span class="swatch" set:html={markerSvg('sightings', LEGEND_MARKER_PX)} />Sightings
+						<span class="swatch" set:html={markerSvg('notable', LEGEND_NOTABLE_PX)} />Notable sightings
 					</label>
 					<label>
 						<input type="checkbox" data-ebird-layer="hotspots" checked />
-						<span class="swatch" data-swatch="hotspots"></span>eBird hotspots
+						<span class="swatch" set:html={markerSvg('hotspots', LEGEND_MARKER_PX)} />eBird hotspots
 					</label>
 				</fieldset>
 				<p class="embed-caption" id="ebird-credit"></p>
@@ -85,7 +89,6 @@ import Page from '../../layouts/Page.astro';
 	import { ALL_AREAS, createAreaMap, isArea, showArea } from '../../scripts/areaMap';
 	import {
 		addEbirdLayers,
-		EBIRD_COLORS,
 		EBIRD_LAYERS,
 		fetchEbirdData,
 		isEbirdPointAt,
@@ -154,11 +157,11 @@ import Page from '../../layouts/Page.astro';
 		const controls = document.getElementById('ebird-controls');
 		const credit = document.getElementById('ebird-credit');
 		if (!data || !controls || !credit) return;
-		addEbirdLayers(map, data);
-		for (const [kind, color] of Object.entries(EBIRD_COLORS)) {
-			for (const swatch of controls.querySelectorAll<HTMLElement>(`[data-swatch="${kind}"]`)) {
-				swatch.style.background = color;
-			}
+		try {
+			await addEbirdLayers(map, data);
+		} catch (error) {
+			console.warn('maps: could not draw the eBird markers', error);
+			return;
 		}
 		for (const layer of EBIRD_LAYERS) {
 			const toggle = controls.querySelector<HTMLInputElement>(`[data-ebird-layer="${layer}"]`);
@@ -222,13 +225,8 @@ import Page from '../../layouts/Page.astro';
 	}
 
 	.swatch {
-		display: inline-block;
-		width: 0.75rem;
-		height: 0.75rem;
+		display: inline-flex;
 		margin-left: 0.25rem;
-		border: 1px solid #fff;
-		border-radius: 50%;
-		box-shadow: 0 0 0 1px #94a3b8;
 	}
 
 	/* MapLibre builds the popups at run time, outside this page's scoped styles. */

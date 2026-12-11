@@ -1,15 +1,12 @@
 import type { Feature, GeoJsonProperties } from 'geojson';
-import maplibregl, { type PointLike } from 'maplibre-gl';
+import maplibregl, { type ExpressionSpecification, type PointLike } from 'maplibre-gl';
 import { EBIRD_DATA_URL } from '../consts';
+import { EBIRD_COLORS, type EbirdMarkerKind, MARKER_SIZE_PX, markerSvg } from './ebirdMarkers';
 
 const FETCH_TIMEOUT_MS = 15_000;
 const EBIRD_ATTRIBUTION = '<a href="https://ebird.org/">eBird</a>';
 
-export const EBIRD_COLORS = {
-	hotspots: '#15803d',
-	sightings: '#2563eb',
-	notable: '#dc2626',
-} as const;
+const MARKER_PIXEL_RATIO = 2;
 
 export const EBIRD_LAYERS = ['hotspots', 'sightings'] as const;
 type EbirdLayer = (typeof EBIRD_LAYERS)[number];
@@ -214,8 +211,39 @@ export function setEbirdLayerVisible(map: maplibregl.Map, layer: EbirdLayer, isV
 	map.setLayoutProperty(LAYER_IDS[layer], 'visibility', isVisible ? 'visible' : 'none');
 }
 
-/** Draws the hotspots and the sightings grouped per location above the areas, with a popup on click. */
-export function addEbirdLayers(map: maplibregl.Map, data: EbirdData) {
+function markerImageId(kind: EbirdMarkerKind): string {
+	return `ebird-marker-${kind}`;
+}
+
+async function decodeMarker(kind: EbirdMarkerKind): Promise<HTMLImageElement> {
+	const image = new Image();
+	image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markerSvg(kind, MARKER_SIZE_PX * MARKER_PIXEL_RATIO))}`;
+	await image.decode();
+	return image;
+}
+
+async function addMarkerImages(map: maplibregl.Map) {
+	const kinds = Object.keys(EBIRD_COLORS) as EbirdMarkerKind[];
+	const images = await Promise.all(kinds.map(decodeMarker));
+	kinds.forEach((kind, index) => map.addImage(markerImageId(kind), images[index], { pixelRatio: MARKER_PIXEL_RATIO }));
+}
+
+/** Full size crowds the whole-circle view, so markers shrink to half as the map zooms out. */
+function zoomedIconSize(fullSize: number | ExpressionSpecification): ExpressionSpecification {
+	return ['interpolate', ['linear'], ['zoom'], 11, ['*', 0.5, fullSize], 13, fullSize];
+}
+
+// Notable sightings are larger too, so they stand out without relying on red alone.
+const NOTABLE_ICON_SCALE = 1.2;
+
+const MARKER_LAYOUT = { 'icon-allow-overlap': true, 'icon-ignore-placement': true } as const;
+
+/**
+ * Draws the hotspots and the sightings grouped per location above the areas, with a popup on click.
+ * @throws when a marker image can't be decoded, before anything is added to the map
+ */
+export async function addEbirdLayers(map: maplibregl.Map, data: EbirdData) {
+	await addMarkerImages(map);
 	const hotspots = new Map(data.hotspots.map((hotspot) => [hotspot.locId, hotspot]));
 	const locations = byLocation(data);
 	map.addSource(LAYER_IDS.hotspots, {
@@ -241,25 +269,19 @@ export function addEbirdLayers(map: maplibregl.Map, data: EbirdData) {
 	});
 	map.addLayer({
 		id: LAYER_IDS.hotspots,
-		type: 'circle',
+		type: 'symbol',
 		source: LAYER_IDS.hotspots,
-		paint: {
-			'circle-radius': 4,
-			'circle-color': EBIRD_COLORS.hotspots,
-			'circle-stroke-color': '#ffffff',
-			'circle-stroke-width': 1,
-		},
+		layout: { ...MARKER_LAYOUT, 'icon-image': markerImageId('hotspots'), 'icon-size': zoomedIconSize(1) },
 	});
 	map.addLayer({
 		id: LAYER_IDS.sightings,
-		type: 'circle',
+		type: 'symbol',
 		source: LAYER_IDS.sightings,
-		layout: { 'circle-sort-key': ['case', ['get', 'isNotable'], 1, 0] },
-		paint: {
-			'circle-radius': ['case', ['get', 'isNotable'], 8, 6],
-			'circle-color': ['case', ['get', 'isNotable'], EBIRD_COLORS.notable, EBIRD_COLORS.sightings],
-			'circle-stroke-color': '#ffffff',
-			'circle-stroke-width': 1.5,
+		layout: {
+			...MARKER_LAYOUT,
+			'icon-image': ['case', ['get', 'isNotable'], markerImageId('notable'), markerImageId('sightings')],
+			'icon-size': zoomedIconSize(['case', ['get', 'isNotable'], NOTABLE_ICON_SCALE, 1]),
+			'symbol-sort-key': ['case', ['get', 'isNotable'], 1, 0],
 		},
 	});
 
