@@ -190,7 +190,7 @@ function peopleRange(people: string): readonly [number, number] {
 }
 
 /** How the expected counters compare with the circle's minimum and ideal staffing. */
-export function turnoutAgainstStaffing(counters: number, staffing: { readonly minimum: Staffing; readonly ideal: Staffing }): string {
+export function turnoutComparedWithStaffing(counters: number, staffing: { readonly minimum: Staffing; readonly ideal: Staffing }): string {
 	const [minimumLow, minimumHigh] = peopleRange(staffing.minimum.people);
 	const [idealLow, idealHigh] = peopleRange(staffing.ideal.people);
 	const minimum = `the minimum of ${staffing.minimum.people} field counters`;

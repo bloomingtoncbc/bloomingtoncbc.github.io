@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lizmstanley/cbc-forecast
-          ref: 6239083b604e7dc04d5f6528ce8073bc7066dd9a
+          ref: 6a42a09945cde712d153cb039dfdbc9201a4044d
           path: cbc-forecast
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -11,7 +11,7 @@
   "name": "Bloomington",
   "results_source": "audubon"
  },
- "format": 9,
+ "format": 10,
  "model": {
   "added": [
    {
@@ -11644,25 +11644,31 @@
    "totals": {
     "gulls": {
      "high": {
-      "median_other": 126.0,
-      "median_similar": 4.0,
+      "median_ratio_other": 0.72,
+      "median_ratio_similar": 0.04,
+      "other_compared": 39,
       "other_counts": 40,
+      "similar_compared": 19,
       "similar_counts": 20,
       "similar_high": 516.5,
       "similar_low": 224.0
      },
      "low": {
-      "median_other": 12.5,
-      "median_similar": 405.5,
+      "median_ratio_other": 0.18,
+      "median_ratio_similar": 0.83,
+      "other_compared": 38,
       "other_counts": 40,
+      "similar_compared": 20,
       "similar_counts": 20,
       "similar_high": 115.7,
       "similar_low": 17.6
      },
      "middle": {
-      "median_other": 55.0,
-      "median_similar": 21.5,
+      "median_ratio_other": 0.4,
+      "median_ratio_similar": 0.71,
+      "other_compared": 39,
       "other_counts": 40,
+      "similar_compared": 19,
       "similar_counts": 20,
       "similar_high": 220.7,
       "similar_low": 117.9
@@ -11670,25 +11676,31 @@
     },
     "waterfowl": {
      "high": {
-      "median_other": 3857.5,
-      "median_similar": 3788.5,
+      "median_ratio_other": 1.03,
+      "median_ratio_similar": 0.62,
+      "other_compared": 40,
       "other_counts": 40,
+      "similar_compared": 19,
       "similar_counts": 20,
       "similar_high": 516.5,
       "similar_low": 224.0
      },
      "low": {
-      "median_other": 3708.5,
-      "median_similar": 5178.5,
+      "median_ratio_other": 0.86,
+      "median_ratio_similar": 1.05,
+      "other_compared": 39,
       "other_counts": 40,
+      "similar_compared": 20,
       "similar_counts": 20,
       "similar_high": 115.7,
       "similar_low": 17.6
      },
      "middle": {
-      "median_other": 3918.0,
-      "median_similar": 3585.5,
+      "median_ratio_other": 0.93,
+      "median_ratio_similar": 0.99,
+      "other_compared": 39,
       "other_counts": 40,
+      "similar_compared": 20,
       "similar_counts": 20,
       "similar_high": 220.7,
       "similar_low": 117.9
