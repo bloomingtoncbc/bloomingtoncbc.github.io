@@ -13,6 +13,7 @@ import {
 	microhabitatMarkerImageId,
 	microhabitatMarkerSvg,
 } from '../src/scripts/microhabitatMarkers.ts';
+import { buildQrSvgParts } from '../src/scripts/qrSvg.ts';
 
 const dataset = hydrateMicrohabitatDataset(
 	JSON.parse(readFileSync(new URL('../public/data/mnbl-microhabitats.json', import.meta.url), 'utf8')),
@@ -68,4 +69,10 @@ test('microhabitatMarkerSvg renders rounded-square habitat badges and scales to 
 	}
 	assert.equal(microhabitatMarkerImageId('unknown_type'), 'mh-marker-default');
 	assert.ok(microhabitatMarkerSvg('unknown_type', 26).includes('#334155'));
+});
+
+test('buildQrSvgParts produces a quiet-zoned QR path', () => {
+	const parts = buildQrSvgParts('https://lizstanley.com/birdspotter/cbc/scout/#example');
+	assert.ok(parts.size > 25);
+	assert.ok(parts.pathData.startsWith('M'));
 });

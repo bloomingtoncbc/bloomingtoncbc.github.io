@@ -1,47 +1,32 @@
 ---
-import qrcode from 'qrcode-generator';
 import { areaScoutLink } from '../data/areaScoutLinks';
+import { buildQrSvgParts } from '../scripts/qrSvg';
 
 interface Props {
 	area: number;
+	lazy?: boolean;
 }
 
-const { area } = Astro.props;
-const QUIET_ZONE_MODULES = 4;
-
+const { area, lazy = false } = Astro.props;
 const link = areaScoutLink(area);
-const qr = qrcode(0, 'M');
-qr.addData(link, 'Byte');
-qr.make();
-
-const moduleCount = qr.getModuleCount();
-const size = moduleCount + 2 * QUIET_ZONE_MODULES;
-
-/** @returns one subpath per run of dark modules in a row, offset by the quiet zone */
-function darkModulesPath(): string {
-	const runs: string[] = [];
-	for (let row = 0; row < moduleCount; row += 1) {
-		let col = 0;
-		while (col < moduleCount) {
-			if (!qr.isDark(row, col)) {
-				col += 1;
-				continue;
-			}
-			const start = col;
-			while (col < moduleCount && qr.isDark(row, col)) col += 1;
-			runs.push(`M${start + QUIET_ZONE_MODULES} ${row + QUIET_ZONE_MODULES}h${col - start}v1h-${col - start}z`);
-		}
-	}
-	return runs.join('');
-}
+const parts = lazy ? null : buildQrSvgParts(link);
 ---
 
 <figure class="scout-qr">
-	<a href={link}>
-		<svg viewBox={`0 0 ${size} ${size}`} shape-rendering="crispEdges" role="img" aria-label={`QR code that loads Area ${area} in CBC Scout`}>
-			<rect width={size} height={size} fill="#fff"></rect>
-			<path d={darkModulesPath()} fill="#000"></path>
-		</svg>
+	<a href={link} data-qr-area={lazy ? String(area) : undefined}>
+		{
+			parts && (
+				<svg
+					viewBox={`0 0 ${parts.size} ${parts.size}`}
+					shape-rendering="crispEdges"
+					role="img"
+					aria-label={`QR code that loads Area ${area} in CBC Scout`}
+				>
+					<rect width={parts.size} height={parts.size} fill="#fff" />
+					<path d={parts.pathData} fill="#000" />
+				</svg>
+			)
+		}
 	</a>
 </figure>
 
@@ -55,7 +40,7 @@ function darkModulesPath(): string {
 		width: min(100%, 20rem);
 	}
 
-	.scout-qr svg {
+	.scout-qr :global(svg) {
 		display: block;
 		width: 100%;
 		height: auto;

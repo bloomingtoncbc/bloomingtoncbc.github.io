@@ -95,7 +95,7 @@ const LEGEND_NOTABLE_PX = 24;
 								Show All Areas
 							</button>
 						</div>
-						<AreaDetails staffing={staffing} showScoutIntro />
+						<AreaDetails staffing={staffing} showScoutIntro lazyQr />
 						<p class="download">
 							<a href={areaMapPdfPath(areaMapName(staffing.area))} download>
 								Download the Area {staffing.area} map (PDF)
@@ -165,6 +165,14 @@ const LEGEND_NOTABLE_PX = 24;
 	function showPanel(selected: string) {
 		for (const panel of document.querySelectorAll<HTMLElement>('[data-area-detail]')) {
 			panel.hidden = panel.dataset.areaDetail !== selected;
+		}
+		if (selected !== ALL_AREAS) {
+			const anchor = document.querySelector<HTMLAnchorElement>(`[data-qr-area="${selected}"]`);
+			if (anchor && !anchor.querySelector('svg')) {
+				void import('../../scripts/qrSvg').then(({ renderQrIntoAnchor }) => {
+					renderQrIntoAnchor(anchor, selected);
+				});
+			}
 		}
 	}
 

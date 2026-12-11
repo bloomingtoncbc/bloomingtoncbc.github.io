@@ -5,9 +5,10 @@ import ScoutQrCode from './ScoutQrCode.astro';
 interface Props {
 	staffing: AreaStaffing;
 	showScoutIntro?: boolean;
+	lazyQr?: boolean;
 }
 
-const { staffing, showScoutIntro = false } = Astro.props;
+const { staffing, showScoutIntro = false, lazyQr = false } = Astro.props;
 ---
 
 <dl class="area-stats">
@@ -45,7 +46,7 @@ const { staffing, showScoutIntro = false } = Astro.props;
 		</div>
 	)
 }
-<ScoutQrCode area={staffing.area} />
+<ScoutQrCode area={staffing.area} lazy={lazyQr} />
 
 <style>
 	.area-stats {
