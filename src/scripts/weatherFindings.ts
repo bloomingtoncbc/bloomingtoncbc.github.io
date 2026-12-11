@@ -1,6 +1,3 @@
-import type { ShownPush } from './cbcForecast.ts';
-import { isKnownTerm, KNOWN_TERMS, termWords } from './weatherTerms.ts';
-
 export type FindingDirection = 'more found' | 'fewer found' | 'more counted' | 'fewer counted';
 export type FindingModel = 'chances' | 'numbers';
 
@@ -14,12 +11,7 @@ export interface WeatherFindings {
 	readonly species: Readonly<Record<string, readonly WeatherFinding[]>>;
 }
 
-export interface SpeciesWeather {
-	readonly species: string;
-	readonly pushes: readonly ShownPush[];
-	/** One sentence per input with a strong link, such as "Fewer counted in stronger wind." */
-	readonly matters: readonly string[];
-}
+type Way = 'More' | 'Fewer';
 
 export class FindingsFormatError extends Error {
 	readonly field: string;
@@ -30,6 +22,24 @@ export class FindingsFormatError extends Error {
 		this.field = field;
 	}
 }
+
+// Only these inputs are named on the page, so an input the findings add later fails the build instead of showing a
+// raw name. Each name reads as more of the input: "More: milder low" means more with a milder low.
+const TERM_NAMES: Readonly<Record<string, string>> = {
+	low_f: 'milder low',
+	high_f: 'milder high',
+	max_wind_mph: 'wind',
+	min_wind_mph: 'wind all day',
+	snow_depth_in: 'snow on the ground',
+	still_water_frozen: 'frozen lakes',
+	moving_water_frozen: 'frozen rivers',
+	snow_falling: 'falling snow',
+	rain_falling: 'rain',
+	fog: 'fog',
+	cloud_cover: 'cloud',
+	wind_from_north: 'north wind',
+	wind_from_east: 'east wind',
+};
 
 const MODELS: readonly FindingModel[] = ['chances', 'numbers'];
 // The chance model says whether a species is found, the number model how many are counted.
@@ -52,7 +62,7 @@ function baseTerm(term: string): string {
 
 /**
  * @returns the findings, checked for every field the page reads.
- * @throws FindingsFormatError: a field is missing or malformed, or names an input the page has no words for.
+ * @throws FindingsFormatError: a field is missing or malformed, or names an input the page has no name for.
  */
 export function weatherFindings(data: unknown): WeatherFindings {
 	if (!isRecord(data)) throw new FindingsFormatError('file');
@@ -64,53 +74,31 @@ export function weatherFindings(data: unknown): WeatherFindings {
 }
 
 /**
- * The weather that matters for one species, merged across the forecast's fit and every test run: each input and model
- * once, in words. An input and model whose runs disagree on the direction is left out, and so is every interaction.
+ * The weather that matters for one species, such as "More: frozen lakes. Fewer: wind, rain.", or empty for none.
+ * Merged across the forecast's fit, every test run, and both found and counted: an input goes under "More" or "Fewer"
+ * when every finding for it points that way, and is left out when they disagree. Interactions are left out.
  */
-export function weatherThatMatters(findings: readonly WeatherFinding[]): readonly string[] {
-	const directions = new Map<string, Set<FindingDirection>>();
-	for (const finding of findings.filter((f) => !isInteraction(f.term))) {
-		const key = `${finding.term} ${finding.model}`;
-		directions.set(key, (directions.get(key) ?? new Set()).add(finding.direction));
+export function weatherThatMatters(findings: readonly WeatherFinding[]): string {
+	const directions = new Map<string, Set<Way>>();
+	for (const { term, direction } of findings.filter((f) => !isInteraction(f.term))) {
+		directions.set(term, (directions.get(term) ?? new Set()).add(direction.startsWith('more') ? 'More' : 'Fewer'));
 	}
-	const agreed = (term: string, model: FindingModel): FindingDirection | null => {
-		const found = directions.get(`${term} ${model}`);
-		return found?.size === 1 ? [...found][0] : null;
-	};
-	return KNOWN_TERMS.flatMap((term) => {
-		const phrases = MODELS.map((model) => agreed(term, model)).filter((direction) => direction !== null);
-		if (phrases.length === 0) return [];
-		const sentence = `${phrases.join(' and ')} ${termWords(term).condition}.`;
-		return [sentence[0].toUpperCase() + sentence.slice(1)];
+	const merged = Object.keys(TERM_NAMES).flatMap((term) => {
+		const ways = directions.get(term);
+		return ways ? [{ term, ways: [...ways] }] : [];
 	});
-}
-
-/**
- * Every species with a push this year or a finding: those with pushes first in the order given, then the rest in that
- * order, then species with findings but not given, by name.
- */
-export function speciesWeather(
-	shown: readonly { readonly species: string; readonly pushes: readonly ShownPush[] }[],
-	findings: WeatherFindings,
-): readonly SpeciesWeather[] {
-	const matters = (species: string): readonly string[] => weatherThatMatters(findings.species[species] ?? []);
-	const given = new Set(shown.map(({ species }) => species));
-	const notGiven = Object.keys(findings.species)
-		.filter((species) => !given.has(species))
-		.toSorted((a, b) => a.localeCompare(b))
-		.map((species) => ({ species, pushes: [] }));
-	const all = [...shown, ...notGiven].map(({ species, pushes }) => ({ species, pushes, matters: matters(species) }));
-	return [
-		...all.filter(({ pushes }) => pushes.length > 0),
-		...all.filter(({ pushes, matters }) => pushes.length === 0 && matters.length > 0),
-	];
+	const group = (way: Way): string[] => {
+		const names = merged.filter(({ ways }) => ways.length === 1 && ways[0] === way).map(({ term }) => TERM_NAMES[term]);
+		return names.length > 0 ? [`${way}: ${names.join(', ')}.`] : [];
+	};
+	return [...group('More'), ...group('Fewer')].join(' ');
 }
 
 function isFinding(finding: unknown): finding is WeatherFinding {
 	return (
 		isRecord(finding) &&
 		typeof finding.term === 'string' &&
-		isKnownTerm(baseTerm(finding.term)) &&
+		Object.hasOwn(TERM_NAMES, baseTerm(finding.term)) &&
 		isModel(finding.model) &&
 		MODEL_DIRECTIONS[finding.model].some((direction) => direction === finding.direction)
 	);

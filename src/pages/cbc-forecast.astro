@@ -11,7 +11,6 @@ import {
 	forecastSources,
 	mouMark,
 	SHOWN_BANDS,
-	shownPushes,
 	type SourceRole,
 	snowOnGround,
 	speciesByBand,
@@ -20,7 +19,7 @@ import {
 	turnoutAgainstStaffing,
 	typicalNumber,
 } from '../scripts/cbcForecast';
-import { speciesWeather, weatherFindings } from '../scripts/weatherFindings';
+import { weatherFindings, weatherThatMatters } from '../scripts/weatherFindings';
 
 const BAND_HEADINGS: Record<ShownBand, string> = {
 	likely: 'Likely (70% or more)',
@@ -42,11 +41,8 @@ const numbersShow = discussion?.what_the_numbers_show ?? [];
 const outlook = forecast?.irruption_outlook ?? null;
 const worthNoting = forecast?.worth_noting?.items ?? [];
 const sources = forecast ? forecastSources(forecast) : [];
-// The findings hold all year, so the species list stays up while the forecast waits for the next count.
-const weatherSpecies = speciesWeather(
-	bands ? SHOWN_BANDS.flatMap((band) => bands[band]).map((s) => ({ species: s.species, pushes: shownPushes(s) })) : [],
-	weatherFindings(findingsFile),
-);
+const findings = weatherFindings(findingsFile);
+const mattersFor = (species: string): string => weatherThatMatters(findings.species[species] ?? []);
 const METHOD_NOTES_HREF = 'https://github.com/lizmstanley/cbc-forecast/blob/main/docs/method.md';
 
 const ROLE_LABELS: Record<SourceRole, string> = {
@@ -239,6 +235,13 @@ const weatherRows = forecast
 					</section>
 				)}
 
+				<p id="species-tables" class="card-meta">
+					<strong>Weather that matters:</strong> kinds of weather that went with finding or counting more or fewer of the
+					species across past Christmas Bird Counts at 187 circles in Minnesota, Wisconsin, and Iowa, and in tests that
+					added Michigan and Illinois circles and other weather, by more than chance would explain. The forecast's method
+					notes have <a href={METHOD_NOTES_HREF}>the full numbers</a>.
+				</p>
+
 				{SHOWN_BANDS.map((band) => (
 					<section aria-labelledby={`${band}-heading`}>
 						<h2 id={`${band}-heading`}>{BAND_HEADINGS[band]}</h2>
@@ -255,6 +258,7 @@ const weatherRows = forecast
 												<th scope="col">Species</th>
 												<th scope="col" class="num">Chance</th>
 												<th scope="col" class="num">Typical number (range)</th>
+												<th scope="col">Weather that matters</th>
 												{hasEbird && <th scope="col">Seen this week</th>}
 											</tr>
 										</thead>
@@ -267,6 +271,7 @@ const weatherRows = forecast
 													</th>
 													<td class="num">{chancePercent(s.chance)}</td>
 													<td class={s.number ? 'num' : 'num no-number'}>{typicalNumber(s.number)}</td>
+													<td class="weather-cell">{mattersFor(s.species)}</td>
 													{hasEbird && <td>{s.seen_recently ? 'Yes' : ''}</td>}
 												</tr>
 											))}
@@ -287,7 +292,7 @@ const weatherRows = forecast
 						<dd>
 							About how many the whole count will tally, and the range most past counts landed in. It is a typical number,
 							not a promise: one flock can double it, and a missed flock can leave it at zero. A species found on too few
-							past counts gets no number.
+							past counts gets no number. Numbers are whole birds, so a typical number under half a bird shows as 0.
 						</dd>
 						{hasMouMarks && (
 							<>
@@ -319,72 +324,7 @@ const weatherRows = forecast
 					The forecast for {countDayLabel} will be posted here on or after {readyLabel}, two weeks before the count, and
 					updated every morning through count day.
 				</p>
-			</section>
-		)
-	}
-
-	{
-		weatherSpecies.length > 0 && (
-			<section id="species-weather" aria-labelledby="species-weather-heading">
-				<h2 id="species-weather-heading">How the weather moves each species</h2>
-				{forecast && (
-					<p>
-						<strong>This year</strong> lists the weather that changes a species' chance or number this year: the
-						chance or number with this year's forecast, then with that one kind of weather at the average of the
-						region's past counts. Changes under 1 point in the chance and under 5% in the number are left out.
-					</p>
-				)}
-				<p>
-					<strong>Strong link:</strong> across past Christmas Bird Counts at 187 circles in Minnesota, Wisconsin, and
-					Iowa, this kind of weather went with finding or counting more or fewer of this species, by more than chance
-					would explain.
-				</p>
-				<p>
-					<strong>Weather that matters</strong> lists each kind of weather with a strong link for the species, from
-					those circles and from tests that added Michigan and Illinois circles and other weather.
-				</p>
-				{forecast && (
-					<p>
-						A species from the tables above that isn't listed takes its chance and number from Bloomington's counts
-						alone, or this year's weather changes it by less than those amounts.
-					</p>
-				)}
-				<p>
-					The forecast's method notes have <a href={METHOD_NOTES_HREF}>the full numbers</a>, and the links that
-					change from circle to circle.
-				</p>
-				<details class="table-toggle">
-					<summary>Show {weatherSpecies.length} species</summary>
-					<dl class="species-weather">
-						{weatherSpecies.map(({ species, pushes, matters }) => (
-							<>
-								<dt>{species}</dt>
-								<dd>
-									{pushes.length > 0 && (
-										<>
-											<p>
-												<strong>This year:</strong>
-											</p>
-											<ul>
-												{pushes.map((push) => (
-													<li>
-														{push.name}: {push.parts.join(', ')} with {push.average}.
-														{push.strongLink && <span class="link-mark">{push.strongLink}</span>}
-													</li>
-												))}
-											</ul>
-										</>
-									)}
-									{matters.length > 0 && (
-										<p>
-											<strong>Weather that matters:</strong> {matters.join(' ')}
-										</p>
-									)}
-								</dd>
-							</>
-						))}
-					</dl>
-				</details>
+				<p id="species-tables">Once it's posted, its species tables show the weather that matters for each species.</p>
 			</section>
 		)
 	}
@@ -413,9 +353,9 @@ const weatherRows = forecast
 			leans Bloomington's own fit toward them. We scored it on Bloomington counts it never saw, with forecast weather in
 			place of the weather the counters recorded. Its error for the chances was 0.147, against 0.150 without weather, and
 			for the numbers 0.736, against 0.754. Lower is better.{' '}
-			{weatherSpecies.length > 0 && (
+			{forecast && (
 				<>
-					See <a href="#species-weather">how the weather moves each species</a>.
+					The species tables show <a href="#species-tables">the weather that matters</a> for each species.
 				</>
 			)}
 		</p>
@@ -557,6 +497,11 @@ const weatherRows = forecast
 		text-align: right;
 	}
 
+	.weather-cell {
+		min-width: 11rem;
+		font-size: 0.85rem;
+	}
+
 	.no-number {
 		text-align: left;
 		font-size: 0.85rem;
@@ -583,32 +528,6 @@ const weatherRows = forecast
 		font-weight: 400;
 		color: #555;
 		vertical-align: middle;
-	}
-
-	.link-mark {
-		display: inline-block;
-		margin-left: 0.3rem;
-		padding: 0 0.35rem;
-		border-radius: 3px;
-		font-size: 0.72rem;
-		background: var(--gold);
-		vertical-align: middle;
-	}
-
-	.species-weather dt {
-		font-weight: 600;
-	}
-
-	.species-weather dd {
-		margin: 0 0 0.5rem;
-	}
-
-	.species-weather dd p {
-		margin: 0.2rem 0;
-	}
-
-	.species-weather ul {
-		margin: 0.2rem 0 0;
 	}
 
 	.key dt .mou-mark {
