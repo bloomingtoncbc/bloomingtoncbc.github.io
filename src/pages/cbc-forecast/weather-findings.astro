@@ -1,0 +1,173 @@
+---
+import findingsFile from '../../data/cbc-forecast-weather-findings.json';
+import Page from '../../layouts/Page.astro';
+import { findingsBySpecies, findingText, runLabel, weatherFindings } from '../../scripts/weatherFindings';
+
+const findings = weatherFindings(findingsFile);
+const bySpecies = findingsBySpecies(findings);
+const total = bySpecies.reduce((sum, [, list]) => sum + list.length, 0);
+
+const MODEL_LABELS = { chances: 'Found', numbers: 'Counted' } as const;
+
+const effectFormat = new Intl.NumberFormat('en-US', {
+	minimumFractionDigits: 3,
+	maximumFractionDigits: 3,
+	signDisplay: 'exceptZero',
+});
+
+function pValue(p: number): string {
+	return p < 0.001 ? 'under 0.001' : p.toFixed(3);
+}
+---
+
+<Page
+	title="CBC Forecast Weather Findings"
+	description="Every weather effect that past Christmas Bird Counts across the region clearly show for a species on the Bloomington MN CBC Forecast, by species."
+>
+	<p class="intro">
+		Every weather effect the region's past counts clearly show for a species on the <a href="/cbc-forecast/"
+			>CBC Forecast</a
+		>: {total.toLocaleString('en-US')} effects for {bySpecies.length} species. Most say whether counts with more of that weather found or
+		counted more or fewer of the species.
+	</p>
+
+	<section aria-labelledby="tests-heading">
+		<h2 id="tests-heading">Where they come from</h2>
+		<p>
+			The forecast uses the 187-circle fit: Minnesota, Wisconsin, and Iowa circles, with the weather the forecast page
+			shows. The other tests each changed one thing, and the forecast doesn't use them: adding Michigan circles, then
+			northern Illinois, then all of Illinois; adding cloud cover, wind direction, or the weakest wind of the day; and
+			letting snow depth's effect differ with how much open country (cropland, pasture, and grassland) a circle has. An
+			effect from one of those is marked <span class="untested-mark">tested, not in the forecast</span>.
+		</p>
+		<p>
+			An effect counts as clear when it holds up after allowing for how many species and inputs were tested at once
+			(adjusted p-value under {findings.false_discovery_rate}). The effect size is per standard deviation of the input:
+			for found, the change in the log-odds of finding the species; for counted, the change in the log of the number
+			counted plus one.
+		</p>
+		<p>
+			A few effects depend on the circle. "At circles whose rivers stay open more often" or "with more open country"
+			says which way the input's effect leans as that share of the circle grows, not the effect itself. Its size is per
+			standard deviation of the input and per unit of the circle's share: the share of past counts with rivers open, or
+			of the circle in cropland, pasture, and grassland.
+		</p>
+	</section>
+
+	<section aria-labelledby="species-heading">
+		<h2 id="species-heading">By species</h2>
+		{
+			bySpecies.map(([species, list]) => (
+				<details class="table-toggle species">
+					<summary>
+						{species} ({list.length})
+					</summary>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th scope="col">Effect</th>
+									<th scope="col">Model</th>
+									<th scope="col">Test</th>
+									<th scope="col">Size and adjusted p-value</th>
+								</tr>
+							</thead>
+							<tbody>
+								{list.map((finding) => (
+									<tr>
+										<td>{findingText(finding)}</td>
+										<td>{MODEL_LABELS[finding.model]}</td>
+										<td>
+											{runLabel(finding.run)}
+											{!finding.forecast_uses && <span class="untested-mark">tested, not in the forecast</span>}
+										</td>
+										<td class="size">
+											{effectFormat.format(finding.effect)} (standard error {finding.standard_error.toFixed(3)}), p{' '}
+											{pValue(finding.adjusted_p_value)}
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</details>
+			))
+		}
+	</section>
+
+	<section class="sources-section" aria-labelledby="sources-heading">
+		<h2 id="sources-heading">Sources</h2>
+		<p>
+			<a href="https://www.christmasbirdcount.org">Audubon Christmas Bird Count</a> (<a href="https://www.audubon.org"
+				>National Audubon Society</a
+			>). Every past count at the region's circles. {findings.credit}
+		</p>
+		<p class="card-meta">{findings.source}</p>
+		<p class="card-meta">
+			The findings are made with <a href="https://github.com/lizmstanley/cbc-forecast">cbc-forecast</a>.
+		</p>
+	</section>
+</Page>
+
+<style>
+	.intro {
+		margin-top: 0;
+	}
+
+	.species {
+		display: block;
+		margin: 0.4rem 0;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+	}
+
+	table {
+		border-collapse: collapse;
+		background: #fff;
+		border: 1px solid rgba(33, 33, 33, 0.12);
+		border-radius: 6px;
+		font-size: 0.95rem;
+		margin: 0.5rem 0 1rem;
+	}
+
+	th,
+	td {
+		padding: 0.4rem 0.9rem;
+		text-align: left;
+		border-bottom: 1px solid rgba(33, 33, 33, 0.08);
+		vertical-align: top;
+	}
+
+	thead th {
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: #555;
+		background: var(--paper);
+	}
+
+	.size,
+	.card-meta {
+		font-size: 0.85rem;
+		color: #555;
+	}
+
+	.untested-mark {
+		display: inline-block;
+		margin-left: 0.4rem;
+		padding: 0 0.35rem;
+		border: 1px solid rgba(33, 33, 33, 0.3);
+		border-radius: 3px;
+		font-size: 0.72rem;
+		color: #555;
+		vertical-align: middle;
+	}
+
+	.sources-section {
+		margin-top: 2.5rem;
+		padding-top: 1rem;
+		border-top: 1px solid rgba(33, 33, 33, 0.15);
+	}
+</style>

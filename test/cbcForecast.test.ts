@@ -8,6 +8,7 @@ import {
 	forecastSources,
 	isForecastDay,
 	mouMark,
+	shownPushes,
 	speciesByBand,
 	snowOnGround,
 	thisYearLines,
@@ -315,4 +316,81 @@ test('rejects a credit line it does not know, so no source goes uncredited', () 
 		);
 	}
 	assert.deepEqual(sourceNames({}), []);
+});
+
+function push(input: string, chance: [number, number, boolean] | null, number: [number, number, boolean] | null) {
+	const part = (values: [number, number, boolean] | null) =>
+		values && { forecast: values[0], at_mean: values[1], adjusted_p_value: values[2] ? 0.01 : 0.5, clear: values[2] };
+	return { input, chance: part(chance), number: part(number) };
+}
+
+test('shows pushes of at least 1 point in the chance or 5% in the number, clear ones first', () => {
+	const shown = shownPushes({
+		...species('Common Goldeneye', 0.62, 'possible'),
+		weather_pushes: [
+			push('low_f', [0.62, 0.615, false], [40, 38.5, false]),
+			push('high_f', [0.62, 0.55, false], [40, 25, false]),
+			push('still_water_frozen', [0.62, 0.6, false], [40, 30, true]),
+			push('fog', null, [40, 0, false]),
+		],
+	});
+	assert.deepEqual(shown, [
+		{
+			name: 'Lakes and ponds frozen',
+			average: 'average lake and pond ice',
+			parts: ['62% chance instead of 60%', 'about 40 counted instead of 30'],
+			clear: 'clear for the number',
+		},
+		{
+			name: 'High',
+			average: 'an average high',
+			parts: ['62% chance instead of 55%', 'about 40 counted instead of 25'],
+			clear: null,
+		},
+		{
+			name: 'Fog',
+			average: 'fog as often as on an average count',
+			parts: ['about 40 counted instead of 0'],
+			clear: null,
+		},
+	]);
+});
+
+test('shows no pushes for a species off the pooled fit, from a forecast made before pushes, or with only small ones', () => {
+	assert.deepEqual(shownPushes(species('Mallard', 1, 'likely')), []);
+	assert.deepEqual(shownPushes({ ...species('Mallard', 1, 'likely'), weather_pushes: null }), []);
+	const small = [push('low_f', [0.5, 0.509, true], [10, 9.6, true]), push('fog', null, [0, 0, false])];
+	assert.deepEqual(shownPushes({ ...species('Mallard', 0.5, 'possible'), weather_pushes: small }), []);
+});
+
+test('keeps a push of exactly 1 point or 5%, and marks it clear when every part is', () => {
+	const shown = shownPushes({
+		...species("Wilson's Snipe", 0.166, 'long_shot'),
+		weather_pushes: [push('snow_falling', [0.166, 0.176, true], [2.1, 2, true])],
+	});
+	assert.deepEqual(shown, [
+		{
+			name: 'Snow falling',
+			average: 'snow falling as often as on an average count',
+			parts: ['17% chance instead of 18%', 'about 2.1 counted instead of 2'],
+			clear: 'clear',
+		},
+	]);
+});
+
+test('rejects pushes the page cannot word or print', () => {
+	const withPushes = (weather_pushes: unknown) => ({ ...forecastFile, species: [{ ...forecastFile.species[0], weather_pushes }] });
+	for (const pushes of [
+		'low',
+		[push('dew_point_f', null, [40, 25, true])],
+		[{ ...push('low_f', null, null), number: { forecast: 40, at_mean: '25', adjusted_p_value: 0.5, clear: false } }],
+		[{ ...push('low_f', null, null), chance: { forecast: 0.4, at_mean: 0.5, adjusted_p_value: 0.5, clear: 'yes' } }],
+	]) {
+		assert.throws(
+			() => forecastForCount(withPushes(pushes), COUNT_DATE),
+			(err) => err instanceof ForecastFormatError && err.field === 'species',
+		);
+	}
+	assert.ok(forecastForCount(withPushes(null), COUNT_DATE));
+	assert.ok(forecastForCount(withPushes([push('low_f', null, [40, 25, true])]), COUNT_DATE));
 });
