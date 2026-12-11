@@ -11,7 +11,7 @@ import {
 	speciesByBand,
 	snowOnGround,
 	thisYearLines,
-	turnoutAgainstStaffing,
+	turnoutComparedWithStaffing,
 	typicalNumber,
 	type SpeciesChance,
 } from '../src/scripts/cbcForecast.ts';
@@ -127,16 +127,16 @@ test('says plainly when there is no snow on the ground', () => {
 });
 
 test("compares expected counters with the site's staffing guide", () => {
-	assert.match(turnoutAgainstStaffing(38, CIRCLE_STAFFING), /^That's fewer than the minimum of 39–43 field counters/);
-	assert.match(turnoutAgainstStaffing(39, CIRCLE_STAFFING), /^That's about the minimum of 39–43 field counters/);
-	assert.match(turnoutAgainstStaffing(43, CIRCLE_STAFFING), /^That's about the minimum/);
-	assert.match(turnoutAgainstStaffing(44, CIRCLE_STAFFING), /^That's more than the minimum .* but short of the ideal of 76–96\.$/);
-	assert.match(turnoutAgainstStaffing(76, CIRCLE_STAFFING), /^That's within the ideal of 76–96 field counters/);
-	assert.match(turnoutAgainstStaffing(96, CIRCLE_STAFFING), /^That's within the ideal/);
-	assert.match(turnoutAgainstStaffing(97, CIRCLE_STAFFING), /^That's more than the ideal of 76–96 field counters/);
+	assert.match(turnoutComparedWithStaffing(38, CIRCLE_STAFFING), /^That's fewer than the minimum of 39–43 field counters/);
+	assert.match(turnoutComparedWithStaffing(39, CIRCLE_STAFFING), /^That's about the minimum of 39–43 field counters/);
+	assert.match(turnoutComparedWithStaffing(43, CIRCLE_STAFFING), /^That's about the minimum/);
+	assert.match(turnoutComparedWithStaffing(44, CIRCLE_STAFFING), /^That's more than the minimum .* but short of the ideal of 76–96\.$/);
+	assert.match(turnoutComparedWithStaffing(76, CIRCLE_STAFFING), /^That's within the ideal of 76–96 field counters/);
+	assert.match(turnoutComparedWithStaffing(96, CIRCLE_STAFFING), /^That's within the ideal/);
+	assert.match(turnoutComparedWithStaffing(97, CIRCLE_STAFFING), /^That's more than the ideal of 76–96 field counters/);
 	const single = { minimum: { people: '3', parties: '2' }, ideal: { people: '5–6', parties: '3' } };
-	assert.match(turnoutAgainstStaffing(3, single), /^That's about the minimum of 3 field counters/);
-	assert.match(turnoutAgainstStaffing(4, single), /^That's more than the minimum/);
+	assert.match(turnoutComparedWithStaffing(3, single), /^That's about the minimum of 3 field counters/);
+	assert.match(turnoutComparedWithStaffing(4, single), /^That's more than the minimum/);
 });
 
 test('groups species into shown bands by chance, dropping unlikely ones', () => {

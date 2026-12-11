@@ -16,7 +16,7 @@ import {
 	speciesByBand,
 	type ShownBand,
 	thisYearLines,
-	turnoutAgainstStaffing,
+	turnoutComparedWithStaffing,
 	typicalNumber,
 } from '../scripts/cbcForecast';
 import { weatherFindings, weatherThatMatters } from '../scripts/weatherFindings';
@@ -219,7 +219,7 @@ const weatherRows = forecast
 					<h2 id="turnout-heading">Turnout</h2>
 					<p>{forecast.turnout.text}</p>
 					<p>
-						{turnoutAgainstStaffing(forecast.turnout.counters, CIRCLE_STAFFING)} See the{' '}
+						{turnoutComparedWithStaffing(forecast.turnout.counters, CIRCLE_STAFFING)} See the{' '}
 						<a href="/count-info/maps/">staffing guide</a> for how many each area needs.
 					</p>
 				</section>
@@ -343,16 +343,19 @@ const weatherRows = forecast
 			would be found.
 		</p>
 		<p>
-			The weather does matter for some numbers. Gulls are the clearest case: in the mildest third of past counts,
-			counters tallied about 400 gulls, against 6 in the coldest third. After a cold stretch, gulls leave rather than
-			crowd onto the last open water.
+			The weather does matter for some numbers. Gulls are the clearest case. Bloomington's gull totals rose sharply from
+			1992 to 2012 and fell after, so a plain split of mild and cold counts mixes the decades in. Instead we compared
+			each count with the average of up to 10 counts before it. Split into thirds by freezing degree-days, the median count found 0.83
+			times its recent average of gulls on the mildest third, 0.71 times on the middle third, and 0.04 times on the
+			coldest. So on cold counts, counters found almost no gulls compared with recent years, and mild and middle counts
+			found a bit fewer than usual. After a cold stretch, gulls leave rather than crowd onto the last open water.
 		</p>
 		<p>
 			One circle's counts are too few to tell a real weather effect from chance, so the forecast learns the weather's
 			effects from 187 Minnesota, Wisconsin, and Iowa circles (6,557 counts) in Audubon's Christmas Bird Count data, and
 			leans Bloomington's own fit toward them. We scored it on Bloomington counts it never saw, with forecast weather in
-			place of the weather the counters recorded. Its error for the chances was 0.147, against 0.150 without weather, and
-			for the numbers 0.736, against 0.754. Lower is better.{' '}
+			place of the weather the counters recorded. Its error for the chances was 0.147, compared with 0.150 without weather,
+			and for the numbers 0.736, compared with 0.754. Lower is better.{' '}
 			{forecast && (
 				<>
 					The species tables show <a href="#species-tables">the weather that matters</a> for each species.
@@ -372,7 +375,7 @@ const weatherRows = forecast
 				forecast && (
 					<>
 						Over {forecast.total.held_out_years} past counts it never saw, the forecast's total was off by{' '}
-						{forecast.total.mean_absolute_error.forecast.toFixed(1)} species on average, against{' '}
+						{forecast.total.mean_absolute_error.forecast.toFixed(1)} species on average, compared with{' '}
 						{forecast.total.mean_absolute_error.history.toFixed(1)} for the average of the 10 counts before each.{' '}
 					</>
 				)
