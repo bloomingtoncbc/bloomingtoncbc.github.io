@@ -1,7 +1,7 @@
 {
   "circle": "Bloomington",
   "date": "2026-12-19",
-  "generated_at": "2026-12-11T06:31:51+00:00",
+  "generated_at": "2026-12-11T09:55:16+00:00",
   "long_range": {
     "lead_days": 8,
     "note": "This count is 8 days out, past the end of the NWS forecast, so inputs marked Open-Meteo come from its longer-range forecast. Forecasts more than a week out are much less reliable: treat the weather inputs, and the chances and numbers they move, as rough."
@@ -31,7 +31,7 @@
       "forecast_snowfall_in": 0.2
     },
     "freezing_degree_days": {
-      "value": 29.4,
+      "value": 33.1,
       "source": "observed and NWS and Open-Meteo forecast",
       "forecast_days": 8
     },
@@ -88,11 +88,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 616.5,
+        "typical": 616.6,
         "range_80": [
-          357.9,
-          1146.1
+          358.0,
+          1146.2
         ],
+        "when_found": {
+          "typical": 579.6,
+          "range_80": [
+            323.6,
+            942.7
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -102,7 +109,7 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 616.5,
+            "forecast": 616.6,
             "at_mean": 608.7,
             "adjusted_p_value": 0.637082,
             "clear": false
@@ -112,8 +119,8 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 616.5,
-            "at_mean": 603.1,
+            "forecast": 616.6,
+            "at_mean": 603.2,
             "adjusted_p_value": 0.516344,
             "clear": false
           }
@@ -122,7 +129,7 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 616.5,
+            "forecast": 616.6,
             "at_mean": 614.6,
             "adjusted_p_value": 0.670345,
             "clear": false
@@ -132,8 +139,8 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 616.5,
-            "at_mean": 610.3,
+            "forecast": 616.6,
+            "at_mean": 610.4,
             "adjusted_p_value": 0.685787,
             "clear": false
           }
@@ -142,7 +149,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 616.5,
+            "forecast": 616.6,
             "at_mean": 619.8,
             "adjusted_p_value": 0.761491,
             "clear": false
@@ -152,8 +159,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 616.5,
-            "at_mean": 616.5,
+            "forecast": 616.6,
+            "at_mean": 616.6,
             "adjusted_p_value": 0.261545,
             "clear": false
           }
@@ -162,8 +169,8 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 616.5,
-            "at_mean": 597.3,
+            "forecast": 616.6,
+            "at_mean": 597.4,
             "adjusted_p_value": 0.016909,
             "clear": true
           }
@@ -172,8 +179,8 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 616.5,
-            "at_mean": 597.7,
+            "forecast": 616.6,
+            "at_mean": 597.8,
             "adjusted_p_value": 0.000239,
             "clear": true
           }
@@ -182,14 +189,14 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 616.5,
-            "at_mean": 612.1,
+            "forecast": 616.6,
+            "at_mean": 612.2,
             "adjusted_p_value": 0.137628,
             "clear": false
           }
         }
       ],
-      "seen_recently": true
+      "seen_recently": false
     },
     {
       "species": "American Goldfinch",
@@ -201,8 +208,15 @@
         "typical": 238.8,
         "range_80": [
           153.5,
-          400.1
+          400.2
         ],
+        "when_found": {
+          "typical": 294.1,
+          "range_80": [
+            165.6,
+            538.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -213,7 +227,7 @@
           "chance": null,
           "number": {
             "forecast": 238.8,
-            "at_mean": 237.4,
+            "at_mean": 237.5,
             "adjusted_p_value": 0.987221,
             "clear": false
           }
@@ -233,7 +247,7 @@
           "chance": null,
           "number": {
             "forecast": 238.8,
-            "at_mean": 242.1,
+            "at_mean": 242.2,
             "adjusted_p_value": 0.907744,
             "clear": false
           }
@@ -243,7 +257,7 @@
           "chance": null,
           "number": {
             "forecast": 238.8,
-            "at_mean": 244.5,
+            "at_mean": 244.6,
             "adjusted_p_value": 0.775379,
             "clear": false
           }
@@ -273,7 +287,7 @@
           "chance": null,
           "number": {
             "forecast": 238.8,
-            "at_mean": 251.3,
+            "at_mean": 251.4,
             "adjusted_p_value": 0.005952,
             "clear": true
           }
@@ -283,7 +297,7 @@
           "chance": null,
           "number": {
             "forecast": 238.8,
-            "at_mean": 239.1,
+            "at_mean": 239.2,
             "adjusted_p_value": 0.905654,
             "clear": false
           }
@@ -313,6 +327,13 @@
           32.0,
           298.9
         ],
+        "when_found": {
+          "typical": 107.7,
+          "range_80": [
+            33.6,
+            301.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -423,6 +444,13 @@
           488.3,
           955.0
         ],
+        "when_found": {
+          "typical": 676.4,
+          "range_80": [
+            420.3,
+            987.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -463,7 +491,7 @@
           "chance": null,
           "number": {
             "forecast": 668.0,
-            "at_mean": 678.7,
+            "at_mean": 678.8,
             "adjusted_p_value": 0.420797,
             "clear": false
           }
@@ -493,7 +521,7 @@
           "chance": null,
           "number": {
             "forecast": 668.0,
-            "at_mean": 653.0,
+            "at_mean": 653.1,
             "adjusted_p_value": 0.049734,
             "clear": true
           }
@@ -531,8 +559,15 @@
         "typical": 133.9,
         "range_80": [
           65.7,
-          283.7
+          283.6
         ],
+        "when_found": {
+          "typical": 146.2,
+          "range_80": [
+            58.2,
+            282.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -643,6 +678,13 @@
           3.2,
           27.6
         ],
+        "when_found": {
+          "typical": 13.6,
+          "range_80": [
+            4.2,
+            29.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -653,7 +695,7 @@
           "chance": null,
           "number": {
             "forecast": 12.1,
-            "at_mean": 12.2,
+            "at_mean": 12.1,
             "adjusted_p_value": 0.612392,
             "clear": false
           }
@@ -753,6 +795,13 @@
           160.1,
           652.9
         ],
+        "when_found": {
+          "typical": 375.8,
+          "range_80": [
+            190.2,
+            728.9
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -763,7 +812,7 @@
           "chance": null,
           "number": {
             "forecast": 306.4,
-            "at_mean": 313.2,
+            "at_mean": 313.3,
             "adjusted_p_value": 0.538078,
             "clear": false
           }
@@ -773,7 +822,7 @@
           "chance": null,
           "number": {
             "forecast": 306.4,
-            "at_mean": 322.4,
+            "at_mean": 322.5,
             "adjusted_p_value": 0.047691,
             "clear": true
           }
@@ -849,7 +898,7 @@
           }
         }
       ],
-      "seen_recently": false
+      "seen_recently": true
     },
     {
       "species": "Downy Woodpecker",
@@ -863,6 +912,13 @@
           152.8,
           306.4
         ],
+        "when_found": {
+          "typical": 247.8,
+          "range_80": [
+            162.3,
+            334.9
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -893,7 +949,7 @@
           "chance": null,
           "number": {
             "forecast": 220.8,
-            "at_mean": 202.6,
+            "at_mean": 202.7,
             "adjusted_p_value": 0.0,
             "clear": true
           }
@@ -903,7 +959,7 @@
           "chance": null,
           "number": {
             "forecast": 220.8,
-            "at_mean": 223.0,
+            "at_mean": 223.1,
             "adjusted_p_value": 0.505986,
             "clear": false
           }
@@ -971,8 +1027,15 @@
         "typical": 414.3,
         "range_80": [
           167.7,
-          1051.8
+          1051.9
         ],
+        "when_found": {
+          "typical": 342.5,
+          "range_80": [
+            145.6,
+            892.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -983,7 +1046,7 @@
           "chance": null,
           "number": {
             "forecast": 414.3,
-            "at_mean": 396.9,
+            "at_mean": 397.0,
             "adjusted_p_value": 0.069938,
             "clear": false
           }
@@ -1013,7 +1076,7 @@
           "chance": null,
           "number": {
             "forecast": 414.3,
-            "at_mean": 402.1,
+            "at_mean": 402.2,
             "adjusted_p_value": 0.323674,
             "clear": false
           }
@@ -1043,7 +1106,7 @@
           "chance": null,
           "number": {
             "forecast": 414.3,
-            "at_mean": 395.4,
+            "at_mean": 395.5,
             "adjusted_p_value": 0.088522,
             "clear": false
           }
@@ -1083,6 +1146,13 @@
           56.6,
           97.8
         ],
+        "when_found": {
+          "typical": 88.2,
+          "range_80": [
+            61.5,
+            122.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1188,11 +1258,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 530.8,
+        "typical": 530.9,
         "range_80": [
           301.0,
-          991.9
+          992.1
         ],
+        "when_found": {
+          "typical": 553.7,
+          "range_80": [
+            314.6,
+            869.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1202,8 +1279,8 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 530.8,
-            "at_mean": 532.9,
+            "forecast": 530.9,
+            "at_mean": 533.0,
             "adjusted_p_value": 0.907666,
             "clear": false
           }
@@ -1212,8 +1289,8 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 530.8,
-            "at_mean": 525.0,
+            "forecast": 530.9,
+            "at_mean": 525.1,
             "adjusted_p_value": 0.811031,
             "clear": false
           }
@@ -1222,7 +1299,7 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 530.8,
+            "forecast": 530.9,
             "at_mean": 507.2,
             "adjusted_p_value": 0.066946,
             "clear": false
@@ -1232,8 +1309,8 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 530.8,
-            "at_mean": 526.6,
+            "forecast": 530.9,
+            "at_mean": 526.7,
             "adjusted_p_value": 0.716299,
             "clear": false
           }
@@ -1242,7 +1319,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 530.8,
+            "forecast": 530.9,
             "at_mean": 533.5,
             "adjusted_p_value": 0.427289,
             "clear": false
@@ -1252,8 +1329,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 530.8,
-            "at_mean": 530.8,
+            "forecast": 530.9,
+            "at_mean": 530.9,
             "adjusted_p_value": 0.253777,
             "clear": false
           }
@@ -1262,8 +1339,8 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 530.8,
-            "at_mean": 525.6,
+            "forecast": 530.9,
+            "at_mean": 525.7,
             "adjusted_p_value": 0.55105,
             "clear": false
           }
@@ -1272,7 +1349,7 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 530.8,
+            "forecast": 530.9,
             "at_mean": 523.1,
             "adjusted_p_value": 0.016411,
             "clear": true
@@ -1282,8 +1359,8 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 530.8,
-            "at_mean": 528.9,
+            "forecast": 530.9,
+            "at_mean": 529.0,
             "adjusted_p_value": 0.42415,
             "clear": false
           }
@@ -1298,11 +1375,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 1788.7,
+        "typical": 1787.7,
         "range_80": [
-          703.7,
-          4210.3
+          703.3,
+          4208.0
         ],
+        "when_found": {
+          "typical": 2051.3,
+          "range_80": [
+            857.8,
+            4771.6
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1312,8 +1396,8 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1931.7,
+            "forecast": 1787.7,
+            "at_mean": 1930.6,
             "adjusted_p_value": 0.192373,
             "clear": false
           }
@@ -1322,8 +1406,8 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1631.9,
+            "forecast": 1787.7,
+            "at_mean": 1631.0,
             "adjusted_p_value": 0.016122,
             "clear": true
           }
@@ -1332,8 +1416,8 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1886.5,
+            "forecast": 1787.7,
+            "at_mean": 1885.5,
             "adjusted_p_value": 0.103566,
             "clear": false
           }
@@ -1342,8 +1426,8 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1659.7,
+            "forecast": 1787.7,
+            "at_mean": 1658.8,
             "adjusted_p_value": 0.000655,
             "clear": true
           }
@@ -1352,7 +1436,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
+            "forecast": 1787.7,
             "at_mean": 1752.3,
             "adjusted_p_value": 0.12384,
             "clear": false
@@ -1362,8 +1446,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1788.7,
+            "forecast": 1787.7,
+            "at_mean": 1787.7,
             "adjusted_p_value": 0.108855,
             "clear": false
           }
@@ -1372,8 +1456,8 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1705.3,
+            "forecast": 1787.7,
+            "at_mean": 1704.4,
             "adjusted_p_value": 0.096206,
             "clear": false
           }
@@ -1382,8 +1466,8 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1743.9,
+            "forecast": 1787.7,
+            "at_mean": 1742.9,
             "adjusted_p_value": 0.020028,
             "clear": true
           }
@@ -1392,8 +1476,8 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 1788.7,
-            "at_mean": 1790.1,
+            "forecast": 1787.7,
+            "at_mean": 1789.2,
             "adjusted_p_value": 0.802316,
             "clear": false
           }
@@ -1408,11 +1492,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 213.6,
+        "typical": 213.7,
         "range_80": [
-          122.9,
-          325.0
+          123.0,
+          325.2
         ],
+        "when_found": {
+          "typical": 215.3,
+          "range_80": [
+            131.0,
+            361.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1422,8 +1513,8 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 212.6,
+            "forecast": 213.7,
+            "at_mean": 212.7,
             "adjusted_p_value": 0.992058,
             "clear": false
           }
@@ -1432,8 +1523,8 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 219.2,
+            "forecast": 213.7,
+            "at_mean": 219.3,
             "adjusted_p_value": 0.062463,
             "clear": false
           }
@@ -1442,8 +1533,8 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 202.1,
+            "forecast": 213.7,
+            "at_mean": 202.2,
             "adjusted_p_value": 0.131521,
             "clear": false
           }
@@ -1452,8 +1543,8 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 220.7,
+            "forecast": 213.7,
+            "at_mean": 220.8,
             "adjusted_p_value": 0.008988,
             "clear": true
           }
@@ -1462,7 +1553,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 213.6,
+            "forecast": 213.7,
             "at_mean": 217.8,
             "adjusted_p_value": 5.2e-05,
             "clear": true
@@ -1472,8 +1563,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 213.6,
+            "forecast": 213.7,
+            "at_mean": 213.7,
             "adjusted_p_value": 0.647247,
             "clear": false
           }
@@ -1482,8 +1573,8 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 217.5,
+            "forecast": 213.7,
+            "at_mean": 217.6,
             "adjusted_p_value": 0.007508,
             "clear": true
           }
@@ -1492,8 +1583,8 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 213.3,
+            "forecast": 213.7,
+            "at_mean": 213.5,
             "adjusted_p_value": 0.809899,
             "clear": false
           }
@@ -1502,14 +1593,14 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 213.6,
-            "at_mean": 214.5,
+            "forecast": 213.7,
+            "at_mean": 214.6,
             "adjusted_p_value": 0.828263,
             "clear": false
           }
         }
       ],
-      "seen_recently": true
+      "seen_recently": false
     },
     {
       "species": "Pileated Woodpecker",
@@ -1523,6 +1614,13 @@
           9.0,
           29.1
         ],
+        "when_found": {
+          "typical": 16.7,
+          "range_80": [
+            9.5,
+            30.7
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1628,11 +1726,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 105.2,
+        "typical": 105.3,
         "range_80": [
           67.9,
           170.1
         ],
+        "when_found": {
+          "typical": 129.1,
+          "range_80": [
+            79.1,
+            203.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1642,7 +1747,7 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 106.6,
             "adjusted_p_value": 0.127373,
             "clear": false
@@ -1652,7 +1757,7 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 104.0,
             "adjusted_p_value": 0.608325,
             "clear": false
@@ -1662,7 +1767,7 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 101.8,
             "adjusted_p_value": 0.048749,
             "clear": true
@@ -1672,7 +1777,7 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 107.0,
             "adjusted_p_value": 0.437827,
             "clear": false
@@ -1682,7 +1787,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 106.0,
             "adjusted_p_value": 0.026268,
             "clear": true
@@ -1692,8 +1797,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 105.2,
-            "at_mean": 105.2,
+            "forecast": 105.3,
+            "at_mean": 105.3,
             "adjusted_p_value": 0.739749,
             "clear": false
           }
@@ -1702,7 +1807,7 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 103.2,
             "adjusted_p_value": 0.057185,
             "clear": false
@@ -1712,7 +1817,7 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 104.0,
             "adjusted_p_value": 0.003769,
             "clear": true
@@ -1722,7 +1827,7 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 105.2,
+            "forecast": 105.3,
             "at_mean": 104.9,
             "adjusted_p_value": 0.282109,
             "clear": false
@@ -1738,11 +1843,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 193.9,
+        "typical": 194.0,
         "range_80": [
-          140.9,
+          141.0,
           279.1
         ],
+        "when_found": {
+          "typical": 206.8,
+          "range_80": [
+            135.9,
+            294.3
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1752,8 +1864,8 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 193.9,
-            "at_mean": 194.2,
+            "forecast": 194.0,
+            "at_mean": 194.3,
             "adjusted_p_value": 0.975312,
             "clear": false
           }
@@ -1762,7 +1874,7 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 193.9,
+            "forecast": 194.0,
             "at_mean": 189.1,
             "adjusted_p_value": 0.057107,
             "clear": false
@@ -1772,7 +1884,7 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 193.9,
+            "forecast": 194.0,
             "at_mean": 176.3,
             "adjusted_p_value": 1e-06,
             "clear": true
@@ -1782,7 +1894,7 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 193.9,
+            "forecast": 194.0,
             "at_mean": 193.5,
             "adjusted_p_value": 0.749729,
             "clear": false
@@ -1792,7 +1904,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 193.9,
+            "forecast": 194.0,
             "at_mean": 195.3,
             "adjusted_p_value": 0.366653,
             "clear": false
@@ -1802,8 +1914,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 193.9,
-            "at_mean": 193.9,
+            "forecast": 194.0,
+            "at_mean": 194.0,
             "adjusted_p_value": 0.809899,
             "clear": false
           }
@@ -1812,7 +1924,7 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 193.9,
+            "forecast": 194.0,
             "at_mean": 188.6,
             "adjusted_p_value": 6.8e-05,
             "clear": true
@@ -1822,8 +1934,8 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 193.9,
-            "at_mean": 190.7,
+            "forecast": 194.0,
+            "at_mean": 190.8,
             "adjusted_p_value": 0.000629,
             "clear": true
           }
@@ -1832,7 +1944,7 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 193.9,
+            "forecast": 194.0,
             "at_mean": 193.2,
             "adjusted_p_value": 0.444669,
             "clear": false
@@ -1848,11 +1960,18 @@
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 505.1,
+        "typical": 504.7,
         "range_80": [
-          205.2,
-          1044.9
+          205.0,
+          1044.1
         ],
+        "when_found": {
+          "typical": 440.2,
+          "range_80": [
+            224.7,
+            763.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -1867,8 +1986,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 519.8,
+            "forecast": 504.7,
+            "at_mean": 519.3,
             "adjusted_p_value": 0.720534,
             "clear": false
           }
@@ -1882,8 +2001,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 485.6,
+            "forecast": 504.7,
+            "at_mean": 485.2,
             "adjusted_p_value": 0.31694,
             "clear": false
           }
@@ -1897,8 +2016,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 447.3,
+            "forecast": 504.7,
+            "at_mean": 447.0,
             "adjusted_p_value": 0.067123,
             "clear": false
           }
@@ -1912,8 +2031,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 488.8,
+            "forecast": 504.7,
+            "at_mean": 488.4,
             "adjusted_p_value": 0.647247,
             "clear": false
           }
@@ -1927,7 +2046,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
+            "forecast": 504.7,
             "at_mean": 490.2,
             "adjusted_p_value": 0.198648,
             "clear": false
@@ -1942,8 +2061,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 505.1,
+            "forecast": 504.7,
+            "at_mean": 504.7,
             "adjusted_p_value": 0.411844,
             "clear": false
           }
@@ -1957,8 +2076,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 497.0,
+            "forecast": 504.7,
+            "at_mean": 496.6,
             "adjusted_p_value": 0.205859,
             "clear": false
           }
@@ -1972,8 +2091,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 499.5,
+            "forecast": 504.7,
+            "at_mean": 499.1,
             "adjusted_p_value": 0.585024,
             "clear": false
           }
@@ -1987,8 +2106,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 505.1,
-            "at_mean": 506.7,
+            "forecast": 504.7,
+            "at_mean": 506.3,
             "adjusted_p_value": 0.773919,
             "clear": false
           }
@@ -2008,6 +2127,13 @@
           1.4,
           6.9
         ],
+        "when_found": {
+          "typical": 3.4,
+          "range_80": [
+            1.6,
+            6.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2163,6 +2289,13 @@
           38.2,
           137.4
         ],
+        "when_found": {
+          "typical": 62.1,
+          "range_80": [
+            32.5,
+            100.7
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2271,8 +2404,15 @@
         "typical": 36.2,
         "range_80": [
           1.4,
-          598.0
+          597.5
         ],
+        "when_found": {
+          "typical": 33.9,
+          "range_80": [
+            1.0,
+            583.7
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2393,7 +2533,7 @@
           },
           "number": {
             "forecast": 36.2,
-            "at_mean": 35.7,
+            "at_mean": 35.6,
             "adjusted_p_value": 0.680431,
             "clear": false
           }
@@ -2428,6 +2568,13 @@
           5.4,
           208.2
         ],
+        "when_found": {
+          "typical": 32.9,
+          "range_80": [
+            7.3,
+            104.2
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2488,7 +2635,7 @@
           },
           "number": {
             "forecast": 42.4,
-            "at_mean": 41.8,
+            "at_mean": 41.7,
             "adjusted_p_value": 0.898834,
             "clear": false
           }
@@ -2563,7 +2710,7 @@
           },
           "number": {
             "forecast": 42.4,
-            "at_mean": 42.7,
+            "at_mean": 42.6,
             "adjusted_p_value": 0.915908,
             "clear": false
           }
@@ -2578,11 +2725,18 @@
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 56.5,
+        "typical": 56.4,
         "range_80": [
           8.7,
-          710.7
+          709.0
         ],
+        "when_found": {
+          "typical": 53.3,
+          "range_80": [
+            6.3,
+            346.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2597,8 +2751,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 53.2,
+            "forecast": 56.4,
+            "at_mean": 53.1,
             "adjusted_p_value": 0.417701,
             "clear": false
           }
@@ -2607,13 +2761,13 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.973,
-            "at_mean": 0.968,
+            "at_mean": 0.967,
             "adjusted_p_value": 0.027081,
             "clear": true
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 51.5,
+            "forecast": 56.4,
+            "at_mean": 51.4,
             "adjusted_p_value": 0.21104,
             "clear": false
           }
@@ -2627,8 +2781,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 55.2,
+            "forecast": 56.4,
+            "at_mean": 55.0,
             "adjusted_p_value": 0.685787,
             "clear": false
           }
@@ -2642,8 +2796,8 @@
             "clear": true
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 44.1,
+            "forecast": 56.4,
+            "at_mean": 44.0,
             "adjusted_p_value": 1.9e-05,
             "clear": true
           }
@@ -2657,7 +2811,7 @@
             "clear": true
           },
           "number": {
-            "forecast": 56.5,
+            "forecast": 56.4,
             "at_mean": 51.6,
             "adjusted_p_value": 0.000351,
             "clear": true
@@ -2672,8 +2826,8 @@
             "clear": true
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 56.5,
+            "forecast": 56.4,
+            "at_mean": 56.4,
             "adjusted_p_value": 1e-06,
             "clear": true
           }
@@ -2687,8 +2841,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 53.3,
+            "forecast": 56.4,
+            "at_mean": 53.1,
             "adjusted_p_value": 0.802979,
             "clear": false
           }
@@ -2702,8 +2856,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 57.1,
+            "forecast": 56.4,
+            "at_mean": 57.0,
             "adjusted_p_value": 0.611688,
             "clear": false
           }
@@ -2717,8 +2871,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 56.5,
-            "at_mean": 55.5,
+            "forecast": 56.4,
+            "at_mean": 55.3,
             "adjusted_p_value": 0.424279,
             "clear": false
           }
@@ -2733,11 +2887,18 @@
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 213.3,
+        "typical": 213.4,
         "range_80": [
           88.4,
-          458.9
+          459.0
         ],
+        "when_found": {
+          "typical": 250.9,
+          "range_80": [
+            105.3,
+            500.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2752,8 +2913,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
-            "at_mean": 209.3,
+            "forecast": 213.4,
+            "at_mean": 209.4,
             "adjusted_p_value": 0.396621,
             "clear": false
           }
@@ -2767,8 +2928,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
-            "at_mean": 214.8,
+            "forecast": 213.4,
+            "at_mean": 214.9,
             "adjusted_p_value": 0.845046,
             "clear": false
           }
@@ -2782,7 +2943,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
+            "forecast": 213.4,
             "at_mean": 226.3,
             "adjusted_p_value": 0.000758,
             "clear": true
@@ -2797,8 +2958,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
-            "at_mean": 205.3,
+            "forecast": 213.4,
+            "at_mean": 205.4,
             "adjusted_p_value": 0.000634,
             "clear": true
           }
@@ -2812,7 +2973,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
+            "forecast": 213.4,
             "at_mean": 215.2,
             "adjusted_p_value": 0.567291,
             "clear": false
@@ -2827,8 +2988,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
-            "at_mean": 213.3,
+            "forecast": 213.4,
+            "at_mean": 213.4,
             "adjusted_p_value": 0.686153,
             "clear": false
           }
@@ -2842,8 +3003,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
-            "at_mean": 202.0,
+            "forecast": 213.4,
+            "at_mean": 202.1,
             "adjusted_p_value": 0.00194,
             "clear": true
           }
@@ -2857,7 +3018,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
+            "forecast": 213.4,
             "at_mean": 206.1,
             "adjusted_p_value": 0.0,
             "clear": true
@@ -2872,7 +3033,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 213.3,
+            "forecast": 213.4,
             "at_mean": 210.0,
             "adjusted_p_value": 0.021433,
             "clear": true
@@ -2888,11 +3049,18 @@
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 247.8,
+        "typical": 248.0,
         "range_80": [
-          52.9,
-          1407.7
+          53.0,
+          1409.1
         ],
+        "when_found": {
+          "typical": 105.4,
+          "range_80": [
+            60.3,
+            210.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -2907,8 +3075,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 231.3,
+            "forecast": 248.0,
+            "at_mean": 231.6,
             "adjusted_p_value": 0.178693,
             "clear": false
           }
@@ -2922,8 +3090,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 259.7,
+            "forecast": 248.0,
+            "at_mean": 259.9,
             "adjusted_p_value": 0.402617,
             "clear": false
           }
@@ -2937,8 +3105,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 244.0,
+            "forecast": 248.0,
+            "at_mean": 244.3,
             "adjusted_p_value": 0.890133,
             "clear": false
           }
@@ -2952,8 +3120,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 243.9,
+            "forecast": 248.0,
+            "at_mean": 244.2,
             "adjusted_p_value": 0.909172,
             "clear": false
           }
@@ -2967,7 +3135,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
+            "forecast": 248.0,
             "at_mean": 257.3,
             "adjusted_p_value": 0.007904,
             "clear": true
@@ -2982,8 +3150,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 247.8,
+            "forecast": 248.0,
+            "at_mean": 248.0,
             "adjusted_p_value": 0.048157,
             "clear": true
           }
@@ -2997,8 +3165,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 249.5,
+            "forecast": 248.0,
+            "at_mean": 249.8,
             "adjusted_p_value": 0.479747,
             "clear": false
           }
@@ -3007,13 +3175,13 @@
           "input": "rain_falling",
           "chance": {
             "forecast": 0.967,
-            "at_mean": 0.964,
+            "at_mean": 0.965,
             "adjusted_p_value": 0.412165,
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 239.5,
+            "forecast": 248.0,
+            "at_mean": 239.8,
             "adjusted_p_value": 0.013911,
             "clear": true
           }
@@ -3027,8 +3195,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 247.8,
-            "at_mean": 245.2,
+            "forecast": 248.0,
+            "at_mean": 245.4,
             "adjusted_p_value": 0.961862,
             "clear": false
           }
@@ -3048,6 +3216,13 @@
           1.6,
           150.3
         ],
+        "when_found": {
+          "typical": 21.3,
+          "range_80": [
+            1.8,
+            157.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3058,7 +3233,7 @@
           "chance": null,
           "number": {
             "forecast": 23.8,
-            "at_mean": 21.9,
+            "at_mean": 21.8,
             "adjusted_p_value": 0.069549,
             "clear": false
           }
@@ -3158,6 +3333,13 @@
           10.7,
           83.2
         ],
+        "when_found": {
+          "typical": 21.1,
+          "range_80": [
+            7.4,
+            75.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3173,7 +3355,7 @@
           },
           "number": {
             "forecast": 26.5,
-            "at_mean": 26.3,
+            "at_mean": 26.2,
             "adjusted_p_value": 0.674266,
             "clear": false
           }
@@ -3313,6 +3495,13 @@
           5.2,
           35.6
         ],
+        "when_found": {
+          "typical": 18.9,
+          "range_80": [
+            10.7,
+            40.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3358,7 +3547,7 @@
           },
           "number": {
             "forecast": 15.3,
-            "at_mean": 15.0,
+            "at_mean": 14.9,
             "adjusted_p_value": 0.227934,
             "clear": false
           }
@@ -3463,11 +3652,18 @@
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 162.2,
+        "typical": 162.3,
         "range_80": [
           48.7,
-          610.5
+          611.0
         ],
+        "when_found": {
+          "typical": 113.5,
+          "range_80": [
+            35.8,
+            290.9
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3482,8 +3678,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 158.2,
+            "forecast": 162.3,
+            "at_mean": 158.3,
             "adjusted_p_value": 0.778224,
             "clear": false
           }
@@ -3497,8 +3693,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 165.2,
+            "forecast": 162.3,
+            "at_mean": 165.4,
             "adjusted_p_value": 0.606241,
             "clear": false
           }
@@ -3512,8 +3708,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 160.6,
+            "forecast": 162.3,
+            "at_mean": 160.8,
             "adjusted_p_value": 0.905654,
             "clear": false
           }
@@ -3527,8 +3723,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 171.9,
+            "forecast": 162.3,
+            "at_mean": 172.0,
             "adjusted_p_value": 0.427289,
             "clear": false
           }
@@ -3542,7 +3738,7 @@
             "clear": true
           },
           "number": {
-            "forecast": 162.2,
+            "forecast": 162.3,
             "at_mean": 167.2,
             "adjusted_p_value": 0.001087,
             "clear": true
@@ -3557,8 +3753,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 162.2,
+            "forecast": 162.3,
+            "at_mean": 162.3,
             "adjusted_p_value": 0.637496,
             "clear": false
           }
@@ -3572,8 +3768,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 163.7,
+            "forecast": 162.3,
+            "at_mean": 163.8,
             "adjusted_p_value": 0.246449,
             "clear": false
           }
@@ -3587,8 +3783,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 163.5,
+            "forecast": 162.3,
+            "at_mean": 163.7,
             "adjusted_p_value": 0.730312,
             "clear": false
           }
@@ -3602,8 +3798,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 162.2,
-            "at_mean": 160.5,
+            "forecast": 162.3,
+            "at_mean": 160.6,
             "adjusted_p_value": 0.356263,
             "clear": false
           }
@@ -3618,11 +3814,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 963.5,
+        "typical": 963.7,
         "range_80": [
-          232.5,
-          4506.7
+          232.6,
+          4507.5
         ],
+        "when_found": {
+          "typical": 1235.5,
+          "range_80": [
+            277.5,
+            4949.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3632,8 +3835,8 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 980.3,
+            "forecast": 963.7,
+            "at_mean": 980.5,
             "adjusted_p_value": 0.882982,
             "clear": false
           }
@@ -3642,8 +3845,8 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 938.2,
+            "forecast": 963.7,
+            "at_mean": 938.4,
             "adjusted_p_value": 0.612392,
             "clear": false
           }
@@ -3652,8 +3855,8 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 947.5,
+            "forecast": 963.7,
+            "at_mean": 947.6,
             "adjusted_p_value": 0.907744,
             "clear": false
           }
@@ -3662,8 +3865,8 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 1013.2,
+            "forecast": 963.7,
+            "at_mean": 1013.4,
             "adjusted_p_value": 0.685787,
             "clear": false
           }
@@ -3672,7 +3875,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 963.5,
+            "forecast": 963.7,
             "at_mean": 970.2,
             "adjusted_p_value": 0.740018,
             "clear": false
@@ -3682,8 +3885,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 963.5,
+            "forecast": 963.7,
+            "at_mean": 963.7,
             "adjusted_p_value": 0.528511,
             "clear": false
           }
@@ -3692,8 +3895,8 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 944.1,
+            "forecast": 963.7,
+            "at_mean": 944.3,
             "adjusted_p_value": 0.917618,
             "clear": false
           }
@@ -3702,8 +3905,8 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 972.2,
+            "forecast": 963.7,
+            "at_mean": 972.3,
             "adjusted_p_value": 0.603286,
             "clear": false
           }
@@ -3712,8 +3915,8 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 963.5,
-            "at_mean": 947.6,
+            "forecast": 963.7,
+            "at_mean": 947.8,
             "adjusted_p_value": 0.01984,
             "clear": true
           }
@@ -3728,11 +3931,18 @@
       "model": "found_rate",
       "added_input": null,
       "number": {
-        "typical": 3338.3,
+        "typical": 3334.7,
         "range_80": [
-          586.2,
-          12934.7
+          585.6,
+          12920.5
         ],
+        "when_found": {
+          "typical": 2455.0,
+          "range_80": [
+            396.1,
+            10865.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3742,8 +3952,8 @@
           "input": "low_f",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3360.3,
+            "forecast": 3334.7,
+            "at_mean": 3356.5,
             "adjusted_p_value": 0.912003,
             "clear": false
           }
@@ -3752,8 +3962,8 @@
           "input": "high_f",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3170.7,
+            "forecast": 3334.7,
+            "at_mean": 3167.2,
             "adjusted_p_value": 0.462673,
             "clear": false
           }
@@ -3762,8 +3972,8 @@
           "input": "max_wind_mph",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3279.7,
+            "forecast": 3334.7,
+            "at_mean": 3276.1,
             "adjusted_p_value": 0.177097,
             "clear": false
           }
@@ -3772,8 +3982,8 @@
           "input": "snow_depth_in",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 2301.6,
+            "forecast": 3334.7,
+            "at_mean": 2299.1,
             "adjusted_p_value": 0.0,
             "clear": true
           }
@@ -3782,7 +3992,7 @@
           "input": "still_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
+            "forecast": 3334.7,
             "at_mean": 3202.6,
             "adjusted_p_value": 8.5e-05,
             "clear": true
@@ -3792,8 +4002,8 @@
           "input": "moving_water_frozen",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3338.3,
+            "forecast": 3334.7,
+            "at_mean": 3334.7,
             "adjusted_p_value": 0.261545,
             "clear": false
           }
@@ -3802,8 +4012,8 @@
           "input": "snow_falling",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3297.7,
+            "forecast": 3334.7,
+            "at_mean": 3294.0,
             "adjusted_p_value": 0.470545,
             "clear": false
           }
@@ -3812,8 +4022,8 @@
           "input": "rain_falling",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3208.7,
+            "forecast": 3334.7,
+            "at_mean": 3205.1,
             "adjusted_p_value": 0.119392,
             "clear": false
           }
@@ -3822,14 +4032,14 @@
           "input": "fog",
           "chance": null,
           "number": {
-            "forecast": 3338.3,
-            "at_mean": 3321.2,
+            "forecast": 3334.7,
+            "at_mean": 3317.6,
             "adjusted_p_value": 0.603286,
             "clear": false
           }
         }
       ],
-      "seen_recently": true
+      "seen_recently": false
     },
     {
       "species": "Northern Shrike",
@@ -3843,6 +4053,13 @@
           2.1,
           10.4
         ],
+        "when_found": {
+          "typical": 4.7,
+          "range_80": [
+            2.1,
+            9.6
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3948,11 +4165,18 @@
       "model": "pooled",
       "added_input": null,
       "number": {
-        "typical": 483.5,
+        "typical": 483.3,
         "range_80": [
           213.4,
-          1349.4
+          1348.9
         ],
+        "when_found": {
+          "typical": 385.5,
+          "range_80": [
+            110.8,
+            1391.2
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -3967,8 +4191,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 482.2,
+            "forecast": 483.3,
+            "at_mean": 482.0,
             "adjusted_p_value": 0.31694,
             "clear": false
           }
@@ -3982,8 +4206,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 481.2,
+            "forecast": 483.3,
+            "at_mean": 481.0,
             "adjusted_p_value": 0.887158,
             "clear": false
           }
@@ -3997,8 +4221,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 488.2,
+            "forecast": 483.3,
+            "at_mean": 488.0,
             "adjusted_p_value": 0.800021,
             "clear": false
           }
@@ -4012,8 +4236,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 464.2,
+            "forecast": 483.3,
+            "at_mean": 464.0,
             "adjusted_p_value": 0.141876,
             "clear": false
           }
@@ -4027,7 +4251,7 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
+            "forecast": 483.3,
             "at_mean": 476.1,
             "adjusted_p_value": 0.01224,
             "clear": true
@@ -4042,8 +4266,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 483.5,
+            "forecast": 483.3,
+            "at_mean": 483.3,
             "adjusted_p_value": 0.276845,
             "clear": false
           }
@@ -4057,8 +4281,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 478.1,
+            "forecast": 483.3,
+            "at_mean": 477.9,
             "adjusted_p_value": 0.955997,
             "clear": false
           }
@@ -4072,8 +4296,8 @@
             "clear": false
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 484.4,
+            "forecast": 483.3,
+            "at_mean": 484.2,
             "adjusted_p_value": 0.719122,
             "clear": false
           }
@@ -4087,8 +4311,8 @@
             "clear": true
           },
           "number": {
-            "forecast": 483.5,
-            "at_mean": 478.0,
+            "forecast": 483.3,
+            "at_mean": 477.8,
             "adjusted_p_value": 0.018381,
             "clear": true
           }
@@ -4108,6 +4332,13 @@
           1.2,
           12.1
         ],
+        "when_found": {
+          "typical": 2.7,
+          "range_80": [
+            1.0,
+            9.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -4261,8 +4492,15 @@
         "typical": 2.8,
         "range_80": [
           1.3,
-          6.8
+          6.9
         ],
+        "when_found": {
+          "typical": 2.6,
+          "range_80": [
+            1.1,
+            5.3
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -4287,7 +4525,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.946,
-            "at_mean": 0.945,
+            "at_mean": 0.946,
             "adjusted_p_value": 0.984068,
             "clear": false
           },
@@ -4418,6 +4656,13 @@
           1.9,
           9.0
         ],
+        "when_found": {
+          "typical": 3.8,
+          "range_80": [
+            2.1,
+            7.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -4573,6 +4818,13 @@
           1.9,
           28.1
         ],
+        "when_found": {
+          "typical": 13.0,
+          "range_80": [
+            4.4,
+            34.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -4683,6 +4935,13 @@
           1.4,
           9.8
         ],
+        "when_found": {
+          "typical": 3.5,
+          "range_80": [
+            1.3,
+            8.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -4828,7 +5087,7 @@
     },
     {
       "species": "Great Horned Owl",
-      "chance": 0.91,
+      "chance": 0.911,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
@@ -4838,6 +5097,13 @@
           0.4,
           7.9
         ],
+        "when_found": {
+          "typical": 3.5,
+          "range_80": [
+            1.3,
+            6.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -4846,7 +5112,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.917,
             "adjusted_p_value": 0.197591,
             "clear": false
@@ -4861,7 +5127,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.901,
             "adjusted_p_value": 0.186894,
             "clear": false
@@ -4876,7 +5142,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.879,
             "adjusted_p_value": 0.000782,
             "clear": true
@@ -4891,7 +5157,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.905,
             "adjusted_p_value": 0.403144,
             "clear": false
@@ -4906,7 +5172,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.911,
             "adjusted_p_value": 0.941845,
             "clear": false
@@ -4921,8 +5187,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.91,
-            "at_mean": 0.91,
+            "forecast": 0.911,
+            "at_mean": 0.911,
             "adjusted_p_value": 0.818252,
             "clear": false
           },
@@ -4936,7 +5202,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.909,
             "adjusted_p_value": 0.879648,
             "clear": false
@@ -4951,7 +5217,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.907,
             "adjusted_p_value": 0.262849,
             "clear": false
@@ -4966,7 +5232,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.91,
+            "forecast": 0.911,
             "at_mean": 0.91,
             "adjusted_p_value": 0.557591,
             "clear": false
@@ -4993,6 +5259,13 @@
           0.4,
           15.5
         ],
+        "when_found": {
+          "typical": 9.2,
+          "range_80": [
+            2.8,
+            27.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5148,6 +5421,13 @@
           0.5,
           2.7
         ],
+        "when_found": {
+          "typical": 1.2,
+          "range_80": [
+            1.0,
+            2.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5172,7 +5452,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.829,
-            "at_mean": 0.83,
+            "at_mean": 0.831,
             "adjusted_p_value": 0.941233,
             "clear": false
           },
@@ -5277,7 +5557,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.829,
-            "at_mean": 0.826,
+            "at_mean": 0.827,
             "adjusted_p_value": 0.671685,
             "clear": false
           },
@@ -5303,6 +5583,13 @@
           0.2,
           2.5
         ],
+        "when_found": {
+          "typical": 1.7,
+          "range_80": [
+            1.3,
+            2.7
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5458,6 +5745,13 @@
           0.0,
           18.3
         ],
+        "when_found": {
+          "typical": 3.7,
+          "range_80": [
+            1.0,
+            22.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5603,7 +5897,7 @@
     },
     {
       "species": "Red-shouldered Hawk",
-      "chance": 0.792,
+      "chance": 0.793,
       "band": "likely",
       "model": "pooled",
       "added_input": null,
@@ -5613,6 +5907,13 @@
           0.4,
           2.0
         ],
+        "when_found": {
+          "typical": 1.2,
+          "range_80": [
+            1.0,
+            2.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5621,7 +5922,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.81,
             "adjusted_p_value": 0.3651,
             "clear": false
@@ -5636,7 +5937,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.773,
             "adjusted_p_value": 0.126111,
             "clear": false
@@ -5651,7 +5952,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.771,
             "adjusted_p_value": 0.317408,
             "clear": false
@@ -5666,7 +5967,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.784,
             "adjusted_p_value": 0.722984,
             "clear": false
@@ -5681,7 +5982,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.796,
             "adjusted_p_value": 0.469672,
             "clear": false
@@ -5696,8 +5997,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.792,
-            "at_mean": 0.792,
+            "forecast": 0.793,
+            "at_mean": 0.793,
             "adjusted_p_value": 0.316571,
             "clear": false
           },
@@ -5711,7 +6012,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.788,
             "adjusted_p_value": 0.864132,
             "clear": false
@@ -5726,7 +6027,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.79,
             "adjusted_p_value": 0.707786,
             "clear": false
@@ -5741,7 +6042,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.792,
+            "forecast": 0.793,
             "at_mean": 0.789,
             "adjusted_p_value": 0.20065,
             "clear": false
@@ -5768,6 +6069,13 @@
           0.2,
           4.7
         ],
+        "when_found": {
+          "typical": 2.5,
+          "range_80": [
+            1.1,
+            5.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5897,7 +6205,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.779,
-            "at_mean": 0.776,
+            "at_mean": 0.777,
             "adjusted_p_value": 0.26101,
             "clear": false
           },
@@ -5923,6 +6231,13 @@
           0.2,
           4.5
         ],
+        "when_found": {
+          "typical": 2.3,
+          "range_80": [
+            1.3,
+            4.2
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -5932,7 +6247,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.769,
-            "at_mean": 0.766,
+            "at_mean": 0.767,
             "adjusted_p_value": 0.972281,
             "clear": false
           },
@@ -5947,7 +6262,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.769,
-            "at_mean": 0.738,
+            "at_mean": 0.739,
             "adjusted_p_value": 0.175441,
             "clear": false
           },
@@ -6078,6 +6393,13 @@
           0.3,
           24.1
         ],
+        "when_found": {
+          "typical": 7.6,
+          "range_80": [
+            1.9,
+            28.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -6207,7 +6529,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.75,
-            "at_mean": 0.751,
+            "at_mean": 0.75,
             "adjusted_p_value": 0.940666,
             "clear": false
           },
@@ -6233,6 +6555,13 @@
           0.4,
           7.5
         ],
+        "when_found": {
+          "typical": 2.6,
+          "range_80": [
+            1.0,
+            7.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -6287,7 +6616,7 @@
           "input": "snow_depth_in",
           "chance": {
             "forecast": 0.732,
-            "at_mean": 0.721,
+            "at_mean": 0.72,
             "adjusted_p_value": 0.35308,
             "clear": false
           },
@@ -6388,6 +6717,13 @@
           0.0,
           42.8
         ],
+        "when_found": {
+          "typical": 5.7,
+          "range_80": [
+            1.0,
+            32.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -6543,6 +6879,13 @@
           0.0,
           4.6
         ],
+        "when_found": {
+          "typical": 3.7,
+          "range_80": [
+            2.2,
+            7.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -6642,7 +6985,7 @@
           "input": "snow_falling",
           "chance": {
             "forecast": 0.684,
-            "at_mean": 0.69,
+            "at_mean": 0.691,
             "adjusted_p_value": 0.768855,
             "clear": false
           },
@@ -6672,7 +7015,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.684,
-            "at_mean": 0.679,
+            "at_mean": 0.68,
             "adjusted_p_value": 0.576058,
             "clear": false
           },
@@ -6698,6 +7041,13 @@
           0.9,
           15.4
         ],
+        "when_found": {
+          "typical": 14.5,
+          "range_80": [
+            5.9,
+            27.9
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -6797,7 +7147,7 @@
           "input": "snow_falling",
           "chance": {
             "forecast": 0.682,
-            "at_mean": 0.676,
+            "at_mean": 0.677,
             "adjusted_p_value": 0.914674,
             "clear": false
           },
@@ -6853,6 +7203,13 @@
           0.2,
           1.8
         ],
+        "when_found": {
+          "typical": 1.6,
+          "range_80": [
+            1.1,
+            2.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7008,6 +7365,13 @@
           0.0,
           5.4
         ],
+        "when_found": {
+          "typical": 3.3,
+          "range_80": [
+            1.0,
+            11.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7163,6 +7527,13 @@
           0.1,
           1.6
         ],
+        "when_found": {
+          "typical": 1.5,
+          "range_80": [
+            1.1,
+            2.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7187,7 +7558,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.569,
-            "at_mean": 0.549,
+            "at_mean": 0.55,
             "adjusted_p_value": 0.617166,
             "clear": false
           },
@@ -7318,6 +7689,13 @@
           0.0,
           5.1
         ],
+        "when_found": {
+          "typical": 3.8,
+          "range_80": [
+            1.0,
+            25.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7327,7 +7705,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.513,
-            "at_mean": 0.507,
+            "at_mean": 0.506,
             "adjusted_p_value": 0.995241,
             "clear": false
           },
@@ -7342,7 +7720,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.513,
-            "at_mean": 0.496,
+            "at_mean": 0.495,
             "adjusted_p_value": 0.557591,
             "clear": false
           },
@@ -7473,6 +7851,13 @@
           0.0,
           4.5
         ],
+        "when_found": {
+          "typical": 2.4,
+          "range_80": [
+            1.0,
+            7.3
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7527,7 +7912,7 @@
           "input": "snow_depth_in",
           "chance": {
             "forecast": 0.493,
-            "at_mean": 0.472,
+            "at_mean": 0.471,
             "adjusted_p_value": 0.687601,
             "clear": false
           },
@@ -7628,6 +8013,13 @@
           0.1,
           1.9
         ],
+        "when_found": {
+          "typical": 1.3,
+          "range_80": [
+            1.0,
+            2.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7783,6 +8175,13 @@
           0.0,
           2.3
         ],
+        "when_found": {
+          "typical": 2.1,
+          "range_80": [
+            1.0,
+            4.5
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7928,7 +8327,7 @@
     },
     {
       "species": "American Kestrel",
-      "chance": 0.435,
+      "chance": 0.434,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
@@ -7938,6 +8337,13 @@
           0.0,
           2.2
         ],
+        "when_found": {
+          "typical": 1.3,
+          "range_80": [
+            1.0,
+            3.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -7946,7 +8352,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.446,
             "adjusted_p_value": 0.842125,
             "clear": false
@@ -7961,7 +8367,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.391,
             "adjusted_p_value": 0.008125,
             "clear": true
@@ -7976,7 +8382,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.414,
             "adjusted_p_value": 0.656796,
             "clear": false
@@ -7991,7 +8397,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.414,
             "adjusted_p_value": 0.063689,
             "clear": false
@@ -8006,7 +8412,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.425,
             "adjusted_p_value": 0.01868,
             "clear": true
@@ -8021,8 +8427,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.435,
-            "at_mean": 0.435,
+            "forecast": 0.434,
+            "at_mean": 0.434,
             "adjusted_p_value": 0.681747,
             "clear": false
           },
@@ -8036,7 +8442,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.432,
             "adjusted_p_value": 0.827837,
             "clear": false
@@ -8051,7 +8457,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.424,
             "adjusted_p_value": 0.238451,
             "clear": false
@@ -8066,7 +8472,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.433,
             "adjusted_p_value": 0.816412,
             "clear": false
@@ -8083,7 +8489,7 @@
     },
     {
       "species": "American Coot",
-      "chance": 0.435,
+      "chance": 0.434,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
@@ -8093,6 +8499,13 @@
           0.2,
           3.2
         ],
+        "when_found": {
+          "typical": 2.7,
+          "range_80": [
+            1.2,
+            5.6
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -8101,7 +8514,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.4,
             "adjusted_p_value": 0.243526,
             "clear": false
@@ -8116,7 +8529,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.427,
             "adjusted_p_value": 0.906118,
             "clear": false
@@ -8131,8 +8544,8 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.435,
-            "at_mean": 0.454,
+            "forecast": 0.434,
+            "at_mean": 0.453,
             "adjusted_p_value": 0.527068,
             "clear": false
           },
@@ -8146,8 +8559,8 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.435,
-            "at_mean": 0.402,
+            "forecast": 0.434,
+            "at_mean": 0.401,
             "adjusted_p_value": 0.349386,
             "clear": false
           },
@@ -8161,7 +8574,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.424,
             "adjusted_p_value": 0.161706,
             "clear": false
@@ -8176,8 +8589,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.435,
-            "at_mean": 0.435,
+            "forecast": 0.434,
+            "at_mean": 0.434,
             "adjusted_p_value": 0.060238,
             "clear": false
           },
@@ -8191,7 +8604,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.432,
             "adjusted_p_value": 0.884731,
             "clear": false
@@ -8206,7 +8619,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.425,
             "adjusted_p_value": 0.761706,
             "clear": false
@@ -8221,7 +8634,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.435,
+            "forecast": 0.434,
             "at_mean": 0.435,
             "adjusted_p_value": 0.953995,
             "clear": false
@@ -8350,6 +8763,13 @@
           0.0,
           3.4
         ],
+        "when_found": {
+          "typical": 9.5,
+          "range_80": [
+            5.0,
+            18.9
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -8359,7 +8779,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.391,
-            "at_mean": 0.377,
+            "at_mean": 0.376,
             "adjusted_p_value": 0.633896,
             "clear": false
           },
@@ -8607,6 +9027,13 @@
           0.0,
           5.4
         ],
+        "when_found": {
+          "typical": 2.4,
+          "range_80": [
+            1.0,
+            10.3
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -8752,7 +9179,7 @@
     },
     {
       "species": "Iceland Gull",
-      "chance": 0.356,
+      "chance": 0.355,
       "band": "possible",
       "model": "pooled",
       "added_input": null,
@@ -8762,6 +9189,13 @@
           0.0,
           1.7
         ],
+        "when_found": {
+          "typical": 3.8,
+          "range_80": [
+            1.5,
+            8.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -8770,7 +9204,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.315,
             "adjusted_p_value": 0.151082,
             "clear": false
@@ -8785,7 +9219,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.371,
             "adjusted_p_value": 0.797689,
             "clear": false
@@ -8800,7 +9234,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.316,
             "adjusted_p_value": 0.531115,
             "clear": false
@@ -8815,7 +9249,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.349,
             "adjusted_p_value": 0.875645,
             "clear": false
@@ -8830,7 +9264,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.346,
             "adjusted_p_value": 0.419701,
             "clear": false
@@ -8845,8 +9279,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.356,
-            "at_mean": 0.356,
+            "forecast": 0.355,
+            "at_mean": 0.355,
             "adjusted_p_value": 0.767532,
             "clear": false
           },
@@ -8860,7 +9294,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.342,
             "adjusted_p_value": 0.671685,
             "clear": false
@@ -8875,8 +9309,8 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.356,
-            "at_mean": 0.354,
+            "forecast": 0.355,
+            "at_mean": 0.353,
             "adjusted_p_value": 0.857547,
             "clear": false
           },
@@ -8890,7 +9324,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.356,
+            "forecast": 0.355,
             "at_mean": 0.349,
             "adjusted_p_value": 0.50081,
             "clear": false
@@ -8917,6 +9351,13 @@
           0.0,
           1.4
         ],
+        "when_found": {
+          "typical": 1.7,
+          "range_80": [
+            1.0,
+            3.8
+          ]
+        },
         "model": "without_weather",
         "added_input": "lakes_frozen_share"
       },
@@ -8986,7 +9427,7 @@
           "input": "snow_falling",
           "chance": {
             "forecast": 0.355,
-            "at_mean": 0.343,
+            "at_mean": 0.344,
             "adjusted_p_value": 0.725727,
             "clear": false
           },
@@ -9027,6 +9468,13 @@
           0.0,
           2.5
         ],
+        "when_found": {
+          "typical": 2.2,
+          "range_80": [
+            1.0,
+            6.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -9051,7 +9499,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.304,
-            "at_mean": 0.299,
+            "at_mean": 0.298,
             "adjusted_p_value": 0.830055,
             "clear": false
           },
@@ -9182,6 +9630,13 @@
           0.2,
           3.0
         ],
+        "when_found": {
+          "typical": 3.1,
+          "range_80": [
+            1.4,
+            8.6
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -9191,7 +9646,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.293,
-            "at_mean": 0.297,
+            "at_mean": 0.296,
             "adjusted_p_value": 0.935628,
             "clear": false
           },
@@ -9206,7 +9661,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.293,
-            "at_mean": 0.268,
+            "at_mean": 0.267,
             "adjusted_p_value": 0.258923,
             "clear": false
           },
@@ -9311,7 +9766,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.293,
-            "at_mean": 0.288,
+            "at_mean": 0.287,
             "adjusted_p_value": 0.426158,
             "clear": false
           },
@@ -9337,6 +9792,13 @@
           0.0,
           22.0
         ],
+        "when_found": {
+          "typical": 4.3,
+          "range_80": [
+            1.0,
+            52.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -9492,6 +9954,13 @@
           0.0,
           2.3
         ],
+        "when_found": {
+          "typical": 1.8,
+          "range_80": [
+            1.0,
+            4.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -9531,7 +10000,7 @@
           "input": "max_wind_mph",
           "chance": {
             "forecast": 0.28,
-            "at_mean": 0.264,
+            "at_mean": 0.263,
             "adjusted_p_value": 0.075239,
             "clear": false
           },
@@ -9606,7 +10075,7 @@
           "input": "rain_falling",
           "chance": {
             "forecast": 0.28,
-            "at_mean": 0.28,
+            "at_mean": 0.279,
             "adjusted_p_value": 0.722984,
             "clear": false
           },
@@ -9621,7 +10090,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.28,
-            "at_mean": 0.278,
+            "at_mean": 0.277,
             "adjusted_p_value": 0.725185,
             "clear": false
           },
@@ -9637,7 +10106,7 @@
     },
     {
       "species": "American Wigeon",
-      "chance": 0.261,
+      "chance": 0.26,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -9647,6 +10116,13 @@
           10.4,
           25.2
         ],
+        "when_found": {
+          "typical": 7.6,
+          "range_80": [
+            3.2,
+            13.1
+          ]
+        },
         "model": "without_weather",
         "added_input": "regional_lakes_frozen_share"
       },
@@ -9655,8 +10131,8 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.261,
-            "at_mean": 0.272,
+            "forecast": 0.26,
+            "at_mean": 0.271,
             "adjusted_p_value": 0.812846,
             "clear": false
           },
@@ -9665,7 +10141,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.261,
+            "forecast": 0.26,
             "at_mean": 0.257,
             "adjusted_p_value": 0.857547,
             "clear": false
@@ -9675,8 +10151,8 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.261,
-            "at_mean": 0.284,
+            "forecast": 0.26,
+            "at_mean": 0.283,
             "adjusted_p_value": 0.624979,
             "clear": false
           },
@@ -9685,7 +10161,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.261,
+            "forecast": 0.26,
             "at_mean": 0.211,
             "adjusted_p_value": 0.120112,
             "clear": false
@@ -9695,7 +10171,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.261,
+            "forecast": 0.26,
             "at_mean": 0.253,
             "adjusted_p_value": 0.199257,
             "clear": false
@@ -9705,8 +10181,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.261,
-            "at_mean": 0.261,
+            "forecast": 0.26,
+            "at_mean": 0.26,
             "adjusted_p_value": 0.108834,
             "clear": false
           },
@@ -9715,8 +10191,8 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.261,
-            "at_mean": 0.246,
+            "forecast": 0.26,
+            "at_mean": 0.245,
             "adjusted_p_value": 0.167584,
             "clear": false
           },
@@ -9725,7 +10201,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.261,
+            "forecast": 0.26,
             "at_mean": 0.255,
             "adjusted_p_value": 0.568014,
             "clear": false
@@ -9735,7 +10211,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.261,
+            "forecast": 0.26,
             "at_mean": 0.261,
             "adjusted_p_value": 0.686759,
             "clear": false
@@ -9757,6 +10233,13 @@
           0.0,
           2.6
         ],
+        "when_found": {
+          "typical": 1.5,
+          "range_80": [
+            1.0,
+            3.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -9912,6 +10395,13 @@
           0.0,
           1.0
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            1.0
+          ]
+        },
         "model": "without_weather",
         "added_input": null
       },
@@ -9951,7 +10441,7 @@
           "input": "snow_depth_in",
           "chance": {
             "forecast": 0.235,
-            "at_mean": 0.15,
+            "at_mean": 0.151,
             "adjusted_p_value": 1e-06,
             "clear": true
           },
@@ -9981,7 +10471,7 @@
           "input": "snow_falling",
           "chance": {
             "forecast": 0.235,
-            "at_mean": 0.236,
+            "at_mean": 0.237,
             "adjusted_p_value": 0.819404,
             "clear": false
           },
@@ -10001,7 +10491,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.235,
-            "at_mean": 0.231,
+            "at_mean": 0.232,
             "adjusted_p_value": 0.494465,
             "clear": false
           },
@@ -10064,7 +10554,7 @@
           "input": "snow_depth_in",
           "chance": {
             "forecast": 0.225,
-            "at_mean": 0.197,
+            "at_mean": 0.196,
             "adjusted_p_value": 0.019534,
             "clear": true
           },
@@ -10135,6 +10625,13 @@
           0.0,
           0.7
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            1.3
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -10290,6 +10787,13 @@
           4.7,
           66.0
         ],
+        "when_found": {
+          "typical": 9.7,
+          "range_80": [
+            1.0,
+            48.4
+          ]
+        },
         "model": "without_weather",
         "added_input": "lakes_frozen_share"
       },
@@ -10359,7 +10863,7 @@
           "input": "snow_falling",
           "chance": {
             "forecast": 0.205,
-            "at_mean": 0.203,
+            "at_mean": 0.204,
             "adjusted_p_value": 0.962636,
             "clear": false
           },
@@ -10431,7 +10935,7 @@
           "input": "snow_depth_in",
           "chance": {
             "forecast": 0.204,
-            "at_mean": 0.196,
+            "at_mean": 0.197,
             "adjusted_p_value": 0.851449,
             "clear": false
           },
@@ -10593,6 +11097,108 @@
       "seen_recently": false
     },
     {
+      "species": "Yellow-rumped Warbler",
+      "chance": 0.2,
+      "band": "long_shot",
+      "model": "pooled",
+      "added_input": null,
+      "number": null,
+      "mou_status": null,
+      "weather_pushes": [
+        {
+          "input": "low_f",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.203,
+            "adjusted_p_value": 0.857547,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "high_f",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.177,
+            "adjusted_p_value": 0.151604,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "max_wind_mph",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.195,
+            "adjusted_p_value": 0.964008,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "snow_depth_in",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.19,
+            "adjusted_p_value": 0.857672,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "still_water_frozen",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.207,
+            "adjusted_p_value": 0.072726,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "moving_water_frozen",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.2,
+            "adjusted_p_value": 0.69406,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "snow_falling",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.18,
+            "adjusted_p_value": 0.061413,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "rain_falling",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.193,
+            "adjusted_p_value": 0.355316,
+            "clear": false
+          },
+          "number": null
+        },
+        {
+          "input": "fog",
+          "chance": {
+            "forecast": 0.2,
+            "at_mean": 0.197,
+            "adjusted_p_value": 0.617166,
+            "clear": false
+          },
+          "number": null
+        }
+      ],
+      "seen_recently": true
+    },
+    {
       "species": "Ring-necked Duck",
       "chance": 0.2,
       "band": "long_shot",
@@ -10615,7 +11221,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.2,
-            "at_mean": 0.194,
+            "at_mean": 0.193,
             "adjusted_p_value": 0.43664,
             "clear": false
           },
@@ -10675,7 +11281,7 @@
           "input": "rain_falling",
           "chance": {
             "forecast": 0.2,
-            "at_mean": 0.2,
+            "at_mean": 0.199,
             "adjusted_p_value": 0.866722,
             "clear": false
           },
@@ -10695,108 +11301,6 @@
       "seen_recently": true
     },
     {
-      "species": "Yellow-rumped Warbler",
-      "chance": 0.199,
-      "band": "long_shot",
-      "model": "pooled",
-      "added_input": null,
-      "number": null,
-      "mou_status": null,
-      "weather_pushes": [
-        {
-          "input": "low_f",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.203,
-            "adjusted_p_value": 0.857547,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "high_f",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.177,
-            "adjusted_p_value": 0.151604,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "max_wind_mph",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.195,
-            "adjusted_p_value": 0.964008,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "snow_depth_in",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.19,
-            "adjusted_p_value": 0.857672,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "still_water_frozen",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.207,
-            "adjusted_p_value": 0.072726,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "moving_water_frozen",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.199,
-            "adjusted_p_value": 0.69406,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "snow_falling",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.18,
-            "adjusted_p_value": 0.061413,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "rain_falling",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.192,
-            "adjusted_p_value": 0.355316,
-            "clear": false
-          },
-          "number": null
-        },
-        {
-          "input": "fog",
-          "chance": {
-            "forecast": 0.199,
-            "at_mean": 0.197,
-            "adjusted_p_value": 0.617166,
-            "clear": false
-          },
-          "number": null
-        }
-      ],
-      "seen_recently": true
-    },
-    {
       "species": "American Goshawk",
       "chance": 0.195,
       "band": "long_shot",
@@ -10808,6 +11312,13 @@
           0.0,
           1.1
         ],
+        "when_found": {
+          "typical": 1.1,
+          "range_80": [
+            1.0,
+            2.0
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -10964,7 +11475,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.187,
-            "at_mean": 0.176,
+            "at_mean": 0.175,
             "adjusted_p_value": 0.43791,
             "clear": false
           },
@@ -11044,7 +11555,7 @@
           "input": "fog",
           "chance": {
             "forecast": 0.187,
-            "at_mean": 0.185,
+            "at_mean": 0.184,
             "adjusted_p_value": 0.717091,
             "clear": false
           },
@@ -11065,6 +11576,13 @@
           0.0,
           1.1
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            2.0
+          ]
+        },
         "model": "without_weather",
         "added_input": null
       },
@@ -11175,6 +11693,13 @@
           0.0,
           3.0
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            10.1
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -11199,7 +11724,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.158,
-            "at_mean": 0.156,
+            "at_mean": 0.155,
             "adjusted_p_value": 0.851449,
             "clear": false
           },
@@ -11320,7 +11845,7 @@
     },
     {
       "species": "Canvasback",
-      "chance": 0.151,
+      "chance": 0.15,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -11330,7 +11855,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.138,
             "adjusted_p_value": 0.276541,
             "clear": false
@@ -11340,7 +11865,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.144,
             "adjusted_p_value": 0.722984,
             "clear": false
@@ -11350,7 +11875,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.152,
             "adjusted_p_value": 0.872079,
             "clear": false
@@ -11360,7 +11885,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.144,
             "adjusted_p_value": 0.901395,
             "clear": false
@@ -11370,7 +11895,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.144,
             "adjusted_p_value": 0.097678,
             "clear": false
@@ -11380,8 +11905,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.151,
-            "at_mean": 0.151,
+            "forecast": 0.15,
+            "at_mean": 0.15,
             "adjusted_p_value": 0.49545,
             "clear": false
           },
@@ -11390,7 +11915,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.139,
             "adjusted_p_value": 0.314043,
             "clear": false
@@ -11400,7 +11925,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.151,
+            "forecast": 0.15,
             "at_mean": 0.147,
             "adjusted_p_value": 0.687601,
             "clear": false
@@ -11410,8 +11935,8 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.151,
-            "at_mean": 0.15,
+            "forecast": 0.15,
+            "at_mean": 0.149,
             "adjusted_p_value": 0.875645,
             "clear": false
           },
@@ -11443,7 +11968,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.147,
-            "at_mean": 0.149,
+            "at_mean": 0.148,
             "adjusted_p_value": 0.913623,
             "clear": false
           },
@@ -11534,6 +12059,13 @@
           0.0,
           0.9
         ],
+        "when_found": {
+          "typical": 9.2,
+          "range_80": [
+            7.4,
+            12.4
+          ]
+        },
         "model": "without_weather",
         "added_input": "regional_lakes_frozen_share"
       },
@@ -11543,7 +12075,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.14,
-            "at_mean": 0.143,
+            "at_mean": 0.142,
             "adjusted_p_value": 0.938876,
             "clear": false
           },
@@ -11655,7 +12187,7 @@
           "input": "high_f",
           "chance": {
             "forecast": 0.114,
-            "at_mean": 0.105,
+            "at_mean": 0.104,
             "adjusted_p_value": 0.236587,
             "clear": false
           },
@@ -11736,7 +12268,7 @@
     },
     {
       "species": "Red-breasted Merganser",
-      "chance": 0.114,
+      "chance": 0.113,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -11746,7 +12278,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.117,
             "adjusted_p_value": 0.940666,
             "clear": false
@@ -11756,7 +12288,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.106,
             "adjusted_p_value": 0.350628,
             "clear": false
@@ -11766,7 +12298,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.097,
             "adjusted_p_value": 0.408732,
             "clear": false
@@ -11776,7 +12308,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.108,
             "adjusted_p_value": 0.687601,
             "clear": false
@@ -11786,7 +12318,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.109,
             "adjusted_p_value": 0.068605,
             "clear": false
@@ -11796,8 +12328,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.114,
-            "at_mean": 0.114,
+            "forecast": 0.113,
+            "at_mean": 0.113,
             "adjusted_p_value": 0.469672,
             "clear": false
           },
@@ -11806,7 +12338,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.117,
             "adjusted_p_value": 0.545019,
             "clear": false
@@ -11816,7 +12348,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.114,
             "adjusted_p_value": 0.970882,
             "clear": false
@@ -11826,7 +12358,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.114,
+            "forecast": 0.113,
             "at_mean": 0.113,
             "adjusted_p_value": 0.395684,
             "clear": false
@@ -11838,7 +12370,7 @@
     },
     {
       "species": "Horned Lark",
-      "chance": 0.099,
+      "chance": 0.1,
       "band": "long_shot",
       "model": "pooled",
       "added_input": null,
@@ -11848,6 +12380,13 @@
           0.0,
           1.9
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            4.1
+          ]
+        },
         "model": "without_weather",
         "added_input": "lakes_frozen_share"
       },
@@ -11856,7 +12395,7 @@
         {
           "input": "low_f",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.113,
             "adjusted_p_value": 0.075128,
             "clear": false
@@ -11866,7 +12405,7 @@
         {
           "input": "high_f",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.102,
             "adjusted_p_value": 0.733563,
             "clear": false
@@ -11876,7 +12415,7 @@
         {
           "input": "max_wind_mph",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.11,
             "adjusted_p_value": 0.276541,
             "clear": false
@@ -11886,7 +12425,7 @@
         {
           "input": "snow_depth_in",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.128,
             "adjusted_p_value": 0.000484,
             "clear": true
@@ -11896,7 +12435,7 @@
         {
           "input": "still_water_frozen",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.102,
             "adjusted_p_value": 0.050733,
             "clear": false
@@ -11906,8 +12445,8 @@
         {
           "input": "moving_water_frozen",
           "chance": {
-            "forecast": 0.099,
-            "at_mean": 0.099,
+            "forecast": 0.1,
+            "at_mean": 0.1,
             "adjusted_p_value": 0.862443,
             "clear": false
           },
@@ -11916,7 +12455,7 @@
         {
           "input": "snow_falling",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.103,
             "adjusted_p_value": 0.544784,
             "clear": false
@@ -11926,7 +12465,7 @@
         {
           "input": "rain_falling",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.098,
             "adjusted_p_value": 0.830163,
             "clear": false
@@ -11936,7 +12475,7 @@
         {
           "input": "fog",
           "chance": {
-            "forecast": 0.099,
+            "forecast": 0.1,
             "at_mean": 0.099,
             "adjusted_p_value": 0.962636,
             "clear": false
@@ -12060,6 +12599,13 @@
           0.0,
           0.9
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            4.3
+          ]
+        },
         "model": "without_weather",
         "added_input": null
       },
@@ -12170,6 +12716,13 @@
           0.0,
           0.8
         ],
+        "when_found": {
+          "typical": 1.0,
+          "range_80": [
+            1.0,
+            2.4
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -12325,6 +12878,13 @@
           0.0,
           0.5
         ],
+        "when_found": {
+          "typical": 1.3,
+          "range_80": [
+            1.0,
+            4.8
+          ]
+        },
         "model": "pooled",
         "added_input": null
       },
@@ -12334,7 +12894,7 @@
           "input": "low_f",
           "chance": {
             "forecast": 0.088,
-            "at_mean": 0.09,
+            "at_mean": 0.089,
             "adjusted_p_value": 0.624979,
             "clear": false
           },
@@ -12424,7 +12984,7 @@
           "input": "snow_falling",
           "chance": {
             "forecast": 0.088,
-            "at_mean": 0.087,
+            "at_mean": 0.086,
             "adjusted_p_value": 0.606868,
             "clear": false
           },
@@ -13086,9 +13646,9 @@
     "past_average": 43.0,
     "extra_counters": 10,
     "extra_species": 0.54,
-    "extra_birds": 900.0,
+    "extra_birds": 899.4,
     "species_against_average_turnout": 2.64,
-    "text": "Expect about 78 counters, set for this forecast. The 60 past counts with full weather had 2 to 72, 43 on average. Going by those counts, 10 more counters this year, with the same weather, would find about 0.5 more species and about 900 more birds of the species given a number. At 78 counters, the expected species total is about 2.6 species above the total at an average turnout. Counters per year come from the compiler's Audubon CBC data and the MOU's published CBC results."
+    "text": "Expect about 78 counters, set for this forecast. The 60 past counts with full weather had 2 to 72, 43 on average. Going by those counts, 10 more counters this year, with the same weather, would find about 0.5 more species and about 899 more birds of the species given a number. At 78 counters, the expected species total is about 2.6 species above the total at an average turnout. Counters per year come from the compiler's Audubon CBC data and the MOU's published CBC results."
   },
   "weather_discussion": {
     "conditions": [
@@ -13154,7 +13714,7 @@
       },
       {
         "input": "freezing_degree_days",
-        "value": 29.4,
+        "value": 33.1,
         "past_counts": 60,
         "below": 4,
         "same": 0,
@@ -13162,29 +13722,29 @@
         "as_extreme_since": 2023,
         "counts_with_none": 0,
         "third": "low",
-        "text": "Freezing degree-days 29 over the 14 days before: milder than 56 of 60 past counts."
+        "text": "Freezing degree-days 33 over the 14 days before: milder than 56 of 60 past counts."
       }
     ],
     "rivers": [
       {
         "gauge": "Minnesota River near Jordan, MN",
-        "observed_on": "2026-12-09",
-        "discharge_cfs": 4890,
+        "observed_on": "2026-12-10",
+        "discharge_cfs": 4860,
         "past_counts": 58,
         "below": 51,
         "same": 0,
         "above": 7,
-        "text": "Minnesota River near Jordan, MN: 4,890 ft³/s on December 9, higher than on 51 of 58 past count days."
+        "text": "Minnesota River near Jordan, MN: 4,860 ft³/s on December 10, higher than on 51 of 58 past count days."
       },
       {
         "gauge": "Mississippi River at St. Paul, MN",
-        "observed_on": "2026-12-09",
-        "discharge_cfs": 11100,
+        "observed_on": "2026-12-10",
+        "discharge_cfs": 11600,
         "past_counts": 58,
-        "below": 44,
-        "same": 1,
+        "below": 45,
+        "same": 0,
         "above": 13,
-        "text": "Mississippi River at St. Paul, MN: 11,100 ft³/s on December 9, higher than on 44 of 58 past count days."
+        "text": "Mississippi River at St. Paul, MN: 11,600 ft³/s on December 10, higher than on 45 of 58 past count days."
       }
     ],
     "what_the_counts_show": null,
@@ -13262,7 +13822,7 @@
   },
   "worth_noting": {
     "items": [
-      "Seen in the circle in the last 7 days but a long shot or unlikely on count day: Bufflehead (29%), Redpoll (29%), Lesser Scaup (28%), American Wigeon (26%), Green-winged Teal (26%), Northern Pintail (23%), Ring-necked Duck (20%), Yellow-rumped Warbler (20%), Northern Shoveler (19%), Common Grackle (16%), Canvasback (15%), Pied-billed Grebe (14%), Redhead (11%), Cackling Goose (5%), Rusty Blackbird (3%), Greater Scaup (2%), Ruddy Duck (2%), Tundra Swan (2%).",
+      "Seen in the circle in the last 7 days but a long shot or unlikely on count day: Bufflehead (29%), Redpoll (29%), Lesser Scaup (28%), American Wigeon (26%), Green-winged Teal (26%), Northern Pintail (23%), Yellow-rumped Warbler (20%), Ring-necked Duck (20%), Northern Shoveler (19%), Common Grackle (16%), Canvasback (15%), Pied-billed Grebe (14%), Redhead (11%), Cackling Goose (5%), Rusty Blackbird (3%), Greater Scaup (2%), Ruddy Duck (2%), Tundra Swan (2%).",
       "Irruption outlook for Minnesota, expected in: Pine Siskin (70%), Evening Grosbeak (4%), Red Crossbill (2%).",
       "Irruption outlook for Minnesota, expected scarce: White-winged Crossbill (8%), Pine Grosbeak (7%), Bohemian Waxwing (3%).",
       "Expected species total 60, compared with the record of 72 in 1997 and 49 on the last count, in 2025."
@@ -13285,7 +13845,7 @@
       },
       {
         "species": "American Wigeon",
-        "chance": 0.261,
+        "chance": 0.26,
         "band": "long_shot"
       },
       {
@@ -13299,13 +13859,13 @@
         "band": "long_shot"
       },
       {
-        "species": "Ring-necked Duck",
+        "species": "Yellow-rumped Warbler",
         "chance": 0.2,
         "band": "long_shot"
       },
       {
-        "species": "Yellow-rumped Warbler",
-        "chance": 0.199,
+        "species": "Ring-necked Duck",
+        "chance": 0.2,
         "band": "long_shot"
       },
       {
@@ -13320,7 +13880,7 @@
       },
       {
         "species": "Canvasback",
-        "chance": 0.151,
+        "chance": 0.15,
         "band": "long_shot"
       },
       {
