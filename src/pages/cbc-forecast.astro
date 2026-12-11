@@ -10,6 +10,7 @@ import {
 	forecastSources,
 	mouMark,
 	SHOWN_BANDS,
+	shownPushes,
 	type SourceRole,
 	snowOnGround,
 	speciesByBand,
@@ -39,6 +40,12 @@ const numbersShow = discussion?.what_the_numbers_show ?? [];
 const outlook = forecast?.irruption_outlook ?? null;
 const worthNoting = forecast?.worth_noting?.items ?? [];
 const sources = forecast ? forecastSources(forecast) : [];
+const pushSpecies = bands
+	? SHOWN_BANDS.flatMap((band) => bands[band])
+			.map((s) => ({ species: s.species, pushes: shownPushes(s) }))
+			.filter(({ pushes }) => pushes.length > 0)
+	: [];
+const FINDINGS_HREF = '/cbc-forecast/weather-findings/';
 
 const ROLE_LABELS: Record<SourceRole, string> = {
 	chances: 'Changes the chances and numbers',
@@ -269,6 +276,43 @@ const weatherRows = forecast
 					</section>
 				))}
 
+				{pushSpecies.length > 0 && (
+					<section aria-labelledby="pushes-heading">
+						<h2 id="pushes-heading">How this year's weather moves each species</h2>
+						<p>
+							For each species, the weather that changes its chance or number this year, against the same species with
+							that one input at the average of the region's past counts and the rest as forecast.{' '}
+							<span class="clear-mark">clear</span> marks a change the 187 circles' past counts clearly tie to finding
+							or counting more or fewer of the species. Changes under 1 point in the chance and under 5% in the number
+							are left out. Of the species in the tables above, those not listed take their chance and number from
+							Bloomington's counts alone, or this year's weather moves them less than that.
+						</p>
+						<p>
+							See <a href={FINDINGS_HREF}>every clear weather finding</a>, by species.
+						</p>
+						<details class="table-toggle">
+							<summary>Show {pushSpecies.length} species</summary>
+							<dl class="pushes">
+								{pushSpecies.map(({ species, pushes }) => (
+									<>
+										<dt>{species}</dt>
+										<dd>
+											<ul>
+												{pushes.map((push) => (
+													<li>
+														{push.name}: {push.parts.join(', ')} with {push.average}.
+														{push.clear && <span class="clear-mark">{push.clear}</span>}
+													</li>
+												))}
+											</ul>
+										</dd>
+									</>
+								))}
+							</dl>
+						</details>
+					</section>
+				)}
+
 				<section class="key" aria-labelledby="key-heading">
 					<h2 id="key-heading">Reading the tables</h2>
 					<dl>
@@ -337,7 +381,8 @@ const weatherRows = forecast
 			effects from 187 Minnesota, Wisconsin, and Iowa circles (6,557 counts) in Audubon's Christmas Bird Count data, and
 			leans Bloomington's own fit toward them. We scored it on Bloomington counts it never saw, with forecast weather in
 			place of the weather the counters recorded. Its error for the chances was 0.147, against 0.150 without weather, and
-			for the numbers 0.736, against 0.754. Lower is better.
+			for the numbers 0.736, against 0.754. Lower is better. See <a href={FINDINGS_HREF}>every clear weather finding</a>
+			from those circles, by species.
 		</p>
 		<p>
 			The forecast also estimates how frozen the lakes and ponds will be on count day, from the weather over the four
@@ -503,6 +548,28 @@ const weatherRows = forecast
 		font-weight: 400;
 		color: #555;
 		vertical-align: middle;
+	}
+
+	.clear-mark {
+		display: inline-block;
+		margin-left: 0.3rem;
+		padding: 0 0.35rem;
+		border-radius: 3px;
+		font-size: 0.72rem;
+		background: var(--gold);
+		vertical-align: middle;
+	}
+
+	.pushes dt {
+		font-weight: 600;
+	}
+
+	.pushes dd {
+		margin: 0 0 0.5rem;
+	}
+
+	.pushes ul {
+		margin: 0.2rem 0 0;
 	}
 
 	.key dt .mou-mark {

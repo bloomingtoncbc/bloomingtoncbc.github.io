@@ -63,8 +63,9 @@ To refit it, on your own computer with Docker and [uv](https://docs.astral.sh/uv
 
    `fit-model` writes the model file without the weather learned from nearby circles; `pooled-fit` adds it, but only when it beats the version without weather, and it prints which. Always run both. The first `pooled-fit` run fetches the temperature before every count in the three states for the water ice estimate, about 6,350 requests half a second apart, and keeps them in `.cache/iemre/`, so later runs read the cache.
 
-4. Copy `models/bloomington.json` over `data/cbc-forecast/bloomington-model.json` here, and commit only that file.
-5. Update the pooled fit's circles, counts, and scores in "How it works" in `src/pages/cbc-forecast.astro` from what `pooled-fit` printed and `output/bloomington/pooled_fit.json`. If it left the pooled fit out, take that paragraph out. Check the water ice paragraph against `forecast.water_ice` in `pooled_fit.json`: `is_estimable` says whether still and moving water each take the estimate.
+4. Copy `models/bloomington.json` over `data/cbc-forecast/bloomington-model.json` here.
+5. Copy cbc-forecast's `results/species_weather_findings.json` over `src/data/cbc-forecast-weather-findings.json` here, from the same commit. It holds only effect sizes, never a count's own values, and the Weather Findings page (`/cbc-forecast/weather-findings/`) lists every effect in it. A run or input the page has no words for fails the build; add it to `src/scripts/weatherFindings.ts` or `src/scripts/weatherTerms.ts`.
+6. Update the pooled fit's circles, counts, and scores in "How it works" in `src/pages/cbc-forecast.astro` from what `pooled-fit` printed and `output/bloomington/pooled_fit.json` (the scores with forecast weather are `stand_ins` and `without_weather` under `forecast.chances.scores` and `forecast.numbers.scores`), and the circle count wherever else the CBC Forecast pages name it (search for `187`). If it left the pooled fit out, take that paragraph out. Check the water ice paragraph against `forecast.water_ice` in `pooled_fit.json`: `is_estimable` says whether still and moving water each take the estimate.
 
 ## Analytics
 
