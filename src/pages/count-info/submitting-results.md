@@ -11,6 +11,15 @@ We now offer **two ways** to submit your Bloomington CBC results: via **eBird (n
 - Any species **not** listed on the [2026 Count Sheet](/count-info/count-sheet/) requires documentation (notes and/or photos describing the field marks observed), or it cannot be accepted.
 - Please submit your results as soon as possible after the count, and be responsive to follow-up emails in case we have questions or need to confirm your data.
 
+### Field counters who also count at their own home feeders
+
+Some field counters live in their count area and spend time counting at their own home feeders before or after heading out. If that is you, report the two kinds of effort separately:
+
+- **Home feeder effort** is only the time you spend watching **your own home feeders**.
+- **Feeders you check while out in the field are not feeder counting.** Birds and time from those stops are part of your field effort.
+- **eBird:** Submit the Count Day Effort Report Form **twice**: one form for your field effort and a second form for your home feeder effort.
+- **Count sheet:** Use **one sheet** for everything. Fill in your field effort and your home feeder effort at the top.
+
 Click a method below to view the instructions:
 
 <details class="submission-method">
@@ -98,7 +107,9 @@ Click a method below to view the instructions:
       <li><strong>No Google account or Gmail required:</strong> Anyone can submit the form using any email address.</li>
       <li>
         <strong>Field vs. Feeder counting:</strong> Field counters enter foot/vehicle hours and miles only; feeder
-        counters enter feeder watching hours only.
+        counters enter feeder watching hours only. If you count in the field and also at your own home feeders,
+        submit one form for your field effort and a second form for your home feeder effort (see
+        <a href="#field-counters-who-also-count-at-their-own-home-feeders">above</a>).
       </li>
     </ul>
   </div>
@@ -119,6 +130,10 @@ Click a method below to view the instructions:
         species list may have changed.
       </li>
       <li>Make sure to write legibly and fill out all of the effort information at the top of the form.</li>
+      <li>
+        If you count in the field and also at your own home feeders, use the same sheet and fill in both your field
+        effort and your home feeder effort.
+      </li>
       <li>Use dark ink and good lighting if taking a photo of the page.</li>
       <li>Each species counted should have a <strong>single number</strong> next to it (no math, tally marks, or dots).</li>
       <li>
