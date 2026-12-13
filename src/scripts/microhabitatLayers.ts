@@ -1,6 +1,7 @@
 import type { FeatureCollection, Point } from 'geojson';
 import maplibregl, { type ExpressionSpecification, type PointLike } from 'maplibre-gl';
 import { isEbirdPointAt } from './ebirdLayers';
+import { openPopupInView, popupMaxWidth } from './mapPopup';
 import { type MicrohabitatDataset, type MicrohabitatSpot } from './microhabitats';
 import {
 	MICROHABITAT_KINDS,
@@ -29,7 +30,7 @@ function accessBadgeClass(accessTier: string): string {
 	return accessTier === 'special_access_coordinated' ? 'mh-badge mh-badge-special' : 'mh-badge mh-badge-public';
 }
 
-function buildHoverPopupContent(spot: MicrohabitatSpot): HTMLElement {
+function buildSpotSummary(spot: MicrohabitatSpot): HTMLElement {
 	const wrap = el('div', undefined, 'ebird-popup mh-popup');
 	const badges = el('div', undefined, 'mh-badges');
 	badges.append(
@@ -45,49 +46,22 @@ function buildHoverPopupContent(spot: MicrohabitatSpot): HTMLElement {
 		const extra = spot.targets.length > 3 ? ` (+${spot.targets.length - 3} more)` : '';
 		wrap.append(el('p', `Look for: ${preview}${extra}`));
 	}
-	wrap.append(el('p', 'Click for habitat details and weather influence', 'mh-muted'));
 	return wrap;
 }
 
-function buildClickPopupContent(spot: MicrohabitatSpot, forecastLabel: string): HTMLElement {
-	const wrap = el('div', undefined, 'ebird-popup mh-popup mh-popup-detail');
-	const badges = el('div', undefined, 'mh-badges');
-	badges.append(
-		el('span', spot.habitatLabel, 'mh-badge mh-badge-habitat'),
-		el('span', spot.accessLabel, accessBadgeClass(spot.accessTier)),
-	);
-	wrap.append(badges, el('strong', `Area ${spot.area}: ${spot.name}`));
-	if (spot.detail) wrap.append(el('p', spot.detail, 'mh-muted'));
-	if (spot.accessNote) wrap.append(el('p', spot.accessNote));
+function buildHoverPopupContent(spot: MicrohabitatSpot): HTMLElement {
+	const wrap = buildSpotSummary(spot);
+	wrap.append(el('p', 'Click for a link to the full details', 'mh-muted'));
+	return wrap;
+}
 
-	if (spot.weatherSummary || forecastLabel) {
-		const weatherBox = el('div', undefined, 'mh-weather-box');
-		weatherBox.append(el('strong', 'Weather influence'));
-		if (forecastLabel) weatherBox.append(el('p', forecastLabel, 'mh-muted'));
-		if (spot.weatherSummary) weatherBox.append(el('p', spot.weatherSummary));
-		wrap.append(weatherBox);
-	}
-
-	if (spot.targets.length > 0) {
-		wrap.append(el('p', 'Birds to look for:', 'mh-section-label'));
-		const list = el('ul');
-		for (const t of spot.targets) {
-			const li = el('li');
-			li.append(el('strong', t.species));
-			const meta = [t.weatherFit && t.weatherFit !== 'weather-neutral' ? t.weatherFit : '', t.owlWindow].filter(Boolean);
-			if (meta.length > 0) li.append(document.createTextNode(` (${meta.join('; ')})`));
-			if (t.tactic) li.append(el('div', t.tactic, 'mh-muted'));
-			list.append(li);
-		}
-		wrap.append(list);
-	}
-
-	const mapsLink = el('a', `Open ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)} in Google Maps`);
-	mapsLink.href = `https://www.google.com/maps?q=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
-	mapsLink.target = '_blank';
-	mapsLink.rel = 'noopener';
-	const footer = el('p', undefined, 'mh-muted');
-	footer.append(mapsLink);
+function buildClickPopupContent(spot: MicrohabitatSpot, showDetails: (spotId: string) => void): HTMLElement {
+	const wrap = buildSpotSummary(spot);
+	const detailsButton = el('button', 'Details in the scouting list', 'mh-popup-link');
+	detailsButton.type = 'button';
+	detailsButton.addEventListener('click', () => showDetails(spot.id));
+	const footer = el('p');
+	footer.append(detailsButton);
 	wrap.append(footer);
 	return wrap;
 }
@@ -170,12 +144,17 @@ function markerImageExpression(): ExpressionSpecification {
 	];
 }
 
-/** Draws habitat-specific rounded-square icons with hover tooltips and detailed click popups. */
+/**
+ * Draws habitat-specific rounded-square icons with hover tooltips and short click popups.
+ * @param showSpotDetails called with a spot id when someone asks for that spot's full details
+ * @returns a function that closes the open spot popup, for when the list it links to changes
+ */
 export async function addMicrohabitatLayer(
 	map: maplibregl.Map,
 	dataset: MicrohabitatDataset,
 	getSelectedArea: () => string,
-): Promise<void> {
+	showSpotDetails: (spotId: string) => void,
+): Promise<() => void> {
 	await addMarkerImages(map);
 	const byId = new Map(dataset.spots.map((s) => [s.id, s]));
 	map.addSource(MICROHABITAT_SOURCE_ID, {
@@ -204,7 +183,7 @@ export async function addMicrohabitatLayer(
 		offset: 10,
 		closeButton: false,
 		closeOnClick: false,
-		maxWidth: '18rem',
+		maxWidth: popupMaxWidth('18rem'),
 	});
 	let activePopup: maplibregl.Popup | null = null;
 	let activeSpotId: string | null = null;
@@ -235,12 +214,13 @@ export async function addMicrohabitatLayer(
 		hoverPopup.remove();
 		activePopup?.remove();
 		activeSpotId = spot.id;
-		activePopup = new maplibregl.Popup({ maxWidth: '21rem' })
+		activePopup = new maplibregl.Popup({ maxWidth: popupMaxWidth('18rem') })
 			.setLngLat([spot.lng, spot.lat])
-			.setDOMContent(buildClickPopupContent(spot, dataset.forecastLabel))
-			.addTo(map);
+			.setDOMContent(buildClickPopupContent(spot, showSpotDetails));
+		openPopupInView(map, activePopup);
 		activePopup.on('close', () => {
 			if (activeSpotId === spot.id) activeSpotId = null;
 		});
 	});
+	return () => activePopup?.remove();
 }
