@@ -67,10 +67,11 @@ function hotspotsWithArea(data: EbirdData | undefined): Array<Hotspot & { area: 
 		);
 }
 
-function attachLazyBody(details: HTMLDetailsElement, buildBody: () => Node | readonly Node[]): void {
+/** @returns a function that builds the body now, since the `toggle` event fires only after the current task */
+function attachLazyBody(details: HTMLDetailsElement, buildBody: () => Node | readonly Node[]): () => void {
 	let rendered = false;
-	details.addEventListener('toggle', () => {
-		if (!details.open || rendered) return;
+	const render = () => {
+		if (rendered) return;
 		rendered = true;
 		const content = buildBody();
 		if (Array.isArray(content)) {
@@ -78,7 +79,11 @@ function attachLazyBody(details: HTMLDetailsElement, buildBody: () => Node | rea
 		} else {
 			details.append(content as Node);
 		}
+	};
+	details.addEventListener('toggle', () => {
+		if (details.open) render();
 	});
+	return render;
 }
 
 function buildSightingsCard(
@@ -281,23 +286,176 @@ function sortSpotsForTable(spots: readonly MicrohabitatSpot[]): MicrohabitatSpot
 	});
 }
 
+/** @returns the spot's row, opened, or undefined when the spot is not listed */
+type RevealSpot = (spotId: string) => HTMLElement | undefined;
+
+interface MicrohabitatList {
+	readonly nodes: readonly Node[];
+	readonly revealSpot: RevealSpot;
+}
+
+interface ListedRow {
+	readonly row: HTMLTableRowElement;
+	readonly setOpen: (isOpen: boolean) => void;
+}
+
+function buildMicrohabitatRow(
+	spot: MicrohabitatSpot,
+	showAreaCol: boolean,
+	forecastLabel: string,
+): { readonly rows: readonly HTMLTableRowElement[]; readonly listed: ListedRow } {
+	const tr = el('tr', undefined, 'mh-list-row');
+	const nameTd = el('td');
+	const btn = el('button', undefined, 'mh-expand-btn');
+	btn.type = 'button';
+	btn.setAttribute('aria-expanded', 'false');
+	const arrow = el('span', '▸ ', 'mh-arrow');
+	btn.append(arrow, el('strong', spot.name));
+	nameTd.append(btn);
+	tr.append(nameTd, el('td', spot.habitatLabel));
+	if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
+	tr.append(el('td', spot.accessLabel));
+	const previewList = spot.targets.slice(0, 4).map((t) => t.species);
+	const extra = spot.targets.length > 4 ? ` (+${spot.targets.length - 4} more)` : '';
+	tr.append(el('td', previewList.length > 0 ? `${previewList.join(', ')}${extra}` : 'General check'));
+
+	const detailTr = el('tr', undefined, 'mh-detail-row');
+	detailTr.hidden = true;
+	const detailTd = el('td');
+	detailTd.colSpan = showAreaCol ? 5 : 4;
+	detailTr.append(detailTd);
+	let detailRendered = false;
+
+	const setOpen = (isOpen: boolean) => {
+		if (isOpen && !detailRendered) {
+			detailRendered = true;
+			detailTd.append(buildMicrohabitatDetailBox(spot, forecastLabel));
+		}
+		detailTr.hidden = !isOpen;
+		btn.setAttribute('aria-expanded', String(isOpen));
+		arrow.textContent = isOpen ? '▾ ' : '▸ ';
+		tr.classList.toggle('is-open', isOpen);
+	};
+	tr.addEventListener('click', () => setOpen(detailTr.hidden));
+	btn.addEventListener('click', (event) => {
+		event.stopPropagation();
+		setOpen(detailTr.hidden);
+	});
+	return { rows: [tr, detailTr], listed: { row: tr, setOpen } };
+}
+
+function buildMicrohabitatList(
+	spots: readonly MicrohabitatSpot[],
+	selectedArea: string,
+	forecastLabel: string,
+): MicrohabitatList {
+	const controlsRow = el('div', undefined, 'mh-filter-row');
+	controlsRow.append(
+		el(
+			'p',
+			'Sorted by area. Click any row to expand its description, access note, weather influence, and birds to look for.',
+			'scouting-muted',
+		),
+	);
+
+	const habitatCounts = new Map<string, { label: string; count: number }>();
+	for (const spot of spots) {
+		const prev = habitatCounts.get(spot.microhabitat);
+		habitatCounts.set(spot.microhabitat, {
+			label: spot.habitatLabel,
+			count: (prev?.count ?? 0) + 1,
+		});
+	}
+
+	let activeHabitat = 'all';
+	const select = el('select', undefined, 'mh-filter-select');
+	if (habitatCounts.size > 1) {
+		const filterLabel = el('label', undefined, 'mh-filter-label');
+		filterLabel.append(document.createTextNode('Habitat: '));
+		const allOpt = el('option', `All habitats (${spots.length})`);
+		allOpt.value = 'all';
+		select.append(allOpt);
+		for (const [slug, info] of [...habitatCounts.entries()].sort((a, b) =>
+			a[1].label.localeCompare(b[1].label),
+		)) {
+			const opt = el('option', `${info.label} (${info.count})`);
+			opt.value = slug;
+			select.append(opt);
+		}
+		select.addEventListener('change', () => {
+			activeHabitat = select.value;
+			renderRows();
+		});
+		filterLabel.append(select);
+		controlsRow.append(filterLabel);
+	}
+
+	const showAreaCol = selectedArea === 'all';
+	const tableWrap = el('div', undefined, 'scouting-table-wrap');
+	const table = el('table', undefined, 'scouting-table');
+	const thead = el('thead');
+	const headRow = el('tr');
+	headRow.append(el('th', 'Spot'), el('th', 'Habitat Type'));
+	if (showAreaCol) headRow.append(el('th', 'Area'));
+	headRow.append(el('th', 'Access'), el('th', 'Birds to Look For'));
+	thead.append(headRow);
+	table.append(thead);
+
+	const tbody = el('tbody');
+	const listedById = new Map<string, ListedRow>();
+	function renderRows() {
+		tbody.replaceChildren();
+		listedById.clear();
+		const visible =
+			activeHabitat === 'all' ? spots : spots.filter((s) => s.microhabitat === activeHabitat);
+		for (const spot of visible) {
+			const { rows, listed } = buildMicrohabitatRow(spot, showAreaCol, forecastLabel);
+			listedById.set(spot.id, listed);
+			tbody.append(...rows);
+		}
+	}
+
+	renderRows();
+	table.append(tbody);
+	tableWrap.append(table);
+
+	const revealSpot: RevealSpot = (spotId) => {
+		if (!listedById.has(spotId) && activeHabitat !== 'all') {
+			activeHabitat = 'all';
+			select.value = 'all';
+			renderRows();
+		}
+		const listed = listedById.get(spotId);
+		if (!listed) return undefined;
+		listed.setOpen(true);
+		return listed.row;
+	};
+	return { nodes: [controlsRow, tableWrap], revealSpot };
+}
+
+interface MicrohabitatsCard {
+	readonly element: HTMLElement;
+	readonly revealSpot: RevealSpot;
+}
+
 function buildMicrohabitatsCard(
 	selectedArea: string,
 	dataset: MicrohabitatDataset | undefined,
 	isMicrohabitatsLoading: boolean,
-): HTMLElement {
+): MicrohabitatsCard {
 	const details = el('details', undefined, 'scouting-card');
 	const scopeLabel = selectedArea === 'all' ? 'MNBL' : `Area ${selectedArea}`;
+	const unlisted: MicrohabitatsCard = { element: details, revealSpot: () => undefined };
 
 	if (isMicrohabitatsLoading && !dataset) {
 		details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (loading...)`));
 		details.append(el('p', 'Loading microhabitats...', 'scouting-muted'));
-		return details;
+		return unlisted;
 	}
 
 	if (!dataset) {
 		details.append(summaryHeading(`Microhabitats Inside ${scopeLabel} (unavailable)`));
-		return details;
+		return unlisted;
 	}
 
 	const rawSpots =
@@ -307,117 +465,21 @@ function buildMicrohabitatsCard(
 
 	if (spots.length === 0) {
 		details.append(el('p', 'No public or special-access microhabitat spots mapped here.', 'scouting-muted'));
-		return details;
+		return unlisted;
 	}
 
-	attachLazyBody(details, () => {
-		const controlsRow = el('div', undefined, 'mh-filter-row');
-		const hint = el(
-			'p',
-			'Sorted by area. Click any row to expand its description, access note, weather influence, and birds to look for.',
-			'scouting-muted',
-		);
-		controlsRow.append(hint);
-
-		const habitatCounts = new Map<string, { label: string; count: number }>();
-		for (const spot of spots) {
-			const prev = habitatCounts.get(spot.microhabitat);
-			habitatCounts.set(spot.microhabitat, {
-				label: spot.habitatLabel,
-				count: (prev?.count ?? 0) + 1,
-			});
-		}
-
-		let activeHabitat = 'all';
-		if (habitatCounts.size > 1) {
-			const filterLabel = el('label', undefined, 'mh-filter-label');
-			filterLabel.append(document.createTextNode('Habitat: '));
-			const select = el('select', undefined, 'mh-filter-select');
-			const allOpt = el('option', `All habitats (${spots.length})`);
-			allOpt.value = 'all';
-			select.append(allOpt);
-			for (const [slug, info] of [...habitatCounts.entries()].sort((a, b) =>
-				a[1].label.localeCompare(b[1].label),
-			)) {
-				const opt = el('option', `${info.label} (${info.count})`);
-				opt.value = slug;
-				select.append(opt);
-			}
-			select.addEventListener('change', () => {
-				activeHabitat = select.value;
-				renderRows();
-			});
-			filterLabel.append(select);
-			controlsRow.append(filterLabel);
-		}
-
-		const showAreaCol = selectedArea === 'all';
-		const colSpan = showAreaCol ? 5 : 4;
-		const tableWrap = el('div', undefined, 'scouting-table-wrap');
-		const table = el('table', undefined, 'scouting-table');
-		const thead = el('thead');
-		const headRow = el('tr');
-		headRow.append(el('th', 'Spot'), el('th', 'Habitat Type'));
-		if (showAreaCol) headRow.append(el('th', 'Area'));
-		headRow.append(el('th', 'Access'), el('th', 'Birds to Look For'));
-		thead.append(headRow);
-		table.append(thead);
-
-		const tbody = el('tbody');
-		function renderRows() {
-			tbody.replaceChildren();
-			const visible =
-				activeHabitat === 'all' ? spots : spots.filter((s) => s.microhabitat === activeHabitat);
-			for (const spot of visible) {
-				const tr = el('tr', undefined, 'mh-list-row');
-				const nameTd = el('td');
-				const btn = el('button', undefined, 'mh-expand-btn');
-				btn.type = 'button';
-				btn.setAttribute('aria-expanded', 'false');
-				const arrow = el('span', '▸ ', 'mh-arrow');
-				btn.append(arrow, el('strong', spot.name));
-				nameTd.append(btn);
-				tr.append(nameTd, el('td', spot.habitatLabel));
-				if (showAreaCol) tr.append(el('td', `Area ${spot.area}`));
-				tr.append(el('td', spot.accessLabel));
-				const previewList = spot.targets.slice(0, 4).map((t) => t.species);
-				const extra = spot.targets.length > 4 ? ` (+${spot.targets.length - 4} more)` : '';
-				tr.append(el('td', previewList.length > 0 ? `${previewList.join(', ')}${extra}` : 'General check'));
-
-				const detailTr = el('tr', undefined, 'mh-detail-row');
-				detailTr.hidden = true;
-				const detailTd = el('td');
-				detailTd.colSpan = colSpan;
-				detailTr.append(detailTd);
-				let detailRendered = false;
-
-				const toggle = () => {
-					const nextOpen = detailTr.hidden;
-					if (nextOpen && !detailRendered) {
-						detailRendered = true;
-						detailTd.append(buildMicrohabitatDetailBox(spot, dataset!.forecastLabel));
-					}
-					detailTr.hidden = !nextOpen;
-					btn.setAttribute('aria-expanded', String(nextOpen));
-					arrow.textContent = nextOpen ? '▾ ' : '▸ ';
-					tr.classList.toggle('is-open', nextOpen);
-				};
-				tr.addEventListener('click', toggle);
-				btn.addEventListener('click', (event) => {
-					event.stopPropagation();
-					toggle();
-				});
-
-				tbody.append(tr, detailTr);
-			}
-		}
-
-		renderRows();
-		table.append(tbody);
-		tableWrap.append(table);
-		return [controlsRow, tableWrap];
+	let list: MicrohabitatList | undefined;
+	const renderBody = attachLazyBody(details, () => {
+		list = buildMicrohabitatList(spots, selectedArea, dataset.forecastLabel);
+		return list.nodes;
 	});
-	return details;
+	const revealSpot: RevealSpot = (spotId) => {
+		if (!spots.some((s) => s.id === spotId)) return undefined;
+		details.open = true;
+		renderBody();
+		return list?.revealSpot(spotId);
+	};
+	return { element: details, revealSpot };
 }
 
 function buildAreaGuideBox(
@@ -505,7 +567,7 @@ function buildAreaGuideBox(
 		box.append(
 			el(
 				'p',
-				`Mapped accessible microhabitats: ${habText}. Expand the Microhabitats list below or click dots on the map for coordinates and spot-by-spot notes.`,
+				`Mapped accessible microhabitats: ${habText}. Expand the Microhabitats list below, or click a dot on the map and follow its details link, for coordinates and spot-by-spot notes.`,
 			),
 		);
 	}
@@ -535,6 +597,11 @@ function buildAreaGuideBox(
 	return box;
 }
 
+export interface ScoutingSection {
+	/** Opens the microhabitat list at a spot's row, clearing a habitat filter that hides it. */
+	readonly revealMicrohabitat: RevealSpot;
+}
+
 export function renderScoutingSection({
 	root,
 	selectedArea,
@@ -542,22 +609,24 @@ export function renderScoutingSection({
 	isMicrohabitatsLoading,
 	ebirdData,
 	isEbirdLoading,
-}: RenderScoutingOptions): void {
+}: RenderScoutingOptions): ScoutingSection {
 	root.replaceChildren();
 
 	if (selectedArea !== 'all' && dataset) {
 		root.append(buildAreaGuideBox(selectedArea, dataset, ebirdData, isEbirdLoading));
 	}
 
+	const microhabitatsCard = buildMicrohabitatsCard(selectedArea, dataset, isMicrohabitatsLoading);
 	const cards = el('div', undefined, 'scouting-cards');
 	cards.append(
 		buildSightingsCard(selectedArea, ebirdData, isEbirdLoading),
 		buildHotspotsCard(selectedArea, ebirdData, isEbirdLoading),
-		buildMicrohabitatsCard(selectedArea, dataset, isMicrohabitatsLoading),
+		microhabitatsCard.element,
 	);
 	root.append(cards);
 
 	if (dataset?.attribution) {
 		root.append(el('p', dataset.attribution, 'embed-caption scouting-credit'));
 	}
+	return { revealMicrohabitat: microhabitatsCard.revealSpot };
 }

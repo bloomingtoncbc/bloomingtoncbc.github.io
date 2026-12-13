@@ -181,7 +181,7 @@ const placeholder = buildMapPlaceholderData();
 		setMicrohabitatLayerVisible,
 	} from '../../scripts/microhabitatLayers';
 	import { fetchMicrohabitatDataset, type MicrohabitatDataset } from '../../scripts/microhabitats';
-	import { renderScoutingSection } from '../../scripts/scoutingLists';
+	import { renderScoutingSection, type ScoutingSection } from '../../scripts/scoutingLists';
 
 	const AREA_HASH = /^#area-(\d+)$/;
 
@@ -200,6 +200,9 @@ const placeholder = buildMapPlaceholderData();
 	let isMicrohabitatsLoading = true;
 	let loadedEbirdData: EbirdData | undefined;
 	let isEbirdLoading = true;
+	let scouting: ScoutingSection | undefined;
+	let revealedSpotId: string | undefined;
+	let closeSpotPopup: (() => void) | undefined;
 
 	const map = createAreaMap({ container, initialArea: currentSelection, isInteractive: true });
 	// Registered before style.load so eBird and area interactions attach right after the areas load,
@@ -209,7 +212,7 @@ const placeholder = buildMapPlaceholderData();
 
 	function renderScouting() {
 		if (!scoutingRoot) return;
-		renderScoutingSection({
+		scouting = renderScoutingSection({
 			root: scoutingRoot,
 			selectedArea: currentSelection,
 			dataset: loadedMicrohabitats,
@@ -217,6 +220,16 @@ const placeholder = buildMapPlaceholderData();
 			ebirdData: loadedEbirdData,
 			isEbirdLoading,
 		});
+		// A late data load rebuilds the list, so reopen the row a visitor asked for.
+		if (revealedSpotId) scouting.revealMicrohabitat(revealedSpotId);
+	}
+
+	function showMicrohabitatDetails(spotId: string) {
+		const row = scouting?.revealMicrohabitat(spotId);
+		if (!row) return;
+		revealedSpotId = spotId;
+		row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		row.querySelector('button')?.focus({ preventScroll: true });
 	}
 
 	function showPanel(selected: string) {
@@ -238,6 +251,8 @@ const placeholder = buildMapPlaceholderData();
 		showPanel(selected);
 		showArea(map, selected);
 		filterMicrohabitatsByArea(map, selected);
+		closeSpotPopup?.();
+		revealedSpotId = undefined;
 		renderScouting();
 	}
 
@@ -284,7 +299,7 @@ const placeholder = buildMapPlaceholderData();
 		renderScouting();
 		if (!dataset) return;
 		try {
-			await addMicrohabitatLayer(map, dataset, () => currentSelection);
+			closeSpotPopup = await addMicrohabitatLayer(map, dataset, () => currentSelection, showMicrohabitatDetails);
 		} catch (error) {
 			console.warn('maps: could not draw the microhabitat icons', error);
 			return;
@@ -447,9 +462,15 @@ const placeholder = buildMapPlaceholderData();
 		overflow-y: auto;
 	}
 
-	:global(.mh-popup-detail) {
-		max-height: 22rem;
-		overflow-y: auto;
+	:global(.mh-popup-link) {
+		padding: 0;
+		font: inherit;
+		font-weight: 700;
+		color: var(--link);
+		text-decoration: underline;
+		background: none;
+		border: 0;
+		cursor: pointer;
 	}
 
 	:global(.mh-badges) {
@@ -586,6 +607,7 @@ const placeholder = buildMapPlaceholderData();
 
 	:global(.scouting-table-wrap) {
 		overflow-x: auto;
+		container-type: inline-size;
 	}
 
 	:global(.scouting-table) {
@@ -644,6 +666,7 @@ const placeholder = buildMapPlaceholderData();
 
 	:global(.mh-list-row) {
 		cursor: pointer;
+		scroll-margin-top: calc(var(--nav-height) + 0.75rem);
 	}
 
 	:global(.mh-list-row:hover) {
@@ -663,6 +686,13 @@ const placeholder = buildMapPlaceholderData();
 	:global(.mh-detail-row td) {
 		background: #f8fafc;
 		padding: 0.65rem 0.85rem;
+	}
+
+	/* The detail row spans every column, so on a narrow screen it would run past the scrolled table. */
+	:global(.mh-expand-box) {
+		position: sticky;
+		left: 0.85rem;
+		width: calc(100cqi - 1.7rem);
 	}
 
 	:global(.mh-expand-box p) {
@@ -763,7 +793,7 @@ const placeholder = buildMapPlaceholderData();
 
 	@media (max-width: 900px) {
 		.circle-maps {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: auto;
 			grid-template-areas:
 				'map'

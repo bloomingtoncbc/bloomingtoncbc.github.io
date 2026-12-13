@@ -1,6 +1,7 @@
 import type { Feature, GeoJsonProperties } from 'geojson';
 import maplibregl, { type ExpressionSpecification, type PointLike } from 'maplibre-gl';
 import { EBIRD_DATA_URL } from '../consts';
+import { openPopupInView, popupMaxWidth } from './mapPopup';
 import { EBIRD_COLORS, type EbirdMarkerKind, MARKER_SIZE_PX, markerSvg } from './ebirdMarkers';
 
 const FETCH_TIMEOUT_MS = 15_000;
@@ -341,6 +342,6 @@ export async function addEbirdLayers(map: maplibregl.Map, data: EbirdData) {
 		const hotspot = hotspots.get(locId);
 		const content = location ? sightingsPopup(location, hotspot !== undefined, locId) : hotspot && hotspotPopup(hotspot);
 		if (!content) return;
-		new maplibregl.Popup({ maxWidth: '20rem' }).setLngLat(event.lngLat).setDOMContent(content).addTo(map);
+		openPopupInView(map, new maplibregl.Popup({ maxWidth: popupMaxWidth('20rem') }).setLngLat(event.lngLat).setDOMContent(content));
 	});
 }
