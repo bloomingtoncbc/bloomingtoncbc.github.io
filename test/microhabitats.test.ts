@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import cbcForecast from '../src/data/cbc-forecast.json' with { type: 'json' };
 import circleAreas from '../src/data/circle-areas.json' with { type: 'json' };
 import {
 	findAreaForPoint,
@@ -16,9 +17,28 @@ import {
 import { buildMapPlaceholderData } from '../src/scripts/mapPlaceholder.ts';
 import { buildQrSvgParts } from '../src/scripts/qrSvg.ts';
 
-const dataset = hydrateMicrohabitatDataset(
-	JSON.parse(readFileSync(new URL('../public/data/mnbl-microhabitats.json', import.meta.url), 'utf8')),
+// The schemaVersion of the published format the site's hydrate code reads.
+const SITE_SCHEMA_VERSION = 1;
+
+const rawDataset = JSON.parse(
+	readFileSync(new URL('../public/data/mnbl-microhabitats.json', import.meta.url), 'utf8'),
 );
+const dataset = hydrateMicrohabitatDataset(rawDataset);
+
+test('published MNBL microhabitats data uses the format version the site reads', () => {
+	assert.equal(rawDataset.schemaVersion, SITE_SCHEMA_VERSION);
+});
+
+test('published MNBL microhabitats data is scored for the committed forecast file', () => {
+	const label = /^Forecast (\S+) \((-?\d+)-(-?\d+) F, (\d+\.\d) in snow, /.exec(dataset.forecastLabel);
+	assert.ok(label, `unexpected forecastLabel "${dataset.forecastLabel}"`);
+	const [, date, lowF, highF, snowIn] = label;
+	assert.equal(date, cbcForecast.date);
+	// The label rounds in Python, which rounds halves to even, so compare within the rounding step.
+	assert.ok(Math.abs(Number(lowF) - cbcForecast.inputs.low_f.value) <= 0.5, `low ${lowF} F`);
+	assert.ok(Math.abs(Number(highF) - cbcForecast.inputs.high_f.value) <= 0.5, `high ${highF} F`);
+	assert.ok(Math.abs(Number(snowIn) - cbcForecast.inputs.snow_depth_in.value) <= 0.05, `snow ${snowIn} in`);
+});
 
 test('published MNBL microhabitats data excludes all private-land outreach spots', () => {
 	assert.equal(dataset.circleCode, 'MNBL');

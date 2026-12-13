@@ -70,6 +70,12 @@ jobs:
           path: model
           sparse-checkout: data/cbc-forecast
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lizmstanley/birdspotter-microhabitats
+          ref: 39fcdd1102b43b335ba521286453328e590690d1
+          path: birdspotter-microhabitats
+          persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # The model file holds only derived values fitted from Bloomington's Audubon download, so the
       # forecast loads no counts. It fetches the public weather, river, snow, and lake ice readings
@@ -96,10 +102,16 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: site/package.json
-      # The page fails to build on a forecast it can't read, so a bad file never reaches main.
+      # The page fails to build on a forecast it can't read, and the tests fail on a microhabitat
+      # file the site can't read or one scored for another forecast, so a bad file never reaches main.
+      # Reweather keeps the spots and re-scores only the species picks and weather notes.
       - working-directory: site
         run: |
           cp "../cbc-forecast/forecasts/$COUNT_DATE.json" src/data/cbc-forecast.json
+          uv run --project ../birdspotter-microhabitats --locked --no-dev birdspotter-microhabitats reweather \
+            --published public/data/mnbl-microhabitats.json \
+            --profiles data/microhabitats/mnbl-profiles.json \
+            --forecast src/data/cbc-forecast.json
           npm ci
           npm test
           npm run build
@@ -108,14 +120,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if git diff --quiet -- src/data/cbc-forecast.json; then
+          if git diff --quiet -- src/data/cbc-forecast.json public/data/mnbl-microhabitats.json; then
             echo "Forecast unchanged."
             exit 0
           fi
           gh auth setup-git
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/data/cbc-forecast.json
+          git add src/data/cbc-forecast.json public/data/mnbl-microhabitats.json
           git commit -m "chore: update the CBC forecast for $COUNT_DATE"
           git push origin HEAD:main
           gh workflow run deploy.yml --ref main
