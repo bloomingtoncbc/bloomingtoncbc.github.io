@@ -7,7 +7,7 @@ We now offer **two ways** to submit your Bloomington CBC results: via **eBird (n
 
 **Please pick one method only** for your counts (do not submit both eBird checklists and a count sheet for the same observations, so we avoid double-counting).
 
-- Per Audubon CBC protocol, only observations from our designated Count Day (**Saturday, December 19, 2026**) and within the Bloomington count circle count toward official Count Day totals. *(Optional Count Week sightings from Dec 16-18 and Dec 20-22 may be shared via eBird.)*
+- Per Audubon CBC protocol, only observations from our designated Count Day (**Saturday, December 19, 2026**) and within the Bloomington count circle count toward official Count Day totals. *(Optional [Count Week](#count-week) sightings from Dec 16-18 and Dec 20-22 can also be reported.)*
 - Any species **not** listed on the [2026 Count Sheet](/count-info/count-sheet/) requires documentation (notes and/or photos describing the field marks observed), or it cannot be accepted.
 - Please submit your results as soon as possible after the count, and be responsive to follow-up emails in case we have questions or need to confirm your data.
 
@@ -148,3 +148,19 @@ Click a method below to view the instructions:
     </p>
   </div>
 </details>
+
+## Count Week
+
+**Count Week** is the 3 days before and 3 days after Count Day. For the 2026 Bloomington CBC (Count Day: Saturday, December 19), Count Week is **Wednesday, December 16 through Friday, December 18** and **Sunday, December 20 through Tuesday, December 22**.
+
+### How Count Week differs from Count Day
+
+- **Completely optional:** You do not need to go out during Count Week. It is just a bonus way to capture species that are present in the circle during the count period.
+- **Species presence only (no numbers or effort):** Count Week sightings only add a species to the count if it was **not** found anywhere in the circle on Count Day. Individual bird counts, hours, miles, and participants from Count Week are **not** included in official Count Day totals or effort.
+- **Must be inside the circle:** Only birds observed within the [Bloomington count circle](/count-info/maps/) qualify.
+- **Rare / write-in species still need documentation:** Just like on Count Day, any species not listed on the [2026 Count Sheet](/count-info/count-sheet/) needs written notes and/or photos describing the field marks observed.
+
+### How to submit Count Week birds
+
+- **Via eBird:** Share your eBird checklist(s) from Dec 16-18 or Dec 20-22 with the Bloomington CBC eBird account, using the same sharing steps as Count Day (no need to note an Area # since Count Week tracks presence anywhere in the circle). Do **not** include Count Week hours or miles on the Count Day Effort Report Form.
+- **By email (non-eBird users):** Email [bloomingtonmncbc@gmail.com](mailto:bloomingtonmncbc@gmail.com) with the species, date, location inside the circle, and notes/photos if the species is not on the count sheet.
