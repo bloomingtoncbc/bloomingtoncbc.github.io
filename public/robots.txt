@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /print/
+
+Sitemap: https://bloomingtoncbc.org/sitemap-index.xml
