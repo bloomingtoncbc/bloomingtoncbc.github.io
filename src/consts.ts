@@ -10,7 +10,7 @@ export const COORDINATOR_URL = 'https://lizstanley.com/';
 export const AUDUBON_CBC_URL = 'https://www.audubon.org/community-science/christmas-bird-count';
 export const CBC_SCOUT_URL = 'https://lizstanley.com/birdspotter/cbc/scout/';
 // The circle's eBird hotspots and last 7 days of sightings.
-export const EBIRD_DATA_URL = 'https://nas-cbc-circles-worker.nas-cbc-circles-worker.workers.dev/ebird/MNBL';
+export const EBIRD_DATA_URL = 'https://cbc-data.lizstanley.com/ebird/MNBL';
 
 // Google Analytics 4 measurement ID, such as G-XXXXXXXXXX. Empty loads no Google tag.
 export const GA_MEASUREMENT_ID: string = 'G-6BP2E1PHM4';

@@ -105,7 +105,7 @@ function buildSightingsCard(
 		details.append(
 			el(
 				'p',
-				'Live eBird data could not be loaded from this address. Open on https://bloomingtoncbc.org or http://localhost:4321 to fetch from the eBird worker.',
+				'Live eBird data could not be loaded from this address. Open on https://bloomingtoncbc.org or http://localhost:4321 to load it.',
 				'scouting-muted',
 			),
 		);
