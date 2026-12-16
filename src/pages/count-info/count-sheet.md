@@ -5,7 +5,7 @@ title: Count Sheet
 
 This is the official count sheet for the Bloomington CBC Circle. It reflects species that we expect to see (based on analysis of past counts, see method below), which don't require additional documentation. Anything that is not listed on the sheet must be documented (whether you submit using this form or via eBird). If you submit using this count sheet, please ensure that you are entering the total number for each species in numeric form (not dots or multiple numbers.)
 
-You can [download the form](https://drive.google.com/file/d/10syowmyMib2zDo_UkaKqWB8-kV2h3D77/view?usp=drive_link) and print out to use during the count. See [Submitting Results](/count-info/submitting-results/) for details on submitting via count sheet or our new eBird option.
+You can [download the form](/2026-christmas-bird-count-form.pdf) and print out to use during the count. See [Submitting Results](/count-info/submitting-results/) for details on submitting via count sheet or our new eBird option.
 
 The method and criteria used to create this form:
 
@@ -20,5 +20,5 @@ The method and criteria used to create this form:
     - Winter Wren - 3/10
     - American Goshawk, Tufted Titmouse, Yellow-rumped Warbler, Red-headed Woodpecker, White-winged crossbill - 2/10
 
-<iframe src="https://docs.google.com/document/d/1ZCtc9KxDUyc0Y76jI0UTA2ntPF_6MrFF3qCbwEUHFB4/preview" title="2026 Christmas Bird Count Form" height="900" loading="lazy"></iframe>
-<p class="embed-caption"><a href="https://drive.google.com/open?id=1ZCtc9KxDUyc0Y76jI0UTA2ntPF_6MrFF3qCbwEUHFB4">2026 Christmas Bird Count Form</a></p>
+<iframe src="/2026-christmas-bird-count-form.pdf" title="2026 Christmas Bird Count Form" height="900" loading="lazy"></iframe>
+<p class="embed-caption"><a href="/2026-christmas-bird-count-form.pdf">2026 Christmas Bird Count Form (PDF)</a></p>
