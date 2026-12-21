@@ -254,8 +254,7 @@ function buildMicrohabitatDetailBox(spot: MicrohabitatSpot, forecastLabel: strin
 		for (const t of spot.targets) {
 			const li = el('li');
 			li.append(el('strong', t.species));
-			const meta = [t.weatherFit && t.weatherFit !== 'weather-neutral' ? t.weatherFit : '', t.owlWindow].filter(Boolean);
-			if (meta.length > 0) li.append(document.createTextNode(` (${meta.join('; ')})`));
+			if (t.owlWindow) li.append(document.createTextNode(` (${t.owlWindow})`));
 			if (t.tactic) li.append(document.createTextNode(`: ${t.tactic}`));
 			ul.append(li);
 		}
@@ -578,9 +577,6 @@ function buildAreaGuideBox(
 		for (const t of summary.unusualTargets.slice(0, 8)) {
 			const li = el('li');
 			li.append(el('strong', t.species));
-			if (t.weatherFit && t.weatherFit !== 'weather-neutral') {
-				li.append(document.createTextNode(` (${t.weatherFit})`));
-			}
 			if (t.tactic) li.append(document.createTextNode(`: ${t.tactic}`));
 			ul.append(li);
 		}

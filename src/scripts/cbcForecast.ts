@@ -78,7 +78,6 @@ export interface CbcForecast {
 	};
 	readonly long_range: { readonly note: string } | null;
 	readonly turnout: Turnout;
-	readonly method_url: string;
 	readonly added_inputs?: readonly AddedInput[];
 	readonly species: readonly SpeciesChance[];
 	readonly total: {
@@ -135,9 +134,6 @@ export function forecastForCount(data: unknown, countDate: string): CbcForecast 
 	}
 	if (!(isRecord(data.turnout) && typeof data.turnout.counters === 'number' && typeof data.turnout.text === 'string')) {
 		throw new ForecastFormatError('turnout');
-	}
-	if (!(typeof data.method_url === 'string' && data.method_url.startsWith('https://'))) {
-		throw new ForecastFormatError('method_url');
 	}
 	return data as unknown as CbcForecast;
 }
@@ -237,13 +233,11 @@ export function mouMark(status: MouStatus | null | undefined): string | null {
 	return (status && MOU_MARKS[status]) ?? null;
 }
 
-export type SourceRole = 'chances' | 'tested' | 'context';
-
 export interface ForecastSource {
 	readonly name: string;
 	readonly url: string;
-	readonly contributes: string;
-	readonly role: SourceRole;
+	/** What the source provides, in a few words. */
+	readonly note: string;
 	readonly license?: { readonly name: string; readonly url: string };
 	readonly publisher?: { readonly name: string; readonly url: string };
 	readonly citation?: string;
@@ -269,9 +263,7 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 	{
 		name: 'Audubon Christmas Bird Count',
 		url: 'https://www.christmasbirdcount.org',
-		contributes:
-			"Every past Bloomington count in Audubon's data: which species each count found, how many of each it found, and how many people counted. The base of every chance and number. CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.",
-		role: 'chances',
+		note: 'Past Bloomington counts. CBC data assets are provided by the National Audubon Society and through the generous efforts of Birds Canada and countless volunteers across the Western Hemisphere.',
 		publisher: { name: 'National Audubon Society', url: 'https://www.audubon.org' },
 		credits: ['christmasbirdcount.org', 'national audubon society'],
 		citationStart: 'National Audubon Society (',
@@ -279,75 +271,63 @@ const KNOWN_SOURCES: readonly KnownSource[] = [
 	{
 		name: "The MOU's published CBC results",
 		url: 'https://moumn.org/CBC/',
-		contributes:
-			"Bloomington counts newer than Audubon's data. A supplement to Audubon's data.",
-		role: 'chances',
+		note: "Bloomington counts newer than Audubon's data.",
 		credits: ['moumn.org'],
 	},
 	{
 		name: 'Airport weather from the Iowa Environmental Mesonet',
 		url: 'https://mesonet.agron.iastate.edu',
-		contributes:
-			'Weather on each past count day and the two weeks before, used to learn how weather changed what past counts found.',
-		role: 'tested',
+		note: 'Weather on past count days.',
 		credits: ['observed weather courtesy of the iowa environmental mesonet'],
 	},
 	{
 		name: 'Daily temperature from the Iowa Environmental Mesonet',
 		url: 'https://mesonet.agron.iastate.edu/iemre/',
-		contributes: "Each day's temperature over the four weeks before the count, used to estimate how frozen the lakes and ponds will be.",
-		role: 'tested',
+		note: 'Recent daily temperatures.',
 		credits: ['iemre'],
 	},
 	{
 		name: 'The National Weather Service forecast',
 		url: 'https://www.weather.gov',
-		contributes: "This year's count-day weather.",
-		role: 'tested',
+		note: "This year's count-day weather.",
 		credits: ['weather.gov'],
 	},
 	{
 		name: 'The Open-Meteo forecast',
 		url: 'https://open-meteo.com',
-		contributes: 'Count-day weather past the end of the National Weather Service forecast, for a count more than about a week out.',
-		role: 'tested',
+		note: 'Count-day weather past the end of the National Weather Service forecast.',
 		license: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
 		credits: ['open-meteo.com'],
 	},
 	{
 		name: 'USGS river gauges',
 		url: 'https://waterdata.usgs.gov',
-		contributes: 'How much water the Minnesota and Mississippi Rivers carry, and how this year compares with past counts.',
-		role: 'tested',
+		note: 'River flows on the Minnesota and Mississippi Rivers.',
 		credits: ['usgs'],
 	},
 	{
 		name: 'Minnesota DNR lake freeze-up records',
 		url: 'https://www.dnr.state.mn.us/ice_in/index.html',
-		contributes: 'How many of the tracked metro lakes had frozen by count day, compared with past counts.',
-		role: 'tested',
+		note: 'When metro lakes freeze.',
 		credits: ['department of natural resources', 'dnr.state.mn.us'],
 	},
 	{
 		name: 'Snow depth up north',
 		url: 'https://mesonet.agron.iastate.edu',
-		contributes: 'Snow on the ground in northern Minnesota, compared with past counts.',
-		role: 'tested',
+		note: 'Snow on the ground in northern Minnesota.',
 		credits: [],
 		inputs: ['north_snow'],
 	},
 	{
 		name: 'eBird',
 		url: 'https://ebird.org',
-		contributes: 'Who has seen what inside the count circle in the last 7 days.',
-		role: 'context',
+		note: "Recent reports for Seen this week. These reports don't change the forecast.",
 		credits: ['ebird.org'],
 	},
 	{
 		name: "The Finch Research Network's Winter Finch Forecast",
 		url: 'https://finchnetwork.org',
-		contributes: "This winter's outlook for finches and other birds that move south in some years and not others.",
-		role: 'context',
+		note: "This winter's outlook for finches and other birds that move south in some years.",
 		credits: ['finchnetwork.org'],
 	},
 ];

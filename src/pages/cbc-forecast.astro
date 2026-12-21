@@ -13,7 +13,6 @@ import {
 	SHOWN_BANDS,
 	shownNumber,
 	showsNumberWhenFound,
-	type SourceRole,
 	snowOnGround,
 	speciesByBand,
 	type ShownBand,
@@ -46,13 +45,6 @@ const worthNoting = forecast?.worth_noting?.items ?? [];
 const sources = forecast ? forecastSources(forecast) : [];
 const findings = weatherFindings(findingsFile);
 const mattersFor = (species: string): string => weatherThatMatters(findings.species[species] ?? []);
-const METHOD_NOTES_HREF = 'https://github.com/lizmstanley/cbc-forecast/blob/main/docs/method.md';
-
-const ROLE_LABELS: Record<SourceRole, string> = {
-	chances: 'Changes the chances and numbers',
-	tested: 'Context, and used in the chances or numbers only where tests on past counts showed it helps',
-	context: "Context only: doesn't change the chances or numbers",
-};
 
 function dayLabel(dateIso: string): string {
 	return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
@@ -240,9 +232,7 @@ const weatherRows = forecast
 
 				<p id="species-tables" class="card-meta">
 					<strong>Weather that matters:</strong> kinds of weather that went with finding or counting more or fewer of the
-					species across past Christmas Bird Counts at 187 circles in Minnesota, Wisconsin, and Iowa, and in tests that
-					added Michigan and Illinois circles and other weather, by more than chance would explain. The forecast's method
-					notes have <a href={METHOD_NOTES_HREF}>the full numbers</a>.
+					species on past Christmas Bird Counts.
 				</p>
 
 				{SHOWN_BANDS.map((band) => (
@@ -344,63 +334,14 @@ const weatherRows = forecast
 	<section aria-labelledby="how-heading">
 		<h2 id="how-heading">How it works</h2>
 		<p>
-			We looked at every Bloomington count from 1945 on, from the National Audubon Society's Christmas Bird Count data,
-			with the MOU's published CBC results for counts newer than Audubon's: which birds each count found, how many of each
-			it found, and how many people counted. We lined each count up with the weather that day and over the two weeks
-			before.
-		</p>
-		<p>
-			A species' chance comes mostly from how often recent counts found it and how many people usually turn out. The
-			weather barely changes the chances: on past counts, knowing the weather helped only a little to guess which species
-			would be found.
-		</p>
-		<p>
-			The weather does matter for some numbers. Gulls are the clearest case. Bloomington's gull totals rose sharply from
-			1992 to 2012 and fell after, so a plain split of mild and cold counts mixes the decades in. Instead we compared
-			each count with the average of up to 10 counts before it. Split into thirds by freezing degree-days, the median count found 0.83
-			times its recent average of gulls on the mildest third, 0.71 times on the middle third, and 0.04 times on the
-			coldest. So on cold counts, counters found almost no gulls compared with recent years, and mild and middle counts
-			found a bit fewer than usual. After a cold stretch, gulls leave rather than crowd onto the last open water.
-		</p>
-		<p>
-			One circle's counts are too few to tell a real weather effect from chance, so the forecast learns the weather's
-			effects from 187 Minnesota, Wisconsin, and Iowa circles (6,557 counts) in Audubon's Christmas Bird Count data, and
-			leans Bloomington's own fit toward them. We scored it on Bloomington counts it never saw, with forecast weather in
-			place of the weather the counters recorded. Its error for the chances was 0.147, compared with 0.150 without weather,
-			and for the numbers 0.736, compared with 0.754. Lower is better.{' '}
-			{forecast && (
-				<>
-					The species tables show <a href="#species-tables">the weather that matters</a> for each species.
-				</>
-			)}
-		</p>
-		<p>
-			The forecast also estimates how frozen the lakes and ponds will be on count day, from the weather over the four
-			weeks before and the count-day forecast. It learned that from the water levels counters recorded at circles across
-			the same three states. No estimate for rivers beat Bloomington's own average, so rivers stay at the region's
-			average.
+			The forecast draws on past Bloomington counts and the weather expected on count day. Most of a species' chance
+			comes from how often recent counts found it and how many people usually turn out.
 		</p>
 		<p>
 			A chance is not a promise. A species at 30% is missed most years. The total is a range because some years are just
-			better than others, for reasons no forecast sees: a big flock in the right place, one open pond, a sharp-eyed party.{' '}
-			{
-				forecast && (
-					<>
-						Over {forecast.total.held_out_years} past counts it never saw, the forecast's total was off by{' '}
-						{forecast.total.mean_absolute_error.forecast.toFixed(1)} species on average, compared with{' '}
-						{forecast.total.mean_absolute_error.history.toFixed(1)} for the average of the 10 counts before each.{' '}
-					</>
-				)
-			}
+			better than others, for reasons no forecast sees: a big flock in the right place, one open pond, a sharp-eyed party.
 			The forecast is most useful for the species list and the numbers: which birds to expect, and about how many.
 		</p>
-		{
-			forecast && (
-				<p>
-					<a href={forecast.method_url}>How this forecast is made</a>, with the tests behind each choice.
-				</p>
-			)
-		}
 	</section>
 
 	{
@@ -426,16 +367,12 @@ const weatherRows = forecast
 								)}
 							</dt>
 							<dd>
-								{source.contributes}
+								{source.note}
 								{source.citation && <span class="citation">{source.citation}</span>}
-								<span class="role">{ROLE_LABELS[source.role]}.</span>
 							</dd>
 						</>
 					))}
 				</dl>
-				<p class="card-meta">
-					The forecast is made with <a href="https://github.com/lizmstanley/cbc-forecast">cbc-forecast</a> (<a href="https://lizstanley.com/blog/cbc-forecast/">how it works</a>).
-				</p>
 			</section>
 		)
 	}
@@ -575,8 +512,7 @@ const weatherRows = forecast
 		margin: 0 0 0.75rem;
 	}
 
-	.citation,
-	.role {
+	.citation {
 		display: block;
 		font-size: 0.88rem;
 		color: #555;
