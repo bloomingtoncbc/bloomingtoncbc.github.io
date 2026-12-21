@@ -13970,6 +13970,5 @@
     "Lake ice data: Minnesota Department of Natural Resources, State Climatology Office (https://www.dnr.state.mn.us/ice_in/index.html)",
     "Recent sightings from eBird (https://ebird.org)",
     "Irruption outlook summarized from the Finch Research Network (https://finchnetwork.org)"
-  ],
-  "method_url": "https://github.com/lizmstanley/cbc-forecast/blob/main/docs/method.md"
+  ]
 }

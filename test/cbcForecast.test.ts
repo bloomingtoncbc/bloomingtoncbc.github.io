@@ -32,7 +32,6 @@ const forecastFile = {
 	ebird: null,
 	long_range: null,
 	turnout: { counters: 64, text: 'Expect about 64 counters.' },
-	method_url: 'https://github.com/lizmstanley/cbc-forecast/blob/main/docs/method.md',
 };
 
 test('uses the forecast only when it is for this count', () => {
@@ -108,15 +107,13 @@ test('runs the forecast from two weeks before the count through count day', () =
 	assert.equal(isForecastDay('2026-12-19', '2025-12-10'), false);
 });
 
-test('rejects a turnout, long-range note, or method link the page cannot show', () => {
+test('rejects a turnout or long-range note the page cannot show', () => {
 	const malformed = [
 		['turnout', undefined],
 		['turnout', { counters: '64', text: 'Expect about 64 counters.' }],
 		['turnout', { counters: 64 }],
 		['long_range', undefined],
 		['long_range', { lead_days: 10 }],
-		['method_url', undefined],
-		['method_url', 'javascript:alert(1)'],
 	] as const;
 	for (const [field, value] of malformed) {
 		assert.throws(
@@ -304,7 +301,7 @@ test("credits Audubon with its credit line, its citation from the forecast, and 
 	assert.equal(audubon.name, 'Audubon Christmas Bird Count');
 	assert.equal(audubon.url, 'https://www.christmasbirdcount.org');
 	assert.equal(audubon.publisher?.url, 'https://www.audubon.org');
-	assert.ok(audubon.contributes.includes(AUDUBON_CREDIT));
+	assert.ok(audubon.note.includes(AUDUBON_CREDIT));
 	assert.equal(audubon.citation, AUDUBON_CITATION);
 });
 
@@ -314,7 +311,7 @@ test('names the MOU results only when the forecast took counts from them, and ci
 		['Audubon Christmas Bird Count'],
 	);
 	const mou = sources([AUDUBON_SOURCE, AUDUBON_CREDIT, AUDUBON_CITATION, MOU_SUPPLEMENT]).find((s) => s.name === "The MOU's published CBC results");
-	assert.match(mou?.contributes ?? '', /^Bloomington counts newer than Audubon's data/);
+	assert.match(mou?.note ?? '', /^Bloomington counts newer than Audubon's data/);
 	assert.equal(mou?.citation, undefined);
 });
 

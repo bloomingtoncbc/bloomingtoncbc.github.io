@@ -7,6 +7,7 @@ import { markerSvg } from '../../scripts/ebirdMarkers';
 import { buildMapPlaceholderData } from '../../scripts/mapPlaceholder';
 import { MICROHABITAT_MARKER_LIST, microhabitatMarkerSvg } from '../../scripts/microhabitatMarkers';
 import Page from '../../layouts/Page.astro';
+import microhabitatFile from '../../../public/data/mnbl-microhabitats.json';
 
 const LEGEND_MARKER_PX = 20;
 const LEGEND_NOTABLE_PX = 24;
@@ -125,7 +126,7 @@ const placeholder = buildMapPlaceholderData();
 					}
 				</ul>
 				<p class="embed-caption mh-source-note">
-					Microhabitats are generated with <a href="https://github.com/lizmstanley/birdspotter-microhabitats">birdspotter-microhabitats</a> (<a href="https://lizstanley.com/blog/birdspotter-microhabitats/">how it works</a>). Read about <a href="https://lizstanley.com/blog/bloomington-cbc-site/">how these area maps were built</a>.
+					Small patches may be missing. Check access notes before visiting. {microhabitatFile.attribution}
 				</p>
 			</section>
 

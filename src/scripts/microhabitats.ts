@@ -2,10 +2,8 @@ import circleAreas from '../data/circle-areas.json' with { type: 'json' };
 
 export interface MicrohabitatTarget {
 	readonly species: string;
-	readonly tier: string;
-	readonly weatherFit: string;
-	readonly effortFit: string;
 	readonly tactic: string;
+	/** Set only for owls: the hours to listen. */
 	readonly owlWindow: string;
 }
 
@@ -231,7 +229,7 @@ export function summarizeAreaScouting(area: string, spots: readonly Microhabitat
 			specialNotes.add(spot.accessNote);
 		}
 		for (const t of spot.targets) {
-			if (t.tier === 'owl_guide') {
+			if (t.owlWindow.trim() !== '') {
 				if (!owlMap.has(t.species)) owlMap.set(t.species, t);
 			} else if (!unusualMap.has(t.species)) {
 				unusualMap.set(t.species, t);
