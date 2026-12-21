@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lizmstanley/birdspotter-microhabitats
-          ref: 39fcdd1102b43b335ba521286453328e590690d1
+          ref: 154b1d013e20c3b889e6cd0684a4a3f202e237ff
           path: birdspotter-microhabitats
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
