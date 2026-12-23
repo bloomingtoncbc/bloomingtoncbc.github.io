@@ -1,8 +1,8 @@
 export const SITE_TITLE = 'Bloomington MN CBC';
 
 // Update these each year.
-export const COUNT_NUMBER = '61st';
-export const COUNT_DATE = '2026-12-19';
+export const COUNT_NUMBER = '62nd';
+export const COUNT_DATE = '2027-12-18';
 
 export const COORDINATOR_NAME = 'Liz Stanley';
 export const COORDINATOR_EMAIL = 'bloomingtonmncbc@gmail.com';
